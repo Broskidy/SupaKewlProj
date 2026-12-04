@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fe4e38b8c9726b4584960c16c9313a3, type: 3}
+  m_Name: Stage 01 - Introduction
+  m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
+  stageName: Introduction
+  stageLength: 60
+  attacks:
+  - attackName: New Arrow
+    attackType: 2
+    startTime: 2
+    duration: 4
+    movementStartDelay: 3
+    position: {x: -5.42, y: 1.5799999}
+    size: {x: 1, y: 1}
+    visibleOutsideArena: 1
+    movementType: 2
+    movementSpeed: 3
+    path:
+    - position: {x: 0, y: 0}
+      handleIn: {x: -0.5, y: 0}
+      handleOut: {x: 6.45, y: 0.6400001}
+    - position: {x: 6.82, y: -2.32}
+      handleIn: {x: -0.8200002, y: -2.36}
+      handleOut: {x: 1.02, y: 2.22}
+    rotationType: 2
+    rotationSpeed: 120
+    rotateDuringDelay: 1
+    rotateDuringMovement: 0
+    safeSide: 0
+    circleRadius: 1

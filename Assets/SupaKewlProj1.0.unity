@@ -227,7 +227,7 @@ GameObject:
   - component: {fileID: 489479366}
   m_Layer: 0
   m_Name: PlayerSoul
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -953,6 +953,60 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &2048054434
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2048054436}
+  - component: {fileID: 2048054435}
+  m_Layer: 0
+  m_Name: AttackSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2048054435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2048054434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7833cf5c744c8114194e1d800e85447a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttackSpawner
+  blockPrefab: {fileID: 1425868228634058689, guid: 008ac47de2ded9e4fa043536898d2247, type: 3}
+  circlePrefab: {fileID: 3376372819778761490, guid: 7c72ad0a2e5fbf446b9f0a7da594a007, type: 3}
+  arrowPrefab: {fileID: 7185298270651363086, guid: 7768823bb8ec11146b52ea7d354c2770, type: 3}
+  playerHealth: {fileID: 489479366}
+  stationaryInterval: 2
+  movingInterval: 2.5
+  circleInterval: 2
+  arrowInterval: 1.5
+  horizontalSpawnRange: 4.8
+  verticalSpawnRange: 2.5
+--- !u!4 &2048054436
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2048054434}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -961,3 +1015,4 @@ SceneRoots:
   - {fileID: 619394802}
   - {fileID: 1130043195}
   - {fileID: 489479362}
+  - {fileID: 2048054436}
