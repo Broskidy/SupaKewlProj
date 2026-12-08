@@ -1,21 +1,26 @@
 
 using UnityEditor;
 using UnityEngine;
+using System.Collections.Generic;
 
 public class OffbeatChoreographyWindow : EditorWindow
 {
     private OffbeatStage stage;
     private OffbeatAttack selectedAttack;
     private int selectedPoint = -1;
-    private int selectedHandle = -1;
 
+    private Rect viewportRect;
     private Rect arenaRect;
-    private const float Scale = 50f;
+    private float pixelsPerUnit;
+
+    private const float ArenaMinX = -6f;
+    private const float ArenaMaxX = 6f;
+    private const float ArenaMinY = -3.5f;
+    private const float ArenaMaxY = 3.5f;
 
     private bool draggingAttack;
-    private bool resizingAttack;
     private bool draggingPoint;
-    private bool draggingHandle;
+    private bool resizingAttack;
 
     private Vector2 dragOffset;
     private Vector2 resizeStart;
@@ -62,7 +67,8 @@ public class OffbeatChoreographyWindow : EditorWindow
         EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
 
         stage = (OffbeatStage)EditorGUILayout.ObjectField(
-            stage, typeof(OffbeatStage), false, GUILayout.Width(230));
+            stage, typeof(OffbeatStage), false,
+            GUILayout.Width(230));
 
         if (GUILayout.Button("New Stage", EditorStyles.toolbarButton))
             CreateStage();
@@ -81,7 +87,8 @@ public class OffbeatChoreographyWindow : EditorWindow
         string path = EditorUtility.SaveFilePanelInProject(
             "Create Stage", "New Stage", "asset", "");
 
-        if (string.IsNullOrEmpty(path)) return;
+        if (string.IsNullOrEmpty(path))
+            return;
 
         stage = CreateInstance<OffbeatStage>();
         stage.stageName = "New Stage";
@@ -92,25 +99,30 @@ public class OffbeatChoreographyWindow : EditorWindow
 
     private void DuplicateStage()
     {
-        if (stage == null) return;
+        if (stage == null)
+            return;
 
         string path = EditorUtility.SaveFilePanelInProject(
             "Duplicate Stage", stage.stageName + " Copy", "asset", "");
 
-        if (string.IsNullOrEmpty(path)) return;
+        if (string.IsNullOrEmpty(path))
+            return;
 
         OffbeatStage copy = Instantiate(stage);
         copy.stageName += " Copy";
 
         AssetDatabase.CreateAsset(copy, path);
+
         stage = copy;
         selectedAttack = null;
+
         SaveStage();
     }
 
     private void SaveStage()
     {
-        if (stage == null) return;
+        if (stage == null)
+            return;
 
         EditorUtility.SetDirty(stage);
         AssetDatabase.SaveAssets();
@@ -144,7 +156,7 @@ public class OffbeatChoreographyWindow : EditorWindow
 
         if (type == OffbeatAttackType.Arrow)
         {
-            attack.path = new System.Collections.Generic.List<BezierPoint>
+            attack.path = new List<BezierPoint>
             {
                 new BezierPoint(),
                 new BezierPoint()
@@ -152,91 +164,125 @@ public class OffbeatChoreographyWindow : EditorWindow
 
             attack.path[0].position = Vector2.zero;
             attack.path[1].position = new Vector2(4, 0);
+            attack.movementType = OffbeatMovementType.BezierSpline;
         }
 
         stage.attacks.Add(attack);
         selectedAttack = attack;
+        selectedPoint = -1;
+
         SaveStage();
     }
 
-    private Vector2 WorldToCanvas(Vector2 localPosition)
+    // The actual starting position of the attack.
+    private Vector2 GetAttackPosition(OffbeatAttack attack)
     {
-        Vector2 worldPosition =
-            selectedAttack.position + localPosition;
+        if (attack.movementType ==
+            OffbeatMovementType.BezierSpline &&
+            attack.path != null &&
+            attack.path.Count > 0)
+        {
+            return attack.position + attack.path[0].position;
+        }
 
-        return new Vector2(
-            arenaRect.center.x + worldPosition.x * Scale,
-            arenaRect.center.y - worldPosition.y * Scale);
+        return attack.position;
     }
 
-    private Vector2 CanvasToWorld(Vector2 canvasPosition)
+    // Convert world coordinates into editor screen coordinates.
+    private Vector2 WorldToCanvas(Vector2 world)
     {
         return new Vector2(
-            (canvasPosition.x - arenaRect.center.x) / Scale,
-            (arenaRect.center.y - canvasPosition.y) / Scale);
+            arenaRect.center.x + world.x * pixelsPerUnit,
+            arenaRect.center.y - world.y * pixelsPerUnit);
     }
 
-    private Vector2 AttackToLocal(Vector2 worldPosition)
+    private Vector2 CanvasToWorld(Vector2 canvas)
     {
-        return worldPosition - selectedAttack.position;
+        return new Vector2(
+            (canvas.x - arenaRect.center.x) / pixelsPerUnit,
+            (arenaRect.center.y - canvas.y) / pixelsPerUnit);
     }
 
     private void DrawArena()
     {
-        EditorGUILayout.LabelField("Arena Editor", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField(
+            "Arena Editor", EditorStyles.boldLabel);
 
-        arenaRect = GUILayoutUtility.GetRect(
-            700, 420, GUILayout.ExpandWidth(true));
+        viewportRect = GUILayoutUtility.GetRect(
+            700, 320, GUILayout.ExpandWidth(true));
 
         EditorGUI.DrawRect(
-            arenaRect, new Color(0.10f, 0.10f, 0.12f));
+            viewportRect, new Color(0.10f, 0.10f, 0.12f));
+
+        float availableWidth = viewportRect.width - 40;
+        float availableHeight = viewportRect.height - 40;
+
+        // Preserve the actual 12:7 world-space aspect ratio.
+        pixelsPerUnit = Mathf.Min(
+            availableWidth / 12f,
+            availableHeight / 7f);
+
+        float arenaWidth = 12f * pixelsPerUnit;
+        float arenaHeight = 7f * pixelsPerUnit;
+
+        arenaRect = new Rect(
+            viewportRect.center.x - arenaWidth / 2,
+            viewportRect.center.y - arenaHeight / 2,
+            arenaWidth,
+            arenaHeight);
 
         Handles.BeginGUI();
 
+        // Background grid.
         Handles.color = new Color(1, 1, 1, 0.08f);
 
-        for (float x = arenaRect.x; x < arenaRect.xMax; x += 25)
+        for (float x = arenaRect.x;
+             x <= arenaRect.xMax; x += pixelsPerUnit)
+        {
             Handles.DrawLine(
-                new Vector3(x, arenaRect.y),
-                new Vector3(x, arenaRect.yMax));
+                new Vector3(x, viewportRect.y),
+                new Vector3(x, viewportRect.yMax));
+        }
 
-        for (float y = arenaRect.y; y < arenaRect.yMax; y += 25)
+        for (float y = arenaRect.y;
+             y <= arenaRect.yMax; y += pixelsPerUnit)
+        {
             Handles.DrawLine(
-                new Vector3(arenaRect.x, y),
-                new Vector3(arenaRect.xMax, y));
+                new Vector3(viewportRect.x, y),
+                new Vector3(viewportRect.xMax, y));
+        }
 
-        Rect arena = new Rect(
-            arenaRect.center.x - 150,
-            arenaRect.center.y - 150,
-            300, 300);
-
+        // Exact battle arena dimensions.
         Handles.color = Color.white;
+
         Handles.DrawSolidRectangleWithOutline(
-            arena, Color.clear, Color.white);
+            arenaRect,
+            Color.clear,
+            Color.white);
 
         foreach (OffbeatAttack attack in stage.attacks)
             DrawAttack(attack);
 
         if (selectedAttack != null)
-            DrawBezierHandles();
+            DrawSelectedSpline();
 
         Handles.EndGUI();
 
-        HandleArenaInput(arena);
+        HandleArenaInput();
     }
 
     private void DrawAttack(OffbeatAttack attack)
     {
-        Vector2 center = new Vector2(
-            arenaRect.center.x + attack.position.x * Scale,
-            arenaRect.center.y - attack.position.y * Scale);
+        Vector2 center = WorldToCanvas(
+            GetAttackPosition(attack));
 
-        Vector2 size = attack.size * Scale;
+        Vector2 size = attack.size * pixelsPerUnit;
 
         Rect rect = new Rect(
             center.x - size.x / 2,
             center.y - size.y / 2,
-            size.x, size.y);
+            size.x,
+            size.y);
 
         Color colour = attack.attackType switch
         {
@@ -249,6 +295,7 @@ public class OffbeatChoreographyWindow : EditorWindow
             colour = Color.white;
 
         Handles.color = colour;
+
         Handles.DrawSolidRectangleWithOutline(
             rect,
             new Color(colour.r, colour.g, colour.b, 0.25f),
@@ -258,105 +305,163 @@ public class OffbeatChoreographyWindow : EditorWindow
             new Rect(rect.x, rect.y - 18, 150, 18),
             attack.attackName);
 
-        if (attack == selectedAttack &&
-            attack.movementType == OffbeatMovementType.BezierSpline)
-            DrawSpline(attack);
-    }
-
-    private void DrawSpline(OffbeatAttack attack)
-    {
-        if (attack.path == null || attack.path.Count < 2)
-            return;
-
-        for (int i = 0; i < attack.path.Count - 1; i++)
+        if (attack == selectedAttack)
         {
-            BezierPoint a = attack.path[i];
-            BezierPoint b = attack.path[i + 1];
-
-            Vector2 p0 = WorldToCanvas(a.position);
-            Vector2 p1 = WorldToCanvas(a.position + a.handleOut);
-            Vector2 p2 = WorldToCanvas(b.position + b.handleIn);
-            Vector2 p3 = WorldToCanvas(b.position);
-
-            Handles.DrawBezier(
-                p0, p3, p1, p2, Color.yellow, null, 3);
+            EditorGUI.DrawRect(
+                new Rect(rect.xMax - 7, rect.yMax - 7, 14, 14),
+                Color.white);
         }
     }
 
-    private void DrawBezierHandles()
+    private void DrawSelectedSpline()
     {
         if (selectedAttack.movementType !=
-            OffbeatMovementType.BezierSpline ||
-            selectedAttack.path == null)
+            OffbeatMovementType.BezierSpline)
             return;
 
-        foreach (BezierPoint point in selectedAttack.path)
-        {
-            Vector2 anchor = WorldToCanvas(point.position);
-            Vector2 incoming = WorldToCanvas(
-                point.position + point.handleIn);
-            Vector2 outgoing = WorldToCanvas(
-                point.position + point.handleOut);
+        List<BezierPoint> points = selectedAttack.path;
 
-            Handles.color = Color.green;
-            Handles.DrawLine(anchor, incoming);
-            Handles.DrawLine(anchor, outgoing);
-            Handles.DrawSolidDisc(anchor, Vector3.forward, 6);
-            Handles.DrawSolidDisc(incoming, Vector3.forward, 5);
-            Handles.DrawSolidDisc(outgoing, Vector3.forward, 5);
+        if (points == null || points.Count < 2)
+            return;
+
+        Handles.color = Color.yellow;
+
+        Vector2 previous = WorldToCanvas(
+            selectedAttack.position +
+            EvaluateSpline(points, 0));
+
+        int samples = (points.Count - 1) * 30;
+
+        for (int i = 1; i <= samples; i++)
+        {
+            float t = i / (float)samples;
+
+            Vector2 current = WorldToCanvas(
+                selectedAttack.position +
+                EvaluateSpline(points, t));
+
+            Handles.DrawLine(previous, current);
+            previous = current;
+        }
+
+        for (int i = 0; i < points.Count; i++)
+        {
+            Vector2 position = WorldToCanvas(
+                selectedAttack.position + points[i].position);
+
+            Handles.color = i == selectedPoint
+                ? Color.white
+                : Color.green;
+
+            Handles.DrawSolidDisc(
+                position,
+                Vector3.forward,
+                selectedPoint == i ? 7 : 6);
         }
     }
 
-    private void HandleArenaInput(Rect arena)
+    private Vector2 EvaluateSpline(
+        List<BezierPoint> points, float t)
+    {
+        if (points == null || points.Count == 0)
+            return Vector2.zero;
+
+        if (points.Count == 1)
+            return points[0].position;
+
+        t = Mathf.Clamp01(t);
+
+        float scaled = t * (points.Count - 1);
+
+        int segment = Mathf.Min(
+            Mathf.FloorToInt(scaled),
+            points.Count - 2);
+
+        float localT = scaled - segment;
+
+        Vector2 p0 =
+            points[Mathf.Max(0, segment - 1)].position;
+
+        Vector2 p1 = points[segment].position;
+        Vector2 p2 = points[segment + 1].position;
+
+        Vector2 p3 =
+            points[Mathf.Min(points.Count - 1, segment + 2)]
+            .position;
+
+        float t2 = localT * localT;
+        float t3 = t2 * localT;
+
+        return 0.5f * (
+            2f * p1 +
+            (-p0 + p2) * localT +
+            (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 +
+            (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
+    }
+
+    private void HandleArenaInput()
     {
         Event e = Event.current;
 
         if (e.type == EventType.MouseDown && e.button == 0)
         {
-            if (!arenaRect.Contains(e.mousePosition))
+            if (!viewportRect.Contains(e.mousePosition))
                 return;
 
+            // Select and drag spline points.
             if (selectedAttack != null &&
                 selectedAttack.movementType ==
-                OffbeatMovementType.BezierSpline)
+                OffbeatMovementType.BezierSpline &&
+                selectedAttack.path != null)
             {
-                if (TrySelectSplineHandle(e.mousePosition))
+                for (int i = 0;
+                     i < selectedAttack.path.Count; i++)
                 {
-                    draggingHandle = true;
-                    e.Use();
-                    return;
-                }
+                    Vector2 point = WorldToCanvas(
+                        selectedAttack.position +
+                        selectedAttack.path[i].position);
 
-                if (TrySelectSplineAnchor(e.mousePosition))
-                {
-                    draggingPoint = true;
-                    e.Use();
-                    return;
+                    if (Vector2.Distance(
+                        point, e.mousePosition) < 12)
+                    {
+                        selectedPoint = i;
+                        draggingPoint = true;
+
+                        e.Use();
+                        return;
+                    }
                 }
             }
 
+            // Select and drag attack bodies.
             foreach (OffbeatAttack attack in stage.attacks)
             {
-                Vector2 center = new Vector2(
-                    arenaRect.center.x + attack.position.x * Scale,
-                    arenaRect.center.y - attack.position.y * Scale);
+                Vector2 center = WorldToCanvas(
+                    GetAttackPosition(attack));
 
-                Vector2 size = attack.size * Scale;
+                Vector2 size = attack.size * pixelsPerUnit;
 
                 Rect rect = new Rect(
                     center.x - size.x / 2,
                     center.y - size.y / 2,
-                    size.x, size.y);
+                    size.x,
+                    size.y);
 
                 Rect resize = new Rect(
-                    rect.xMax - 10, rect.yMax - 10, 20, 20);
+                    rect.xMax - 10,
+                    rect.yMax - 10,
+                    20,
+                    20);
 
                 if (resize.Contains(e.mousePosition))
                 {
                     selectedAttack = attack;
+                    selectedPoint = -1;
+
                     resizingAttack = true;
                     resizeStart = e.mousePosition;
                     originalSize = attack.size;
+
                     e.Use();
                     return;
                 }
@@ -364,15 +469,21 @@ public class OffbeatChoreographyWindow : EditorWindow
                 if (rect.Contains(e.mousePosition))
                 {
                     selectedAttack = attack;
+                    selectedPoint = -1;
+
                     draggingAttack = true;
-                    dragOffset = attack.position -
+
+                    dragOffset = GetAttackPosition(attack) -
                         CanvasToWorld(e.mousePosition);
+
                     e.Use();
                     return;
                 }
             }
 
             selectedAttack = null;
+            selectedPoint = -1;
+
             e.Use();
         }
 
@@ -380,8 +491,37 @@ public class OffbeatChoreographyWindow : EditorWindow
         {
             if (draggingAttack && selectedAttack != null)
             {
-                selectedAttack.position =
+                Vector2 newPosition =
                     CanvasToWorld(e.mousePosition) + dragOffset;
+
+                if (selectedAttack.movementType ==
+                    OffbeatMovementType.BezierSpline &&
+                    selectedAttack.path != null &&
+                    selectedAttack.path.Count > 0)
+                {
+                    selectedAttack.position =
+                        newPosition -
+                        selectedAttack.path[0].position;
+                }
+                else
+                {
+                    selectedAttack.position = newPosition;
+                }
+
+                SaveStage();
+                Repaint();
+                e.Use();
+            }
+
+            if (draggingPoint &&
+                selectedAttack != null &&
+                selectedPoint >= 0)
+            {
+                Vector2 world = CanvasToWorld(e.mousePosition);
+
+                selectedAttack.path[selectedPoint].position =
+                    world - selectedAttack.position;
+
                 SaveStage();
                 Repaint();
                 e.Use();
@@ -389,38 +529,13 @@ public class OffbeatChoreographyWindow : EditorWindow
 
             if (resizingAttack && selectedAttack != null)
             {
-                Vector2 delta = (e.mousePosition - resizeStart) / Scale;
+                Vector2 delta =
+                    (e.mousePosition - resizeStart) /
+                    pixelsPerUnit;
 
                 selectedAttack.size = new Vector2(
                     Mathf.Max(0.1f, originalSize.x + delta.x),
                     Mathf.Max(0.1f, originalSize.y - delta.y));
-
-                SaveStage();
-                Repaint();
-                e.Use();
-            }
-
-            if (draggingPoint && selectedPoint >= 0)
-            {
-                selectedAttack.path[selectedPoint].position =
-                    AttackToLocal(CanvasToWorld(e.mousePosition));
-
-                SaveStage();
-                Repaint();
-                e.Use();
-            }
-
-            if (draggingHandle && selectedPoint >= 0)
-            {
-                Vector2 local = AttackToLocal(
-                    CanvasToWorld(e.mousePosition));
-
-                BezierPoint point = selectedAttack.path[selectedPoint];
-
-                if (selectedHandle == 0)
-                    point.handleIn = local - point.position;
-                else
-                    point.handleOut = local - point.position;
 
                 SaveStage();
                 Repaint();
@@ -431,63 +546,21 @@ public class OffbeatChoreographyWindow : EditorWindow
         if (e.type == EventType.MouseUp)
         {
             draggingAttack = false;
-            resizingAttack = false;
             draggingPoint = false;
-            draggingHandle = false;
-            selectedPoint = -1;
-            selectedHandle = -1;
+            resizingAttack = false;
         }
-    }
-
-    private bool TrySelectSplineAnchor(Vector2 mouse)
-    {
-        for (int i = 0; i < selectedAttack.path.Count; i++)
-        {
-            if (Vector2.Distance(
-                mouse, WorldToCanvas(selectedAttack.path[i].position)) < 10)
-            {
-                selectedPoint = i;
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private bool TrySelectSplineHandle(Vector2 mouse)
-    {
-        for (int i = 0; i < selectedAttack.path.Count; i++)
-        {
-            BezierPoint p = selectedAttack.path[i];
-
-            if (Vector2.Distance(
-                mouse, WorldToCanvas(p.position + p.handleIn)) < 10)
-            {
-                selectedPoint = i;
-                selectedHandle = 0;
-                return true;
-            }
-
-            if (Vector2.Distance(
-                mouse, WorldToCanvas(p.position + p.handleOut)) < 10)
-            {
-                selectedPoint = i;
-                selectedHandle = 1;
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private void DrawTimeline()
     {
-        EditorGUILayout.LabelField("Timeline", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField(
+            "Timeline", EditorStyles.boldLabel);
 
         Rect rect = GUILayoutUtility.GetRect(
             100, 100, GUILayout.ExpandWidth(true));
 
-        EditorGUI.DrawRect(rect, new Color(0.12f, 0.12f, 0.14f));
+        EditorGUI.DrawRect(
+            rect, new Color(0.12f, 0.12f, 0.14f));
 
         float length = Mathf.Max(1, stage.stageLength);
 
@@ -496,6 +569,7 @@ public class OffbeatChoreographyWindow : EditorWindow
             float x = rect.x + rect.width * i / 10f;
 
             Handles.color = new Color(1, 1, 1, 0.2f);
+
             Handles.DrawLine(
                 new Vector3(x, rect.y),
                 new Vector3(x, rect.yMax));
@@ -526,6 +600,8 @@ public class OffbeatChoreographyWindow : EditorWindow
                 eventRect.Contains(Event.current.mousePosition))
             {
                 selectedAttack = attack;
+                selectedPoint = -1;
+
                 Event.current.Use();
             }
         }
@@ -542,19 +618,45 @@ public class OffbeatChoreographyWindow : EditorWindow
         EditorGUI.BeginChangeCheck();
 
         selectedAttack.attackName =
-            EditorGUILayout.TextField("Name", selectedAttack.attackName);
+            EditorGUILayout.TextField(
+                "Name", selectedAttack.attackName);
 
         selectedAttack.startTime =
-            EditorGUILayout.FloatField("Spawn Time", selectedAttack.startTime);
+            EditorGUILayout.FloatField(
+                "Spawn Time", selectedAttack.startTime);
 
         selectedAttack.duration =
-            EditorGUILayout.FloatField("Duration", selectedAttack.duration);
+            EditorGUILayout.FloatField(
+                "Duration", selectedAttack.duration);
 
-        selectedAttack.position =
-            EditorGUILayout.Vector2Field("Position", selectedAttack.position);
+        // Show the actual world-space starting position.
+        Vector2 displayedPosition =
+            GetAttackPosition(selectedAttack);
+
+        Vector2 editedPosition =
+            EditorGUILayout.Vector2Field(
+                "Start Position", displayedPosition);
+
+        if (editedPosition != displayedPosition)
+        {
+            if (selectedAttack.movementType ==
+                OffbeatMovementType.BezierSpline &&
+                selectedAttack.path != null &&
+                selectedAttack.path.Count > 0)
+            {
+                selectedAttack.position =
+                    editedPosition -
+                    selectedAttack.path[0].position;
+            }
+            else
+            {
+                selectedAttack.position = editedPosition;
+            }
+        }
 
         selectedAttack.size =
-            EditorGUILayout.Vector2Field("Size", selectedAttack.size);
+            EditorGUILayout.Vector2Field(
+                "Size", selectedAttack.size);
 
         selectedAttack.visibleOutsideArena =
             EditorGUILayout.Toggle(
@@ -572,51 +674,50 @@ public class OffbeatChoreographyWindow : EditorWindow
 
         selectedAttack.movementSpeed =
             EditorGUILayout.FloatField(
-                "Movement Speed", selectedAttack.movementSpeed);
+                "Movement Speed",
+                selectedAttack.movementSpeed);
 
         if (selectedAttack.movementType ==
             OffbeatMovementType.BezierSpline)
         {
             EditorGUILayout.LabelField(
-                "Bezier Spline", EditorStyles.boldLabel);
+                "Trajectory Points", EditorStyles.boldLabel);
 
-            if (GUILayout.Button("Add Anchor Point"))
+            if (GUILayout.Button("Add Point"))
             {
                 if (selectedAttack.path == null)
-                    selectedAttack.path =
-                        new System.Collections.Generic.List<BezierPoint>();
+                    selectedAttack.path = new List<BezierPoint>();
 
-                selectedAttack.path.Add(new BezierPoint());
+                Vector2 newPosition =
+                    selectedAttack.path.Count == 0
+                    ? Vector2.zero
+                    : selectedAttack.path[
+                        selectedAttack.path.Count - 1].position
+                        + Vector2.right;
+
+                BezierPoint point = new BezierPoint();
+                point.position = newPosition;
+
+                selectedAttack.path.Add(point);
+                selectedPoint = selectedAttack.path.Count - 1;
             }
 
-            if (selectedAttack.path != null)
+            EditorGUILayout.LabelField(
+                "Drag green dots on the yellow path.");
+
+            if (GUILayout.Button("Remove Selected Point") &&
+                selectedAttack.path != null &&
+                selectedPoint >= 0 &&
+                selectedPoint < selectedAttack.path.Count)
             {
-                for (int i = 0; i < selectedAttack.path.Count; i++)
-                {
-                    BezierPoint p = selectedAttack.path[i];
-
-                    EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-
-                    EditorGUILayout.LabelField("Point " + (i + 1));
-
-                    p.position = EditorGUILayout.Vector2Field(
-                        "Position (relative)", p.position);
-
-                    p.handleIn = EditorGUILayout.Vector2Field(
-                        "Incoming Handle", p.handleIn);
-
-                    p.handleOut = EditorGUILayout.Vector2Field(
-                        "Outgoing Handle", p.handleOut);
-
-                    if (GUILayout.Button("Remove Point"))
-                    {
-                        selectedAttack.path.RemoveAt(i);
-                        break;
-                    }
-
-                    EditorGUILayout.EndVertical();
-                }
+                selectedAttack.path.RemoveAt(selectedPoint);
+                selectedPoint = -1;
             }
+
+            EditorGUILayout.LabelField(
+                "Points: " +
+                (selectedAttack.path == null
+                    ? 0 : selectedAttack.path.Count));
         }
 
         selectedAttack.rotationType =
@@ -645,7 +746,8 @@ public class OffbeatChoreographyWindow : EditorWindow
                     "Safe Side", selectedAttack.safeSide);
         }
 
-        if (selectedAttack.attackType == OffbeatAttackType.Circle)
+        if (selectedAttack.attackType ==
+            OffbeatAttackType.Circle)
         {
             selectedAttack.circleRadius =
                 EditorGUILayout.FloatField(
@@ -656,6 +758,7 @@ public class OffbeatChoreographyWindow : EditorWindow
         {
             stage.attacks.Remove(selectedAttack);
             selectedAttack = null;
+            selectedPoint = -1;
         }
 
         if (EditorGUI.EndChangeCheck())

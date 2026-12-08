@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 9128467961821654304}
   - component: {fileID: 1196223055298853312}
   - component: {fileID: 7185298270651363086}
+  - component: {fileID: 8053589800841933676}
   m_Layer: 0
   m_Name: ArrowHazard
   m_TagString: Untagged
@@ -185,3 +186,16 @@ MonoBehaviour:
   lifetime: 5
   damage: 1
   playerHealth: {fileID: 0}
+--- !u!114 &8053589800841933676
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7637823644933415150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 519be6a66e690a247958f90f07cc160f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OffbeatAttackDamage
+  damage: 2

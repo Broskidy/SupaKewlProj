@@ -18,20 +18,29 @@ MonoBehaviour:
   - attackName: New Arrow
     attackType: 2
     startTime: 2
-    duration: 4
-    movementStartDelay: 3
-    position: {x: -5.42, y: 1.5799999}
+    duration: 50
+    movementStartDelay: 0
+    position: {x: -8.375, y: 1.0099999}
     size: {x: 1, y: 1}
-    visibleOutsideArena: 1
-    movementType: 2
-    movementSpeed: 3
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 10
     path:
-    - position: {x: 0, y: 0}
+    - position: {x: 2.5, y: 0.3900001}
       handleIn: {x: -0.5, y: 0}
       handleOut: {x: 6.45, y: 0.6400001}
-    - position: {x: 6.82, y: -2.32}
+    - position: {x: 15.75, y: 0.7900002}
       handleIn: {x: -0.8200002, y: -2.36}
       handleOut: {x: 1.02, y: 2.22}
+    - position: {x: 5.7, y: -1.2849998}
+      handleIn: {x: -0.5, y: 0}
+      handleOut: {x: 0.5, y: 0}
+    - position: {x: 5.25, y: -3.3349998}
+      handleIn: {x: -0.5, y: 0}
+      handleOut: {x: 0.5, y: 0}
+    - position: {x: 16.75, y: -4.4849997}
+      handleIn: {x: -0.5, y: 0}
+      handleOut: {x: 0.5, y: 0}
     rotationType: 2
     rotationSpeed: 120
     rotateDuringDelay: 1
