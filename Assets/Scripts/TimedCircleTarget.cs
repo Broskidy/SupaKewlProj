@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class TimedCircleTarget : MonoBehaviour
@@ -7,7 +6,6 @@ public class TimedCircleTarget : MonoBehaviour
     public int damage = 1;
 
     private float timer;
-    private bool completed = false;
 
     public PlayerHealth playerHealth;
 
@@ -18,43 +16,38 @@ public class TimedCircleTarget : MonoBehaviour
 
     void Update()
     {
-        if (completed)
-            return;
-
         timer -= Time.deltaTime;
 
-        if (timer <= 0)
-        {
-            MissTarget();
-        }
-    }
-
-    private void OnTriggerEnter2D(Collider2D other)
-    {
-        if (completed)
+        if (timer > 0)
             return;
 
-        if (other.CompareTag("Player"))
+        // The player must still be inside when the timer ends.
+        if (!PlayerInside())
         {
-            completed = true;
+            Debug.Log("TARGET MISSED!");
 
-            Debug.Log("TARGET REACHED!");
-
-            Destroy(gameObject);
+            if (playerHealth != null)
+                playerHealth.TakeDamage(damage);
         }
-    }
-
-    void MissTarget()
-    {
-        completed = true;
-
-        Debug.Log("TARGET MISSED!");
-
-        if (playerHealth != null)
+        else
         {
-            playerHealth.TakeDamage(damage);
+            Debug.Log("TARGET REACHED!");
         }
 
         Destroy(gameObject);
+    }
+
+    private bool PlayerInside()
+    {
+        Collider2D self = GetComponent<Collider2D>();
+        if (self == null)
+            return false;
+
+        // Player counts as inside if their centre is in the circle.
+        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+        if (playerObject == null)
+            return false;
+
+        return self.OverlapPoint(playerObject.transform.position);
     }
 }

@@ -214,8 +214,11 @@ public class OffbeatStagePlayer : MonoBehaviour
         TimedCircleTarget circle =
             instance.GetComponent<TimedCircleTarget>();
 
+        // Destroyed (not just disabled): Unity still sends trigger
+        // callbacks to disabled scripts, which made circles vanish the
+        // moment the player touched them.
         if (circle != null)
-            circle.enabled = false;
+            Destroy(circle);
     }
 
     private BlockSide ToBlockSide(OffbeatBlockSide side)
