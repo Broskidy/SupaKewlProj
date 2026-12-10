@@ -17,10 +17,10 @@ MonoBehaviour:
   attacks:
   - attackName: New Arrow
     attackType: 2
-    startTime: 2
-    duration: 50
+    startTime: 1
+    duration: 25
     movementStartDelay: 0
-    position: {x: -8.375, y: 1.0099999}
+    position: {x: -8.399999, y: 0.9849999}
     size: {x: 1, y: 1}
     visibleOutsideArena: 0
     movementType: 1
@@ -41,9 +41,67 @@ MonoBehaviour:
     - position: {x: 16.75, y: -4.4849997}
       handleIn: {x: -0.5, y: 0}
       handleOut: {x: 0.5, y: 0}
+    straightPath:
+    - {x: -1.6750011, y: 0.5400001}
+    - {x: 3.7499986, y: -4.585}
+    bounceOffWalls: 1
+    maxBounces: 10
     rotationType: 2
     rotationSpeed: 120
     rotateDuringDelay: 1
     rotateDuringMovement: 0
     safeSide: 0
+    circleRadius: 1
+  - attackName: New Circle
+    attackType: 1
+    startTime: 3
+    duration: 2
+    movementStartDelay: 0
+    position: {x: -5.6749997, y: 2.45}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 3
+    path: []
+    straightPath:
+    - {x: 0, y: 0}
+    - {x: 11.725, y: -4.65}
+    bounceOffWalls: 1
+    maxBounces: 7
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 0
+    rotateDuringMovement: 0
+    safeSide: 0
+    circleRadius: 1
+  - attackName: New DirectionalBlock
+    attackType: 0
+    startTime: 3
+    duration: 5
+    movementStartDelay: 0
+    position: {x: 8.45, y: 1.5}
+    size: {x: 1, y: 1}
+    visibleOutsideArena: 0
+    movementType: 2
+    movementSpeed: 3
+    path:
+    - position: {x: 0, y: 0}
+      handleIn: {x: -0.5, y: 0}
+      handleOut: {x: 0.5, y: 0}
+    - position: {x: -13.325, y: -1.425}
+      handleIn: {x: -0.5, y: 0}
+      handleOut: {x: 0.5, y: 0}
+    - position: {x: 1.8249998, y: -4.4}
+      handleIn: {x: -0.5, y: 0}
+      handleOut: {x: 0.5, y: 0}
+    straightPath:
+    - {x: 0, y: 0}
+    - {x: 4, y: 0}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 1
     circleRadius: 1

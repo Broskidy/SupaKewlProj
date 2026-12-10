@@ -1,5 +1,3 @@
-
-using Unity.GraphToolkit.Editor;
 using UnityEngine;
 
 public class SideHitbox : MonoBehaviour
@@ -20,6 +18,9 @@ public class SideHitbox : MonoBehaviour
 
         PlayerHealth health =
             other.GetComponent<PlayerHealth>();
+
+        if (health == null)
+            health = other.GetComponentInParent<PlayerHealth>();
 
         if (health != null && parentBlock != null)
         {

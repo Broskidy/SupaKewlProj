@@ -198,4 +198,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 519be6a66e690a247958f90f07cc160f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OffbeatAttackDamage
-  damage: 2
+  damage: 1

@@ -1,4 +1,3 @@
-
 using UnityEditor;
 using UnityEngine;
 using System.Collections.Generic;
@@ -177,15 +176,60 @@ public class OffbeatChoreographyWindow : EditorWindow
     // The actual starting position of the attack.
     private Vector2 GetAttackPosition(OffbeatAttack attack)
     {
+        return attack.position +
+            OffbeatPathUtility.GetStartOffset(attack);
+    }
+
+    // ---- Editable path points (spline points, or straight points) ----
+
+    private int EditablePointCount(OffbeatAttack attack)
+    {
         if (attack.movementType ==
-            OffbeatMovementType.BezierSpline &&
-            attack.path != null &&
-            attack.path.Count > 0)
+            OffbeatMovementType.BezierSpline)
+            return attack.path == null ? 0 : attack.path.Count;
+
+        if (attack.movementType == OffbeatMovementType.Straight)
         {
-            return attack.position + attack.path[0].position;
+            EnsureStraightPath(attack);
+
+            // When bouncing, only the start and the aim point matter.
+            return attack.bounceOffWalls
+                ? Mathf.Min(2, attack.straightPath.Count)
+                : attack.straightPath.Count;
         }
 
-        return attack.position;
+        return 0;
+    }
+
+    private Vector2 GetEditablePoint(OffbeatAttack attack, int index)
+    {
+        if (attack.movementType == OffbeatMovementType.Straight)
+            return attack.straightPath[index];
+
+        return attack.path[index].position;
+    }
+
+    private void SetEditablePoint(
+        OffbeatAttack attack, int index, Vector2 relative)
+    {
+        if (attack.movementType == OffbeatMovementType.Straight)
+            attack.straightPath[index] = relative;
+        else
+            attack.path[index].position = relative;
+    }
+
+    // Straight attacks always need at least a start and a second point.
+    private void EnsureStraightPath(OffbeatAttack attack)
+    {
+        if (attack.straightPath == null)
+            attack.straightPath = new List<Vector2>();
+
+        if (attack.straightPath.Count == 0)
+            attack.straightPath.Add(Vector2.zero);
+
+        if (attack.straightPath.Count == 1)
+            attack.straightPath.Add(
+                attack.straightPath[0] + new Vector2(4f, 0f));
     }
 
     // Convert world coordinates into editor screen coordinates.
@@ -313,8 +357,69 @@ public class OffbeatChoreographyWindow : EditorWindow
         }
     }
 
+    private void DrawStraightPath()
+    {
+        EnsureStraightPath(selectedAttack);
+
+        List<Vector2> preview = OffbeatPathUtility.BuildStraightPath(
+            selectedAttack,
+            new Vector2(ArenaMinX, ArenaMinY),
+            new Vector2(ArenaMaxX, ArenaMaxY),
+            1.5f);
+
+        // Straight segments only - no curve.
+        Handles.color = selectedAttack.bounceOffWalls
+            ? new Color(1f, 0.6f, 0.1f)
+            : Color.yellow;
+
+        for (int i = 1; i < preview.Count; i++)
+        {
+            Handles.DrawLine(
+                WorldToCanvas(selectedAttack.position + preview[i - 1]),
+                WorldToCanvas(selectedAttack.position + preview[i]));
+        }
+
+        // Mark each place the attack bounces off a wall.
+        if (selectedAttack.bounceOffWalls)
+        {
+            Handles.color = Color.cyan;
+
+            for (int i = 1; i < preview.Count - 1; i++)
+            {
+                Handles.DrawSolidDisc(
+                    WorldToCanvas(selectedAttack.position + preview[i]),
+                    Vector3.forward,
+                    4);
+            }
+        }
+
+        int count = EditablePointCount(selectedAttack);
+
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 position = WorldToCanvas(
+                selectedAttack.position + GetEditablePoint(selectedAttack, i));
+
+            Handles.color = i == selectedPoint
+                ? Color.white
+                : Color.green;
+
+            Handles.DrawSolidDisc(
+                position,
+                Vector3.forward,
+                selectedPoint == i ? 7 : 6);
+        }
+    }
+
     private void DrawSelectedSpline()
     {
+        if (selectedAttack.movementType ==
+            OffbeatMovementType.Straight)
+        {
+            DrawStraightPath();
+            return;
+        }
+
         if (selectedAttack.movementType !=
             OffbeatMovementType.BezierSpline)
             return;
@@ -409,17 +514,15 @@ public class OffbeatChoreographyWindow : EditorWindow
                 return;
 
             // Select and drag spline points.
-            if (selectedAttack != null &&
-                selectedAttack.movementType ==
-                OffbeatMovementType.BezierSpline &&
-                selectedAttack.path != null)
+            if (selectedAttack != null)
             {
-                for (int i = 0;
-                     i < selectedAttack.path.Count; i++)
+                int pointCount = EditablePointCount(selectedAttack);
+
+                for (int i = 0; i < pointCount; i++)
                 {
                     Vector2 point = WorldToCanvas(
                         selectedAttack.position +
-                        selectedAttack.path[i].position);
+                        GetEditablePoint(selectedAttack, i));
 
                     if (Vector2.Distance(
                         point, e.mousePosition) < 12)
@@ -494,19 +597,8 @@ public class OffbeatChoreographyWindow : EditorWindow
                 Vector2 newPosition =
                     CanvasToWorld(e.mousePosition) + dragOffset;
 
-                if (selectedAttack.movementType ==
-                    OffbeatMovementType.BezierSpline &&
-                    selectedAttack.path != null &&
-                    selectedAttack.path.Count > 0)
-                {
-                    selectedAttack.position =
-                        newPosition -
-                        selectedAttack.path[0].position;
-                }
-                else
-                {
-                    selectedAttack.position = newPosition;
-                }
+                selectedAttack.position = newPosition -
+                    OffbeatPathUtility.GetStartOffset(selectedAttack);
 
                 SaveStage();
                 Repaint();
@@ -515,12 +607,15 @@ public class OffbeatChoreographyWindow : EditorWindow
 
             if (draggingPoint &&
                 selectedAttack != null &&
-                selectedPoint >= 0)
+                selectedPoint >= 0 &&
+                selectedPoint < EditablePointCount(selectedAttack))
             {
                 Vector2 world = CanvasToWorld(e.mousePosition);
 
-                selectedAttack.path[selectedPoint].position =
-                    world - selectedAttack.position;
+                SetEditablePoint(
+                    selectedAttack,
+                    selectedPoint,
+                    world - selectedAttack.position);
 
                 SaveStage();
                 Repaint();
@@ -639,19 +734,8 @@ public class OffbeatChoreographyWindow : EditorWindow
 
         if (editedPosition != displayedPosition)
         {
-            if (selectedAttack.movementType ==
-                OffbeatMovementType.BezierSpline &&
-                selectedAttack.path != null &&
-                selectedAttack.path.Count > 0)
-            {
-                selectedAttack.position =
-                    editedPosition -
-                    selectedAttack.path[0].position;
-            }
-            else
-            {
-                selectedAttack.position = editedPosition;
-            }
+            selectedAttack.position = editedPosition -
+                OffbeatPathUtility.GetStartOffset(selectedAttack);
         }
 
         selectedAttack.size =
@@ -718,6 +802,63 @@ public class OffbeatChoreographyWindow : EditorWindow
                 "Points: " +
                 (selectedAttack.path == null
                     ? 0 : selectedAttack.path.Count));
+        }
+
+        if (selectedAttack.movementType ==
+            OffbeatMovementType.Straight)
+        {
+            EnsureStraightPath(selectedAttack);
+
+            EditorGUILayout.LabelField(
+                "Straight Path", EditorStyles.boldLabel);
+
+            selectedAttack.bounceOffWalls =
+                EditorGUILayout.Toggle(
+                    "Bounce Off Walls",
+                    selectedAttack.bounceOffWalls);
+
+            if (selectedAttack.bounceOffWalls)
+            {
+                selectedAttack.maxBounces = Mathf.Max(
+                    0,
+                    EditorGUILayout.IntField(
+                        "Max Bounces", selectedAttack.maxBounces));
+
+                EditorGUILayout.HelpBox(
+                    "Drag the first green dot to place the start, " +
+                    "then drag the second to aim. The orange line " +
+                    "previews the path and the cyan dots are bounces.",
+                    MessageType.Info);
+            }
+            else
+            {
+                if (GUILayout.Button("Add Point"))
+                {
+                    Vector2 last = selectedAttack.straightPath[
+                        selectedAttack.straightPath.Count - 1];
+
+                    selectedAttack.straightPath.Add(
+                        last + Vector2.right);
+
+                    selectedPoint =
+                        selectedAttack.straightPath.Count - 1;
+                }
+
+                if (GUILayout.Button("Remove Selected Point") &&
+                    selectedAttack.straightPath.Count > 2 &&
+                    selectedPoint >= 0 &&
+                    selectedPoint < selectedAttack.straightPath.Count)
+                {
+                    selectedAttack.straightPath.RemoveAt(selectedPoint);
+                    selectedPoint = -1;
+                }
+
+                EditorGUILayout.LabelField(
+                    "Points: " + selectedAttack.straightPath.Count);
+            }
+
+            if (selectedPoint >= EditablePointCount(selectedAttack))
+                selectedPoint = -1;
         }
 
         selectedAttack.rotationType =

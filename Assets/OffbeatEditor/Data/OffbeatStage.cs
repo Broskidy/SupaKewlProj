@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using System;
 using System.Collections.Generic;
@@ -66,6 +65,17 @@ public class OffbeatAttack
     public OffbeatMovementType movementType;
     public float movementSpeed = 3f;
     public List<BezierPoint> path = new List<BezierPoint>();
+
+    [Header("Straight Movement")]
+    // Points of the straight-line path, relative to position.
+    // Segments are perfectly straight (no curve).
+    public List<Vector2> straightPath = new List<Vector2>();
+
+    // If true, the attack leaves the first point heading towards the
+    // second and bounces off the arena walls instead of following
+    // the remaining points.
+    public bool bounceOffWalls;
+    [Min(0)] public int maxBounces = 5;
 
     [Header("Rotation")]
     public OffbeatRotationType rotationType;

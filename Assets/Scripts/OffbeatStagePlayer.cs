@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
@@ -23,6 +22,8 @@ public class OffbeatStagePlayer : MonoBehaviour
     public Vector2 arenaMax = new Vector2(6f, 3.5f);
 
     [Header("Circle Result")]
+    [Tooltip("Damage dealt when the player is outside a circle when it ends.")]
+    public int circleFailureDamage = 1;
     public UnityEvent onCircleFailure;
 
     private Coroutine stageRoutine;
@@ -159,15 +160,8 @@ public class OffbeatStagePlayer : MonoBehaviour
             return;
         }
 
-        Vector2 startOffset = Vector2.zero;
-
-        if (settings.movementType ==
-            OffbeatMovementType.BezierSpline &&
-            settings.path != null &&
-            settings.path.Count > 0)
-        {
-            startOffset = settings.path[0].position;
-        }
+        Vector2 startOffset =
+            OffbeatPathUtility.GetStartOffset(settings);
 
         Vector3 spawnPosition = new Vector3(
             settings.position.x + startOffset.x,
@@ -182,10 +176,76 @@ public class OffbeatStagePlayer : MonoBehaviour
             new Vector3(settings.size.x, settings.size.y, 1));
 
         SetAttackMask(instance, settings.visibleOutsideArena);
+        PrepareAttack(instance, settings);
 
         activeAttacks.Add(instance);
 
         StartCoroutine(RunAttack(instance, settings));
+    }
+
+    // Hands control of the spawned attack to the stage player, so the
+    // prefab's own scripts don't fight with the choreography editor.
+    private void PrepareAttack(
+        GameObject instance, OffbeatAttack settings)
+    {
+        // Directional blocks: use the safe side set in the editor,
+        // and let a missed block hurt the player.
+        DirectionalBlock block =
+            instance.GetComponent<DirectionalBlock>();
+
+        if (block != null)
+        {
+            block.safeSide = ToBlockSide(settings.safeSide);
+            block.interactionDuration = settings.duration;
+            block.moves = false;
+            block.playerHealth = GetPlayerHealth();
+        }
+
+        // Arrows: the stage player moves them along the editor path,
+        // and OffbeatAttackDamage on the prefab handles damage.
+        ArrowHazard arrow = instance.GetComponent<ArrowHazard>();
+
+        if (arrow != null)
+            arrow.enabled = false;
+
+        // Circles: the stage player checks whether the player is inside
+        // when the circle ends, so the prefab's own timer is switched off.
+        TimedCircleTarget circle =
+            instance.GetComponent<TimedCircleTarget>();
+
+        if (circle != null)
+            circle.enabled = false;
+    }
+
+    private BlockSide ToBlockSide(OffbeatBlockSide side)
+    {
+        switch (side)
+        {
+            case OffbeatBlockSide.Top:
+                return BlockSide.Top;
+
+            case OffbeatBlockSide.Bottom:
+                return BlockSide.Bottom;
+
+            case OffbeatBlockSide.Left:
+                return BlockSide.Left;
+
+            default:
+                return BlockSide.Right;
+        }
+    }
+
+    private PlayerHealth GetPlayerHealth()
+    {
+        if (player == null)
+            return null;
+
+        PlayerHealth health = player.GetComponent<PlayerHealth>();
+
+        if (health == null)
+            health = player.GetComponentInParent<PlayerHealth>();
+
+        return health;
     }
 
     private GameObject GetPrefab(OffbeatAttackType type)
@@ -250,22 +310,41 @@ public class OffbeatStagePlayer : MonoBehaviour
         List<Vector2> sampledPath = null;
         float pathLength = 0f;
 
-        bool isArrow =
-            settings.attackType == OffbeatAttackType.Arrow;
-
         if (settings.movementType ==
             OffbeatMovementType.BezierSpline)
         {
             sampledPath = BuildSampledPath(settings.path);
             pathLength = GetPathLength(sampledPath);
         }
+        else if (settings.movementType ==
+                 OffbeatMovementType.Straight)
+        {
+            // Straight paths use their own list of points, and can
+            // bounce off the arena walls.
+            sampledPath = OffbeatPathUtility.BuildStraightPath(
+                settings, arenaMin, arenaMax, 30f);
+            pathLength = GetPathLength(sampledPath);
+        }
 
-        // Arrows finish at the end of their path.
-        // Other attacks finish when their duration expires.
+        // Arrows that move finish at the end of their path.
+        // Everything else finishes when its duration expires.
+        bool endsAtPathEnd =
+            settings.attackType == OffbeatAttackType.Arrow &&
+            sampledPath != null;
+
+        // Directional blocks end themselves at the end of their
+        // duration (a miss hurts the player), so give them a little
+        // extra time before the stage player removes them.
+        float endTime = settings.duration;
+
+        if (settings.attackType ==
+            OffbeatAttackType.DirectionalBlock)
+            endTime += 0.5f;
+
         while (instance != null &&
-               (isArrow
+               (endsAtPathEnd
                    ? movementElapsed < GetTravelTime(pathLength, settings.movementSpeed)
-                   : elapsed < settings.duration))
+                   : elapsed < endTime))
         {
             float delta = Time.deltaTime;
             elapsed += delta;
@@ -289,17 +368,12 @@ public class OffbeatStagePlayer : MonoBehaviour
             {
                 movementElapsed += delta;
 
-                if (settings.movementType ==
-                    OffbeatMovementType.Straight)
-                {
-                    instance.transform.position +=
-                        Vector3.right *
-                        settings.movementSpeed * delta;
-                }
-                else if (settings.movementType ==
-                         OffbeatMovementType.BezierSpline &&
-                         sampledPath != null &&
-                         sampledPath.Count > 0)
+                if (sampledPath != null &&
+                    sampledPath.Count > 0 &&
+                    (settings.movementType ==
+                         OffbeatMovementType.BezierSpline ||
+                     settings.movementType ==
+                         OffbeatMovementType.Straight))
                 {
                     float distance = Mathf.Min(
                         settings.movementSpeed * movementElapsed,
@@ -343,7 +417,15 @@ public class OffbeatStagePlayer : MonoBehaviour
                 settings.circleRadius;
 
             if (!playerInside)
-                onCircleFailure.Invoke();
+            {
+                PlayerHealth health = GetPlayerHealth();
+
+                if (health != null)
+                    health.TakeDamage(circleFailureDamage);
+
+                if (onCircleFailure != null)
+                    onCircleFailure.Invoke();
+            }
         }
 
         if (instance != null)
