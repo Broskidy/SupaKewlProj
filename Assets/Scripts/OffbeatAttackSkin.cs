@@ -13,15 +13,16 @@ public static class OffbeatAttackSkin
     {
         Sprite sprite;
 
-        if (cache.TryGetValue(spriteName, out sprite))
+        if (cache.TryGetValue(spriteName, out sprite) && sprite != null)
             return sprite;
 
         sprite = Resources.Load<Sprite>("Attacks/" + spriteName);
 
         if (sprite == null)
             Debug.LogWarning("Missing attack sprite: " + spriteName);
+        else
+            cache[spriteName] = sprite;
 
-        cache[spriteName] = sprite;
         return sprite;
     }
 
@@ -47,7 +48,7 @@ public static class OffbeatAttackSkin
         }
     }
 
-    // Draw order: arrows on top, then blocks, then rings, then orbs.
+    // Draw order: arrows on top, then blocks, then orbs.
     public static void ApplySorting(GameObject instance)
     {
         foreach (SpriteRenderer r in
@@ -66,7 +67,6 @@ public static class OffbeatAttackSkin
 
         if (n.StartsWith("arrow")) return -1;
         if (n.StartsWith("block")) return -2;
-        if (n.StartsWith("orb_ring")) return -3;
         if (n.StartsWith("orb")) return -4;
 
         return -1;
@@ -77,20 +77,28 @@ public static class OffbeatAttackSkin
     private static void SkinArrow(
         GameObject instance, OffbeatAttack s, float hitbox)
     {
-        SpriteRenderer sr = instance.GetComponent<SpriteRenderer>();
-        if (sr == null) return;
-
         string dir = FacingName(s);
         Sprite sprite = Get("arrow_" + dir);
         if (sprite == null) return;
 
+        // The prefab's own square is hidden; each arrow gets its own
+        // child renderer so every arrow keeps its own sprite.
+        SpriteRenderer root = instance.GetComponent<SpriteRenderer>();
+        if (root != null)
+            root.enabled = false;
+
+        instance.transform.localScale =
+            new Vector3(s.size.x, s.size.y, 1f);
+
+        GameObject skin = new GameObject("Skin");
+        skin.transform.SetParent(instance.transform, false);
+
+        SpriteRenderer sr = skin.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
-        sr.color = Color.white;
 
         Vector2 natural = sprite.bounds.size;
-
-        instance.transform.localScale = new Vector3(
-            s.size.x / natural.x, s.size.y / natural.y, 1f);
+        skin.transform.localScale =
+            new Vector3(1f / natural.x, 1f / natural.y, 1f);
 
         // The visible arrow is bigger than its danger zone, so the
         // hitbox is a fixed size in world units.
@@ -98,10 +106,9 @@ public static class OffbeatAttackSkin
 
         if (box != null)
         {
-            Vector3 scale = instance.transform.localScale;
             box.size = new Vector2(
-                hitbox / Mathf.Abs(scale.x),
-                hitbox / Mathf.Abs(scale.y));
+                hitbox / Mathf.Abs(s.size.x),
+                hitbox / Mathf.Abs(s.size.y));
             box.offset = Vector2.zero;
         }
     }
@@ -170,17 +177,11 @@ public static class OffbeatAttackSkin
         instance.transform.localScale = new Vector3(
             s.size.x / natural.x, s.size.y / natural.y, 1f);
 
-        Sprite ringSprite = Get("orb_ring");
-        if (ringSprite == null) return;
-
-        GameObject ring = new GameObject("ApproachRing");
-        ring.transform.SetParent(instance.transform, false);
-
-        SpriteRenderer rr = ring.AddComponent<SpriteRenderer>();
-        rr.sprite = ringSprite;
-
-        OffbeatOrbRing timer = ring.AddComponent<OffbeatOrbRing>();
-        timer.duration = s.duration;
+        // Starts big and shrinks onto its real size as the timer runs.
+        // Added after the final scale is set, so it remembers it.
+        OffbeatOrbShrink shrink =
+            instance.AddComponent<OffbeatOrbShrink>();
+        shrink.duration = s.duration;
     }
 
     // ------------------------------------------------------------ blocks
