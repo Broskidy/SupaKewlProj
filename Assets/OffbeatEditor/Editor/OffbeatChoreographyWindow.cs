@@ -148,13 +148,21 @@ public class OffbeatChoreographyWindow : EditorWindow
         };
 
         if (type == OffbeatAttackType.Circle)
+        {
             attack.circleRadius = 1;
+            attack.size = new Vector2(2, 2);
+        }
 
         if (type == OffbeatAttackType.DirectionalBlock)
+        {
             attack.safeSide = OffbeatBlockSide.Bottom;
+            attack.size = new Vector2(0.8f, 0.8f);
+        }
 
         if (type == OffbeatAttackType.Arrow)
         {
+            attack.size = new Vector2(0.45f, 0.18f);
+
             attack.path = new List<BezierPoint>
             {
                 new BezierPoint(),

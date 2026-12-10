@@ -171,9 +171,10 @@ public class OffbeatStagePlayer : MonoBehaviour
         GameObject instance = Instantiate(
             prefab, spawnPosition, Quaternion.identity);
 
-        instance.transform.localScale = Vector3.Scale(
-            instance.transform.localScale,
-            new Vector3(settings.size.x, settings.size.y, 1));
+        // Size is the real world size, so the editor preview matches
+        // the game exactly (the prefab's own scale is not multiplied in).
+        instance.transform.localScale =
+            new Vector3(settings.size.x, settings.size.y, 1);
 
         SetAttackMask(instance, settings.visibleOutsideArena);
         PrepareAttack(instance, settings);

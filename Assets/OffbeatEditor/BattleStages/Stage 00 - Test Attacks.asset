@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fe4e38b8c9726b4584960c16c9313a3, type: 3}
+  m_Name: Stage 00 - Test Attacks
+  m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
+  stageName: Test Attacks
+  stageLength: 60
+  attacks:
+  - attackName: New Arrow
+    attackType: 2
+    startTime: 1
+    duration: 25
+    movementStartDelay: 0
+    position: {x: -8.399999, y: 0.9849999}
+    size: {x: 0.45, y: 0.18}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 10
+    path:
+    - position: {x: 2.5, y: 0.3900001}
+      handleIn: {x: -0.5, y: 0}
+      handleOut: {x: 6.45, y: 0.6400001}
+    - position: {x: 15.75, y: 0.7900002}
+      handleIn: {x: -0.8200002, y: -2.36}
+      handleOut: {x: 1.02, y: 2.22}
+    - position: {x: 5.7, y: -1.2849998}
+      handleIn: {x: -0.5, y: 0}
+      handleOut: {x: 0.5, y: 0}
+    - position: {x: 5.25, y: -3.3349998}
+      handleIn: {x: -0.5, y: 0}
+      handleOut: {x: 0.5, y: 0}
+    - position: {x: 16.75, y: -4.4849997}
+      handleIn: {x: -0.5, y: 0}
+      handleOut: {x: 0.5, y: 0}
+    straightPath:
+    - {x: -1.6750011, y: 0.5400001}
+    - {x: 3.7499986, y: -4.585}
+    bounceOffWalls: 1
+    maxBounces: 10
+    rotationType: 2
+    rotationSpeed: 120
+    rotateDuringDelay: 1
+    rotateDuringMovement: 0
+    safeSide: 0
+    circleRadius: 1
+  - attackName: New Circle
+    attackType: 1
+    startTime: 3
+    duration: 2
+    movementStartDelay: 0
+    position: {x: -5.6749997, y: 2.45}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 3
+    path: []
+    straightPath:
+    - {x: 0, y: 0}
+    - {x: 11.725, y: -4.65}
+    bounceOffWalls: 1
+    maxBounces: 7
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 0
+    rotateDuringMovement: 0
+    safeSide: 0
+    circleRadius: 1
+  - attackName: New DirectionalBlock
+    attackType: 0
+    startTime: 3
+    duration: 5
+    movementStartDelay: 0
+    position: {x: 8.45, y: 1.5}
+    size: {x: 0.8, y: 0.8}
+    visibleOutsideArena: 0
+    movementType: 2
+    movementSpeed: 3
+    path:
+    - position: {x: 0, y: 0}
+      handleIn: {x: -0.5, y: 0}
+      handleOut: {x: 0.5, y: 0}
+    - position: {x: -13.325, y: -1.425}
+      handleIn: {x: -0.5, y: 0}
+      handleOut: {x: 0.5, y: 0}
+    - position: {x: 1.8249998, y: -4.4}
+      handleIn: {x: -0.5, y: 0}
+      handleOut: {x: 0.5, y: 0}
+    straightPath:
+    - {x: 0, y: 0}
+    - {x: 4, y: 0}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 1
+    circleRadius: 1
