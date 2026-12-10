@@ -13,44 +13,22 @@ MonoBehaviour:
   m_Name: Stage 01 - Introduction
   m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
   stageName: Opening Barrage
-  stageLength: 30
+  stageLength: 36.2556
   attacks:
-  - attackName: Gauntlet 1 Bottom
-    attackType: 2
-    startTime: 0.6
-    duration: 2.1538
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 2.875}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 6.5
-    path: []
-    straightPath:
-    - {x: 7, y: -2.3625}
-    - {x: -7, y: -2.3625}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
   - attackName: Gauntlet 1 Top
     attackType: 2
     startTime: 0.6
     duration: 2.1538
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 2.875}
+    size: {x: 0.35, y: 2.85}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 6.5
     path: []
     straightPath:
-    - {x: 7, y: 2.3625}
-    - {x: -7, y: 2.3625}
+    - {x: 7, y: 2.375}
+    - {x: -7, y: 2.375}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -59,20 +37,20 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Gauntlet 2 Bottom
+  - attackName: Gauntlet 1 Bottom
     attackType: 2
-    startTime: 1.4
+    startTime: 0.6
     duration: 2.1538
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 4.975}
+    size: {x: 0.35, y: 2.85}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 6.5
     path: []
     straightPath:
-    - {x: 7, y: -1.3125}
-    - {x: -7, y: -1.3125}
+    - {x: 7, y: -2.375}
+    - {x: -7, y: -2.375}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -83,18 +61,18 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Gauntlet 2 Top
     attackType: 2
-    startTime: 1.4
+    startTime: 1.6
     duration: 2.1538
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.775}
+    size: {x: 0.35, y: 0.55}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 6.5
     path: []
     straightPath:
-    - {x: 7, y: 3.4125}
-    - {x: -7, y: 3.4125}
+    - {x: 7, y: 3.525}
+    - {x: -7, y: 3.525}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -103,20 +81,20 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Gauntlet 3 Bottom
+  - attackName: Gauntlet 2 Bottom
     attackType: 2
-    startTime: 2.2
+    startTime: 1.6
     duration: 2.1538
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.775}
+    size: {x: 0.35, y: 5.15}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 6.5
     path: []
     straightPath:
-    - {x: 7, y: -3.4125}
-    - {x: -7, y: -3.4125}
+    - {x: 7, y: -1.225}
+    - {x: -7, y: -1.225}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -127,18 +105,18 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Gauntlet 3 Top
     attackType: 2
-    startTime: 2.2
+    startTime: 2.6
     duration: 2.1538
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 4.975}
+    size: {x: 0.35, y: 5.15}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 6.5
     path: []
     straightPath:
-    - {x: 7, y: 1.3125}
-    - {x: -7, y: 1.3125}
+    - {x: 7, y: 1.225}
+    - {x: -7, y: 1.225}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -147,20 +125,20 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Gauntlet 4 Bottom
+  - attackName: Gauntlet 3 Bottom
     attackType: 2
-    startTime: 3
+    startTime: 2.6
     duration: 2.1538
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 4.775}
+    size: {x: 0.35, y: 0.55}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 6.5
     path: []
     straightPath:
-    - {x: 7, y: -1.4125}
-    - {x: -7, y: -1.4125}
+    - {x: 7, y: -3.525}
+    - {x: -7, y: -3.525}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -171,18 +149,18 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Gauntlet 4 Top
     attackType: 2
-    startTime: 3
+    startTime: 3.6
     duration: 2.1538
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.975}
+    size: {x: 0.35, y: 0.85}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 6.5
     path: []
     straightPath:
-    - {x: 7, y: 3.3125}
-    - {x: -7, y: 3.3125}
+    - {x: 7, y: 3.375}
+    - {x: -7, y: 3.375}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -191,20 +169,20 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Gauntlet 5 Bottom
+  - attackName: Gauntlet 4 Bottom
     attackType: 2
-    startTime: 3.8
+    startTime: 3.6
     duration: 2.1538
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 1.575}
+    size: {x: 0.35, y: 4.85}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 6.5
     path: []
     straightPath:
-    - {x: 7, y: -3.0125}
-    - {x: -7, y: -3.0125}
+    - {x: 7, y: -1.375}
+    - {x: -7, y: -1.375}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -215,18 +193,18 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Gauntlet 5 Top
     attackType: 2
-    startTime: 3.8
+    startTime: 4.6
     duration: 2.1538
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 4.175}
+    size: {x: 0.35, y: 4.85}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 6.5
     path: []
     straightPath:
-    - {x: 7, y: 1.7125}
-    - {x: -7, y: 1.7125}
+    - {x: 7, y: 1.375}
+    - {x: -7, y: 1.375}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -235,20 +213,20 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Gauntlet 6 Bottom
+  - attackName: Gauntlet 5 Bottom
     attackType: 2
     startTime: 4.6
     duration: 2.1538
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 5.075}
+    size: {x: 0.35, y: 0.85}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 6.5
     path: []
     straightPath:
-    - {x: 7, y: -1.2625}
-    - {x: -7, y: -1.2625}
+    - {x: 7, y: -3.375}
+    - {x: -7, y: -3.375}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -259,18 +237,18 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Gauntlet 6 Top
     attackType: 2
-    startTime: 4.6
+    startTime: 5.6
     duration: 2.1538
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.675}
+    size: {x: 0.35, y: 2.85}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 6.5
     path: []
     straightPath:
-    - {x: 7, y: 3.4625}
-    - {x: -7, y: 3.4625}
+    - {x: 7, y: 2.375}
+    - {x: -7, y: 2.375}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -279,108 +257,20 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Gauntlet 7 Bottom
+  - attackName: Gauntlet 6 Bottom
     attackType: 2
-    startTime: 5.4
+    startTime: 5.6
     duration: 2.1538
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.675}
+    size: {x: 0.35, y: 2.85}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 6.5
     path: []
     straightPath:
-    - {x: 7, y: -3.4625}
-    - {x: -7, y: -3.4625}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Gauntlet 7 Top
-    attackType: 2
-    startTime: 5.4
-    duration: 2.1538
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 5.075}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 6.5
-    path: []
-    straightPath:
-    - {x: 7, y: 1.2625}
-    - {x: -7, y: 1.2625}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Gauntlet 8 Bottom
-    attackType: 2
-    startTime: 6.2
-    duration: 2.1538
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 2.875}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 6.5
-    path: []
-    straightPath:
-    - {x: 7, y: -2.3625}
-    - {x: -7, y: -2.3625}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Gauntlet 8 Top
-    attackType: 2
-    startTime: 6.2
-    duration: 2.1538
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 2.875}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 6.5
-    path: []
-    straightPath:
-    - {x: 7, y: 2.3625}
-    - {x: -7, y: 2.3625}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Crossfire L1 Bottom
-    attackType: 2
-    startTime: 7.2
-    duration: 2
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.7}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: -7, y: -3.45}
-    - {x: 7, y: -3.45}
+    - {x: 7, y: -2.375}
+    - {x: -7, y: -2.375}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -395,14 +285,36 @@ MonoBehaviour:
     duration: 2
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 4.3}
+    size: {x: 0.35, y: 4.4}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 7
     path: []
     straightPath:
-    - {x: -7, y: 1.65}
-    - {x: 7, y: 1.65}
+    - {x: -7, y: 1.6}
+    - {x: 7, y: 1.6}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+  - attackName: Crossfire L1 Bottom
+    attackType: 2
+    startTime: 7.2
+    duration: 2
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 0.35, y: 0.8}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: -7, y: -3.4}
+    - {x: 7, y: -3.4}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -413,18 +325,18 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Crossfire D1 Left
     attackType: 2
-    startTime: 8
+    startTime: 8.2
     duration: 1.5273
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 8.2, y: 0.35}
+    size: {x: 8.3, y: 0.35}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 5.5
     path: []
     straightPath:
-    - {x: -2.2, y: 4.2}
-    - {x: -2.2, y: -4.2}
+    - {x: -2.15, y: 4.2}
+    - {x: -2.15, y: -4.2}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -435,40 +347,18 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Crossfire D1 Right
     attackType: 2
-    startTime: 8
+    startTime: 8.2
     duration: 1.5273
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 1.2, y: 0.35}
+    size: {x: 1.3, y: 0.35}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 5.5
     path: []
     straightPath:
-    - {x: 5.7, y: 4.2}
-    - {x: 5.7, y: -4.2}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Crossfire L2 Bottom
-    attackType: 2
-    startTime: 8.8
-    duration: 2
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 4.3}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: -7, y: -1.65}
-    - {x: 7, y: -1.65}
+    - {x: 5.65, y: 4.2}
+    - {x: 5.65, y: -4.2}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -479,18 +369,40 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Crossfire L2 Top
     attackType: 2
-    startTime: 8.8
+    startTime: 9.2
     duration: 2
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.7}
+    size: {x: 0.35, y: 0.8}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 7
     path: []
     straightPath:
-    - {x: -7, y: 3.45}
-    - {x: 7, y: 3.45}
+    - {x: -7, y: 3.4}
+    - {x: 7, y: 3.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+  - attackName: Crossfire L2 Bottom
+    attackType: 2
+    startTime: 9.2
+    duration: 2
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 0.35, y: 4.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: -7, y: -1.6}
+    - {x: 7, y: -1.6}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -501,18 +413,18 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Crossfire D2 Left
     attackType: 2
-    startTime: 9.6
+    startTime: 10.2
     duration: 1.5273
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 1.2, y: 0.35}
+    size: {x: 1.3, y: 0.35}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 5.5
     path: []
     straightPath:
-    - {x: -5.7, y: 4.2}
-    - {x: -5.7, y: -4.2}
+    - {x: -5.65, y: 4.2}
+    - {x: -5.65, y: -4.2}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -523,40 +435,18 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Crossfire D2 Right
     attackType: 2
-    startTime: 9.6
+    startTime: 10.2
     duration: 1.5273
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 8.2, y: 0.35}
+    size: {x: 8.3, y: 0.35}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 5.5
     path: []
     straightPath:
-    - {x: 2.2, y: 4.2}
-    - {x: 2.2, y: -4.2}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Crossfire L3 Bottom
-    attackType: 2
-    startTime: 10.4
-    duration: 2
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.5}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: -7, y: -3.55}
-    - {x: 7, y: -3.55}
+    - {x: 2.15, y: 4.2}
+    - {x: 2.15, y: -4.2}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -567,18 +457,40 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Crossfire L3 Top
     attackType: 2
-    startTime: 10.4
+    startTime: 11.2
     duration: 2
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 4.5}
+    size: {x: 0.35, y: 4.6}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 7
     path: []
     straightPath:
-    - {x: -7, y: 1.55}
-    - {x: 7, y: 1.55}
+    - {x: -7, y: 1.5}
+    - {x: 7, y: 1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+  - attackName: Crossfire L3 Bottom
+    attackType: 2
+    startTime: 11.2
+    duration: 2
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 0.35, y: 0.6}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: -7, y: -3.5}
+    - {x: 7, y: -3.5}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -589,18 +501,18 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Crossfire D3 Left
     attackType: 2
-    startTime: 11.2
+    startTime: 12.2
     duration: 1.5273
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 4.7, y: 0.35}
+    size: {x: 4.8, y: 0.35}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 5.5
     path: []
     straightPath:
-    - {x: -3.95, y: 4.2}
-    - {x: -3.95, y: -4.2}
+    - {x: -3.9, y: 4.2}
+    - {x: -3.9, y: -4.2}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -611,40 +523,18 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Crossfire D3 Right
     attackType: 2
-    startTime: 11.2
+    startTime: 12.2
     duration: 1.5273
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 4.7, y: 0.35}
+    size: {x: 4.8, y: 0.35}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 5.5
     path: []
     straightPath:
-    - {x: 3.95, y: 4.2}
-    - {x: 3.95, y: -4.2}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Crossfire L4 Bottom
-    attackType: 2
-    startTime: 12
-    duration: 2
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 4.5}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: -7, y: -1.55}
-    - {x: 7, y: -1.55}
+    - {x: 3.9, y: 4.2}
+    - {x: 3.9, y: -4.2}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -655,18 +545,40 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Crossfire L4 Top
     attackType: 2
-    startTime: 12
+    startTime: 13.2
     duration: 2
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.5}
+    size: {x: 0.35, y: 0.6}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 7
     path: []
     straightPath:
-    - {x: -7, y: 3.55}
-    - {x: 7, y: 3.55}
+    - {x: -7, y: 3.5}
+    - {x: 7, y: 3.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+  - attackName: Crossfire L4 Bottom
+    attackType: 2
+    startTime: 13.2
+    duration: 2
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 0.35, y: 4.6}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: -7, y: -1.5}
+    - {x: 7, y: -1.5}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -677,18 +589,18 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Crossfire D4 Left
     attackType: 2
-    startTime: 12.8
+    startTime: 14.2
     duration: 1.5273
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.7, y: 0.35}
+    size: {x: 0.8, y: 0.35}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 5.5
     path: []
     straightPath:
-    - {x: -5.95, y: 4.2}
-    - {x: -5.95, y: -4.2}
+    - {x: -5.9, y: 4.2}
+    - {x: -5.9, y: -4.2}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -699,18 +611,18 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Crossfire D4 Right
     attackType: 2
-    startTime: 12.8
+    startTime: 14.2
     duration: 1.5273
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 8.7, y: 0.35}
+    size: {x: 8.8, y: 0.35}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 5.5
     path: []
     straightPath:
-    - {x: 1.95, y: 4.2}
-    - {x: 1.95, y: -4.2}
+    - {x: 1.9, y: 4.2}
+    - {x: 1.9, y: -4.2}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -721,7 +633,7 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Circle 1
     attackType: 1
-    startTime: 14.2
+    startTime: 15.8
     duration: 1.8
     movementStartDelay: 0
     position: {x: -3.5, y: 1.8}
@@ -741,7 +653,7 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Bone 1
     attackType: 2
-    startTime: 15.2
+    startTime: 16.8
     duration: 1.75
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -763,7 +675,7 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Circle 2
     attackType: 1
-    startTime: 16.2
+    startTime: 17.8
     duration: 1.8
     movementStartDelay: 0
     position: {x: 3, y: -1.5}
@@ -783,7 +695,7 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Bone 2
     attackType: 2
-    startTime: 17.2
+    startTime: 18.8
     duration: 1.75
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -805,7 +717,7 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Circle 3
     attackType: 1
-    startTime: 18.2
+    startTime: 19.8
     duration: 1.8
     movementStartDelay: 0
     position: {x: -3, y: -2}
@@ -825,7 +737,7 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Bone 3
     attackType: 2
-    startTime: 19.2
+    startTime: 20.8
     duration: 1.75
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -847,7 +759,7 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Circle 4
     attackType: 1
-    startTime: 20.2
+    startTime: 21.8
     duration: 1.8
     movementStartDelay: 0
     position: {x: 3.5, y: 1.8}
@@ -867,7 +779,7 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Bounce 1
     attackType: 2
-    startTime: 24.4
+    startTime: 26
     duration: 7.0131
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -889,7 +801,7 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Bounce 2
     attackType: 2
-    startTime: 25.4
+    startTime: 27
     duration: 7.0131
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -911,7 +823,7 @@ MonoBehaviour:
     circleRadius: 1
   - attackName: Bounce 3
     attackType: 2
-    startTime: 26.4
+    startTime: 28
     duration: 7.2556
     movementStartDelay: 0
     position: {x: 0, y: 0}
