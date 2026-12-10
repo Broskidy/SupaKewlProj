@@ -13,22 +13,22 @@ MonoBehaviour:
   m_Name: Stage 01 - Introduction
   m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
   stageName: Opening Barrage
-  stageLength: 36.2556
+  stageLength: 42.2572
   attacks:
-  - attackName: Gauntlet 1 Top
+  - attackName: Rain 1 0
     attackType: 2
     startTime: 0.6
-    duration: 2.1538
+    duration: 2.0571
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 2.85}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
-    movementSpeed: 6.5
+    movementSpeed: 7
     path: []
     straightPath:
-    - {x: 7, y: 2.375}
-    - {x: -7, y: 2.375}
+    - {x: 7.2, y: -3}
+    - {x: -7.2, y: -3}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -37,262 +37,22 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Gauntlet 1 Bottom
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 1 1
     attackType: 2
     startTime: 0.6
-    duration: 2.1538
+    duration: 2.0571
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 2.85}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 6.5
-    path: []
-    straightPath:
-    - {x: 7, y: -2.375}
-    - {x: -7, y: -2.375}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Gauntlet 2 Top
-    attackType: 2
-    startTime: 1.6
-    duration: 2.1538
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.55}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 6.5
-    path: []
-    straightPath:
-    - {x: 7, y: 3.525}
-    - {x: -7, y: 3.525}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Gauntlet 2 Bottom
-    attackType: 2
-    startTime: 1.6
-    duration: 2.1538
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 5.15}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 6.5
-    path: []
-    straightPath:
-    - {x: 7, y: -1.225}
-    - {x: -7, y: -1.225}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Gauntlet 3 Top
-    attackType: 2
-    startTime: 2.6
-    duration: 2.1538
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 5.15}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 6.5
-    path: []
-    straightPath:
-    - {x: 7, y: 1.225}
-    - {x: -7, y: 1.225}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Gauntlet 3 Bottom
-    attackType: 2
-    startTime: 2.6
-    duration: 2.1538
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.55}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 6.5
-    path: []
-    straightPath:
-    - {x: 7, y: -3.525}
-    - {x: -7, y: -3.525}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Gauntlet 4 Top
-    attackType: 2
-    startTime: 3.6
-    duration: 2.1538
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.85}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 6.5
-    path: []
-    straightPath:
-    - {x: 7, y: 3.375}
-    - {x: -7, y: 3.375}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Gauntlet 4 Bottom
-    attackType: 2
-    startTime: 3.6
-    duration: 2.1538
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 4.85}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 6.5
-    path: []
-    straightPath:
-    - {x: 7, y: -1.375}
-    - {x: -7, y: -1.375}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Gauntlet 5 Top
-    attackType: 2
-    startTime: 4.6
-    duration: 2.1538
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 4.85}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 6.5
-    path: []
-    straightPath:
-    - {x: 7, y: 1.375}
-    - {x: -7, y: 1.375}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Gauntlet 5 Bottom
-    attackType: 2
-    startTime: 4.6
-    duration: 2.1538
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.85}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 6.5
-    path: []
-    straightPath:
-    - {x: 7, y: -3.375}
-    - {x: -7, y: -3.375}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Gauntlet 6 Top
-    attackType: 2
-    startTime: 5.6
-    duration: 2.1538
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 2.85}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 6.5
-    path: []
-    straightPath:
-    - {x: 7, y: 2.375}
-    - {x: -7, y: 2.375}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Gauntlet 6 Bottom
-    attackType: 2
-    startTime: 5.6
-    duration: 2.1538
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 2.85}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 6.5
-    path: []
-    straightPath:
-    - {x: 7, y: -2.375}
-    - {x: -7, y: -2.375}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Crossfire L1 Top
-    attackType: 2
-    startTime: 7.2
-    duration: 2
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 4.4}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 7
     path: []
     straightPath:
-    - {x: -7, y: 1.6}
-    - {x: 7, y: 1.6}
+    - {x: 7.2, y: -1.8}
+    - {x: -7.2, y: -1.8}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -301,20 +61,22 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Crossfire L1 Bottom
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 1 3
     attackType: 2
-    startTime: 7.2
-    duration: 2
+    startTime: 0.6
+    duration: 2.0571
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.8}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 7
     path: []
     straightPath:
-    - {x: -7, y: -3.4}
-    - {x: 7, y: -3.4}
+    - {x: 7.2, y: 0.6}
+    - {x: -7.2, y: 0.6}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -323,20 +85,766 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Crossfire D1 Left
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 1 4
+    attackType: 2
+    startTime: 0.6
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: 1.8}
+    - {x: -7.2, y: 1.8}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 1 5
+    attackType: 2
+    startTime: 0.6
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: 3}
+    - {x: -7.2, y: 3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 2 0
+    attackType: 2
+    startTime: 1.5
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: -3}
+    - {x: -7.2, y: -3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 2 1
+    attackType: 2
+    startTime: 1.5
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: -1.8}
+    - {x: -7.2, y: -1.8}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 2 2
+    attackType: 2
+    startTime: 1.5
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: -0.6}
+    - {x: -7.2, y: -0.6}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 2 3
+    attackType: 2
+    startTime: 1.5
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: 0.6}
+    - {x: -7.2, y: 0.6}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 2 5
+    attackType: 2
+    startTime: 1.5
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: 3}
+    - {x: -7.2, y: 3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 3 0
+    attackType: 2
+    startTime: 2.4
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: -3}
+    - {x: -7.2, y: -3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 3 2
+    attackType: 2
+    startTime: 2.4
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: -0.6}
+    - {x: -7.2, y: -0.6}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 3 3
+    attackType: 2
+    startTime: 2.4
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: 0.6}
+    - {x: -7.2, y: 0.6}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 3 4
+    attackType: 2
+    startTime: 2.4
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: 1.8}
+    - {x: -7.2, y: 1.8}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 3 5
+    attackType: 2
+    startTime: 2.4
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: 3}
+    - {x: -7.2, y: 3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 4 0
+    attackType: 2
+    startTime: 3.3
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: -3}
+    - {x: -7.2, y: -3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 4 1
+    attackType: 2
+    startTime: 3.3
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: -1.8}
+    - {x: -7.2, y: -1.8}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 4 2
+    attackType: 2
+    startTime: 3.3
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: -0.6}
+    - {x: -7.2, y: -0.6}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 4 4
+    attackType: 2
+    startTime: 3.3
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: 1.8}
+    - {x: -7.2, y: 1.8}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 4 5
+    attackType: 2
+    startTime: 3.3
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: 3}
+    - {x: -7.2, y: 3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 5 1
+    attackType: 2
+    startTime: 4.2
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: -1.8}
+    - {x: -7.2, y: -1.8}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 5 2
+    attackType: 2
+    startTime: 4.2
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: -0.6}
+    - {x: -7.2, y: -0.6}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 5 3
+    attackType: 2
+    startTime: 4.2
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: 0.6}
+    - {x: -7.2, y: 0.6}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 5 4
+    attackType: 2
+    startTime: 4.2
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: 1.8}
+    - {x: -7.2, y: 1.8}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 5 5
+    attackType: 2
+    startTime: 4.2
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: 3}
+    - {x: -7.2, y: 3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 6 0
+    attackType: 2
+    startTime: 5.1
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: -3}
+    - {x: -7.2, y: -3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 6 1
+    attackType: 2
+    startTime: 5.1
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: -1.8}
+    - {x: -7.2, y: -1.8}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 6 3
+    attackType: 2
+    startTime: 5.1
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: 0.6}
+    - {x: -7.2, y: 0.6}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 6 4
+    attackType: 2
+    startTime: 5.1
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: 1.8}
+    - {x: -7.2, y: 1.8}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Rain 6 5
+    attackType: 2
+    startTime: 5.1
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: 7.2, y: 3}
+    - {x: -7.2, y: 3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Left 1 0
+    attackType: 2
+    startTime: 6.8
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: -7.2, y: -3}
+    - {x: 7.2, y: -3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Left 1 3
+    attackType: 2
+    startTime: 6.8
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: -7.2, y: 0.6}
+    - {x: 7.2, y: 0.6}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Left 1 4
+    attackType: 2
+    startTime: 6.8
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: -7.2, y: 1.8}
+    - {x: 7.2, y: 1.8}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Left 1 5
+    attackType: 2
+    startTime: 6.8
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: -7.2, y: 3}
+    - {x: 7.2, y: 3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 1 0
     attackType: 2
     startTime: 8.2
-    duration: 1.5273
+    duration: 1.6
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 8.3, y: 0.35}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 5.5
     path: []
     straightPath:
-    - {x: -2.15, y: 4.2}
-    - {x: -2.15, y: -4.2}
+    - {x: -5.4, y: 4.4}
+    - {x: -5.4, y: -4.4}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -345,20 +853,22 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Crossfire D1 Right
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 1 1
     attackType: 2
     startTime: 8.2
-    duration: 1.5273
+    duration: 1.6
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 1.3, y: 0.35}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 5.5
     path: []
     straightPath:
-    - {x: 5.65, y: 4.2}
-    - {x: 5.65, y: -4.2}
+    - {x: -4.2, y: 4.4}
+    - {x: -4.2, y: -4.4}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -367,20 +877,166 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Crossfire L2 Top
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 1 2
     attackType: 2
-    startTime: 9.2
-    duration: 2
+    startTime: 8.2
+    duration: 1.6
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.8}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: -3, y: 4.4}
+    - {x: -3, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 1 3
+    attackType: 2
+    startTime: 8.2
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: -1.8, y: 4.4}
+    - {x: -1.8, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 1 4
+    attackType: 2
+    startTime: 8.2
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: -0.6, y: 4.4}
+    - {x: -0.6, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 1 5
+    attackType: 2
+    startTime: 8.2
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: 0.6, y: 4.4}
+    - {x: 0.6, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 1 6
+    attackType: 2
+    startTime: 8.2
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: 1.8, y: 4.4}
+    - {x: 1.8, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 1 9
+    attackType: 2
+    startTime: 8.2
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: 5.4, y: 4.4}
+    - {x: 5.4, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Left 2 0
+    attackType: 2
+    startTime: 9.6
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 7
     path: []
     straightPath:
-    - {x: -7, y: 3.4}
-    - {x: 7, y: 3.4}
+    - {x: -7.2, y: -3}
+    - {x: 7.2, y: -3}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -389,20 +1045,22 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Crossfire L2 Bottom
+    color: 0
+    arrowFacing: 0
+  - attackName: Left 2 1
     attackType: 2
-    startTime: 9.2
-    duration: 2
+    startTime: 9.6
+    duration: 2.0571
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 4.4}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 7
     path: []
     straightPath:
-    - {x: -7, y: -1.6}
-    - {x: 7, y: -1.6}
+    - {x: -7.2, y: -1.8}
+    - {x: 7.2, y: -1.8}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -411,64 +1069,22 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Crossfire D2 Left
+    color: 0
+    arrowFacing: 0
+  - attackName: Left 2 2
     attackType: 2
-    startTime: 10.2
-    duration: 1.5273
+    startTime: 9.6
+    duration: 2.0571
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 1.3, y: 0.35}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 5.5
-    path: []
-    straightPath:
-    - {x: -5.65, y: 4.2}
-    - {x: -5.65, y: -4.2}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Crossfire D2 Right
-    attackType: 2
-    startTime: 10.2
-    duration: 1.5273
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 8.3, y: 0.35}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 5.5
-    path: []
-    straightPath:
-    - {x: 2.15, y: 4.2}
-    - {x: 2.15, y: -4.2}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-  - attackName: Crossfire L3 Top
-    attackType: 2
-    startTime: 11.2
-    duration: 2
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 0.35, y: 4.6}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 7
     path: []
     straightPath:
-    - {x: -7, y: 1.5}
-    - {x: 7, y: 1.5}
+    - {x: -7.2, y: -0.6}
+    - {x: 7.2, y: -0.6}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -477,20 +1093,22 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Crossfire L3 Bottom
+    color: 0
+    arrowFacing: 0
+  - attackName: Left 2 5
     attackType: 2
-    startTime: 11.2
-    duration: 2
+    startTime: 9.6
+    duration: 2.0571
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.6}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 7
     path: []
     straightPath:
-    - {x: -7, y: -3.5}
-    - {x: 7, y: -3.5}
+    - {x: -7.2, y: 3}
+    - {x: 7.2, y: 3}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -499,20 +1117,22 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Crossfire D3 Left
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 2 0
     attackType: 2
-    startTime: 12.2
-    duration: 1.5273
+    startTime: 11
+    duration: 1.6
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 4.8, y: 0.35}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 5.5
     path: []
     straightPath:
-    - {x: -3.9, y: 4.2}
-    - {x: -3.9, y: -4.2}
+    - {x: -5.4, y: 4.4}
+    - {x: -5.4, y: -4.4}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -521,20 +1141,22 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Crossfire D3 Right
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 2 3
     attackType: 2
-    startTime: 12.2
-    duration: 1.5273
+    startTime: 11
+    duration: 1.6
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 4.8, y: 0.35}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 5.5
     path: []
     straightPath:
-    - {x: 3.9, y: 4.2}
-    - {x: 3.9, y: -4.2}
+    - {x: -1.8, y: 4.4}
+    - {x: -1.8, y: -4.4}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -543,20 +1165,166 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Crossfire L4 Top
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 2 4
     attackType: 2
-    startTime: 13.2
-    duration: 2
+    startTime: 11
+    duration: 1.6
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 0.6}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: -0.6, y: 4.4}
+    - {x: -0.6, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 2 5
+    attackType: 2
+    startTime: 11
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: 0.6, y: 4.4}
+    - {x: 0.6, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 2 6
+    attackType: 2
+    startTime: 11
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: 1.8, y: 4.4}
+    - {x: 1.8, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 2 7
+    attackType: 2
+    startTime: 11
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: 3, y: 4.4}
+    - {x: 3, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 2 8
+    attackType: 2
+    startTime: 11
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: 4.2, y: 4.4}
+    - {x: 4.2, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 2 9
+    attackType: 2
+    startTime: 11
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: 5.4, y: 4.4}
+    - {x: 5.4, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Left 3 2
+    attackType: 2
+    startTime: 12.4
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 7
     path: []
     straightPath:
-    - {x: -7, y: 3.5}
-    - {x: 7, y: 3.5}
+    - {x: -7.2, y: -0.6}
+    - {x: 7.2, y: -0.6}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -565,20 +1333,22 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Crossfire L4 Bottom
+    color: 0
+    arrowFacing: 0
+  - attackName: Left 3 3
     attackType: 2
-    startTime: 13.2
-    duration: 2
+    startTime: 12.4
+    duration: 2.0571
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 4.6}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 7
     path: []
     straightPath:
-    - {x: -7, y: -1.5}
-    - {x: 7, y: -1.5}
+    - {x: -7.2, y: 0.6}
+    - {x: 7.2, y: 0.6}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -587,20 +1357,70 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Crossfire D4 Left
+    color: 0
+    arrowFacing: 0
+  - attackName: Left 3 4
     attackType: 2
-    startTime: 14.2
-    duration: 1.5273
+    startTime: 12.4
+    duration: 2.0571
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.8, y: 0.35}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: -7.2, y: 1.8}
+    - {x: 7.2, y: 1.8}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Left 3 5
+    attackType: 2
+    startTime: 12.4
+    duration: 2.0571
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7
+    path: []
+    straightPath:
+    - {x: -7.2, y: 3}
+    - {x: 7.2, y: 3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 3 0
+    attackType: 2
+    startTime: 13.8
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 5.5
     path: []
     straightPath:
-    - {x: -5.9, y: 4.2}
-    - {x: -5.9, y: -4.2}
+    - {x: -5.4, y: 4.4}
+    - {x: -5.4, y: -4.4}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -609,20 +1429,22 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Crossfire D4 Right
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 3 1
     attackType: 2
-    startTime: 14.2
-    duration: 1.5273
+    startTime: 13.8
+    duration: 1.6
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 8.8, y: 0.35}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
     movementSpeed: 5.5
     path: []
     straightPath:
-    - {x: 1.9, y: 4.2}
-    - {x: 1.9, y: -4.2}
+    - {x: -4.2, y: 4.4}
+    - {x: -4.2, y: -4.4}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -631,13 +1453,159 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Circle 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 3 2
+    attackType: 2
+    startTime: 13.8
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: -3, y: 4.4}
+    - {x: -3, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 3 3
+    attackType: 2
+    startTime: 13.8
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: -1.8, y: 4.4}
+    - {x: -1.8, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 3 6
+    attackType: 2
+    startTime: 13.8
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: 1.8, y: 4.4}
+    - {x: 1.8, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 3 7
+    attackType: 2
+    startTime: 13.8
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: 3, y: 4.4}
+    - {x: 3, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 3 8
+    attackType: 2
+    startTime: 13.8
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: 4.2, y: 4.4}
+    - {x: 4.2, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Drop 3 9
+    attackType: 2
+    startTime: 13.8
+    duration: 1.6
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 5.5
+    path: []
+    straightPath:
+    - {x: 5.4, y: 4.4}
+    - {x: 5.4, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+  - attackName: Orb 1
     attackType: 1
     startTime: 15.8
     duration: 1.8
     movementStartDelay: 0
     position: {x: -3.5, y: 1.8}
-    size: {x: 2, y: 2}
+    size: {x: 2.0833, y: 2.0833}
     visibleOutsideArena: 0
     movementType: 0
     movementSpeed: 3
@@ -650,21 +1618,23 @@ MonoBehaviour:
     rotateDuringDelay: 1
     rotateDuringMovement: 1
     safeSide: 0
-    circleRadius: 1
-  - attackName: Bone 1
+    circleRadius: 1.04
+    color: 1
+    arrowFacing: 0
+  - attackName: Rise 1
     attackType: 2
-    startTime: 16.8
-    duration: 1.75
+    startTime: 17.2
+    duration: 1.2571
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 2.2}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
-    movementSpeed: 8
+    movementSpeed: 7
     path: []
     straightPath:
-    - {x: 7, y: 0.6}
-    - {x: -7, y: 0.6}
+    - {x: -0.6, y: -4.4}
+    - {x: -0.6, y: 4.4}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -673,13 +1643,15 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Circle 2
+    color: 0
+    arrowFacing: 0
+  - attackName: Orb 2
     attackType: 1
     startTime: 17.8
     duration: 1.8
     movementStartDelay: 0
     position: {x: 3, y: -1.5}
-    size: {x: 2, y: 2}
+    size: {x: 2.0833, y: 2.0833}
     visibleOutsideArena: 0
     movementType: 0
     movementSpeed: 3
@@ -692,21 +1664,23 @@ MonoBehaviour:
     rotateDuringDelay: 1
     rotateDuringMovement: 1
     safeSide: 0
-    circleRadius: 1
-  - attackName: Bone 2
+    circleRadius: 1.04
+    color: 2
+    arrowFacing: 0
+  - attackName: Rise 2
     attackType: 2
-    startTime: 18.8
-    duration: 1.75
+    startTime: 19.2
+    duration: 1.2571
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 2.2}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
-    movementSpeed: 8
+    movementSpeed: 7
     path: []
     straightPath:
-    - {x: -7, y: -0.4}
-    - {x: 7, y: -0.4}
+    - {x: 0.6, y: -4.4}
+    - {x: 0.6, y: 4.4}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -715,13 +1689,15 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Circle 3
+    color: 0
+    arrowFacing: 0
+  - attackName: Orb 3
     attackType: 1
     startTime: 19.8
     duration: 1.8
     movementStartDelay: 0
     position: {x: -3, y: -2}
-    size: {x: 2, y: 2}
+    size: {x: 2.0833, y: 2.0833}
     visibleOutsideArena: 0
     movementType: 0
     movementSpeed: 3
@@ -734,21 +1710,23 @@ MonoBehaviour:
     rotateDuringDelay: 1
     rotateDuringMovement: 1
     safeSide: 0
-    circleRadius: 1
-  - attackName: Bone 3
+    circleRadius: 1.04
+    color: 3
+    arrowFacing: 0
+  - attackName: Rise 3
     attackType: 2
-    startTime: 20.8
-    duration: 1.75
+    startTime: 21.4
+    duration: 1.2571
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 2.2}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
-    movementSpeed: 8
+    movementSpeed: 7
     path: []
     straightPath:
-    - {x: 7, y: 1}
-    - {x: -7, y: 1}
+    - {x: -4.2, y: -4.4}
+    - {x: -4.2, y: 4.4}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -757,13 +1735,15 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Circle 4
+    color: 0
+    arrowFacing: 0
+  - attackName: Orb 4
     attackType: 1
     startTime: 21.8
     duration: 1.8
     movementStartDelay: 0
     position: {x: 3.5, y: 1.8}
-    size: {x: 2, y: 2}
+    size: {x: 2.0833, y: 2.0833}
     visibleOutsideArena: 0
     movementType: 0
     movementSpeed: 3
@@ -776,17 +1756,63 @@ MonoBehaviour:
     rotateDuringDelay: 1
     rotateDuringMovement: 1
     safeSide: 0
+    circleRadius: 1.04
+    color: 4
+    arrowFacing: 0
+  - attackName: Block 1
+    attackType: 0
+    startTime: 26.2
+    duration: 3
+    movementStartDelay: 0
+    position: {x: -3, y: 1}
+    size: {x: 1.25, y: 1.25}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 3
     circleRadius: 1
-  - attackName: Bounce 1
+    color: 2
+    arrowFacing: 0
+  - attackName: Block 2
+    attackType: 0
+    startTime: 27.4
+    duration: 3
+    movementStartDelay: 0
+    position: {x: 3, y: -1}
+    size: {x: 1.25, y: 1.25}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 2
+    circleRadius: 1
+    color: 3
+    arrowFacing: 0
+  - attackName: Ricochet 1
     attackType: 2
-    startTime: 26
-    duration: 7.0131
+    startTime: 31.4
+    duration: 7.5526
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 2.4}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
-    movementSpeed: 7
+    movementSpeed: 6.5
     path: []
     straightPath:
     - {x: -7, y: 3}
@@ -799,16 +1825,18 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Bounce 2
+    color: 0
+    arrowFacing: 0
+  - attackName: Ricochet 2
     attackType: 2
-    startTime: 27
-    duration: 7.0131
+    startTime: 32.4
+    duration: 7.5526
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 0.35, y: 2.4}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
-    movementSpeed: 7
+    movementSpeed: 6.5
     path: []
     straightPath:
     - {x: 7, y: -3}
@@ -821,20 +1849,22 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
-  - attackName: Bounce 3
+    color: 0
+    arrowFacing: 0
+  - attackName: Ricochet 3
     attackType: 2
-    startTime: 28
-    duration: 7.2556
+    startTime: 33.4
+    duration: 7.8572
     movementStartDelay: 0
     position: {x: 0, y: 0}
-    size: {x: 2.4, y: 0.35}
+    size: {x: 1.0417, y: 1.0417}
     visibleOutsideArena: 0
     movementType: 1
-    movementSpeed: 7
+    movementSpeed: 6.5
     path: []
     straightPath:
-    - {x: -2, y: 4.2}
-    - {x: -1, y: 3.2}
+    - {x: -2, y: 4.4}
+    - {x: -1, y: 3.4}
     bounceOffWalls: 1
     maxBounces: 3
     rotationType: 0
@@ -843,3 +1873,5 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     circleRadius: 1
+    color: 0
+    arrowFacing: 0

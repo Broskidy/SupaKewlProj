@@ -149,19 +149,19 @@ public class OffbeatChoreographyWindow : EditorWindow
 
         if (type == OffbeatAttackType.Circle)
         {
-            attack.circleRadius = 1;
-            attack.size = new Vector2(2, 2);
+            attack.circleRadius = 1.04f;
+            attack.size = new Vector2(2.083f, 2.083f);
         }
 
         if (type == OffbeatAttackType.DirectionalBlock)
         {
             attack.safeSide = OffbeatBlockSide.Bottom;
-            attack.size = new Vector2(0.8f, 0.8f);
+            attack.size = new Vector2(1.25f, 1.25f);
         }
 
         if (type == OffbeatAttackType.Arrow)
         {
-            attack.size = new Vector2(0.45f, 0.18f);
+            attack.size = new Vector2(1.042f, 1.042f);
 
             attack.path = new List<BezierPoint>
             {
@@ -901,6 +901,20 @@ public class OffbeatChoreographyWindow : EditorWindow
             selectedAttack.circleRadius =
                 EditorGUILayout.FloatField(
                     "Circle Radius", selectedAttack.circleRadius);
+        }
+
+        if (selectedAttack.attackType ==
+            OffbeatAttackType.Arrow)
+        {
+            selectedAttack.arrowFacing =
+                (OffbeatArrowFacing)EditorGUILayout.EnumPopup(
+                    "Arrow Facing", selectedAttack.arrowFacing);
+        }
+        else
+        {
+            selectedAttack.color =
+                (OffbeatAttackColor)EditorGUILayout.EnumPopup(
+                    "Colour", selectedAttack.color);
         }
 
         if (GUILayout.Button("Delete Attack"))

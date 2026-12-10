@@ -14,6 +14,17 @@ public class OffbeatStagePlayer : MonoBehaviour
     public GameObject circlePrefab;
     public GameObject arrowPrefab;
 
+    [Header("Sprites")]
+    [Tooltip("Use the pixel-art sprites from Resources/Attacks.")]
+    public bool useSprites = true;
+
+    [Tooltip("Size of an arrow's danger zone, in world units. " +
+             "The drawn arrow is a little bigger.")]
+    public float arrowHitboxSize = 0.9f;
+
+    [Range(0f, 1f)]
+    public float orbBodyAlpha = 0.6f;
+
     [Header("References")]
     public Transform player;
 
@@ -176,7 +187,17 @@ public class OffbeatStagePlayer : MonoBehaviour
         instance.transform.localScale =
             new Vector3(settings.size.x, settings.size.y, 1);
 
+        if (useSprites)
+        {
+            OffbeatAttackSkin.Apply(
+                instance, settings, arrowHitboxSize, orbBodyAlpha);
+        }
+
         SetAttackMask(instance, settings.visibleOutsideArena);
+
+        if (useSprites)
+            OffbeatAttackSkin.ApplySorting(instance);
+
         PrepareAttack(instance, settings);
 
         activeAttacks.Add(instance);

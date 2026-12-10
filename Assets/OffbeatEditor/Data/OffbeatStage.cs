@@ -31,6 +31,27 @@ public enum OffbeatBlockSide
     Right
 }
 
+// Colour of the sprite. Circles have green, red, blue and yellow;
+// blocks have red and blue (green and yellow fall back to those).
+public enum OffbeatAttackColor
+{
+    Auto,
+    Green,
+    Red,
+    Blue,
+    Yellow
+}
+
+// Which DDR arrow to show. Auto points the way the arrow travels.
+public enum OffbeatArrowFacing
+{
+    Auto,
+    Up,
+    Left,
+    Down,
+    Right
+}
+
 [Serializable]
 public class BezierPoint
 {
@@ -88,6 +109,10 @@ public class OffbeatAttack
 
     [Header("Circle")]
     public float circleRadius = 1f;
+
+    [Header("Sprite")]
+    public OffbeatAttackColor color;
+    public OffbeatArrowFacing arrowFacing;
 }
 
 [CreateAssetMenu(
