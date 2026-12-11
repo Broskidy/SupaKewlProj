@@ -4,7 +4,7 @@ using UnityEngine.Events;
 
 // Three strikes, and the next hit defeats you. Every hit adds a strike. A strike
 // wears off by itself after strikeRecoverySeconds seconds, and green
-// Osu circles remove one strike when you land them.
+// Osu circles take time off the strikes when you land them.
 public class PlayerHealth : MonoBehaviour
 {
     [Header("Strikes")]
@@ -152,6 +152,25 @@ public class PlayerHealth : MonoBehaviour
         }
 
         Die();
+    }
+
+    // Takes time off every strike's timer, so they wear off sooner.
+    // A strike whose timer runs out disappears.
+    public void SpeedUpRecovery(float seconds)
+    {
+        if (dead || seconds <= 0f)
+            return;
+
+        for (int i = 0; i < slotTimers.Length; i++)
+        {
+            if (slotTimers[i] <= 0f)
+                continue;
+
+            // Stays just above zero; the normal countdown removes it.
+            slotTimers[i] = Mathf.Max(0.01f, slotTimers[i] - seconds);
+        }
+
+        Debug.Log("Recovery sped up by " + seconds + " s");
     }
 
     // Removes strikes, the ones closest to wearing off first.
