@@ -40,8 +40,7 @@ public class DirectionalBlock : MonoBehaviour
     private enum CutState
     {
         NotEntered,   // waiting for the player to go in
-        Inside,       // player is inside, having come in the right way
-        ExitedFar     // player left through the far side, clearing it
+        Cutting       // player is cutting through, the right way
     }
 
     private float timer;
@@ -52,9 +51,6 @@ public class DirectionalBlock : MonoBehaviour
     private OffbeatBlockSplit split;
     private Transform playerTransform;
     private float playerRadius = 0.15f;
-
-    private bool wasInside;
-    private Vector2 lastLocal;
 
     void Awake()
     {
@@ -83,9 +79,6 @@ public class DirectionalBlock : MonoBehaviour
 
                 playerRadius = circle.radius * scale;
             }
-
-            lastLocal = ToLocal(playerTransform.position);
-            wasInside = IsInside(lastLocal);
         }
     }
 
@@ -151,114 +144,123 @@ public class DirectionalBlock : MonoBehaviour
         return local.y > 0 ? BlockSide.Top : BlockSide.Bottom;
     }
 
-    private static BlockSide Opposite(BlockSide side)
-    {
-        switch (side)
-        {
-            case BlockSide.Top: return BlockSide.Bottom;
-            case BlockSide.Bottom: return BlockSide.Top;
-            case BlockSide.Left: return BlockSide.Right;
-            default: return BlockSide.Left;
-        }
-    }
-
-    // 0 at the side the player comes in through, 1 at the far side.
-    private float Progress(Vector2 local)
+    // Splits a position into how far along the cut it is (axial) and
+    // how far off to the side (lateral). Axial 0 is the safe side's
+    // edge and axial = length is the far edge. All in world units.
+    private void Axes(
+        Vector2 local,
+        out float axial,
+        out float lateral,
+        out float length,
+        out float halfWidth)
     {
         Vector2 h = HalfExtents();
 
         switch (safeSide)
         {
             case BlockSide.Top:
-                return (h.y - local.y) / (2f * h.y);
+                axial = h.y - local.y;
+                lateral = local.x;
+                length = 2f * h.y;
+                halfWidth = h.x;
+                break;
+
             case BlockSide.Bottom:
-                return (local.y + h.y) / (2f * h.y);
+                axial = local.y + h.y;
+                lateral = local.x;
+                length = 2f * h.y;
+                halfWidth = h.x;
+                break;
+
             case BlockSide.Right:
-                return (h.x - local.x) / (2f * h.x);
+                axial = h.x - local.x;
+                lateral = local.y;
+                length = 2f * h.x;
+                halfWidth = h.y;
+                break;
+
             default:
-                return (local.x + h.x) / (2f * h.x);
+                axial = local.x + h.x;
+                lateral = local.y;
+                length = 2f * h.x;
+                halfWidth = h.y;
+                break;
         }
     }
 
-    // How far past the far edge a position is (negative if not yet).
-    private float DistancePastFarEdge(Vector2 local)
-    {
-        Vector2 h = HalfExtents();
-
-        switch (safeSide)
-        {
-            case BlockSide.Top: return -local.y - h.y;
-            case BlockSide.Bottom: return local.y - h.y;
-            case BlockSide.Right: return -local.x - h.x;
-            default: return local.x - h.x;
-        }
-    }
-
+    // Strict rules. The player is a circle, so the circle itself must
+    // go in through the middle of the safe side, stay clear of the
+    // block's walls the whole way, and come fully out of the far side.
     private void TrackPlayer()
     {
         Vector2 local = ToLocal(playerTransform.position);
-        bool inside = IsInside(local);
 
-        // Went in.
-        if (inside && !wasInside)
+        float axial, lateral, length, halfWidth;
+        Axes(local, out axial, out lateral, out length, out halfWidth);
+
+        // Room for the player's body between the block's two walls.
+        float corridor = halfWidth - playerRadius;
+
+        // Is the player's body touching the block at all?
+        bool touching =
+            axial > -playerRadius &&
+            axial < length + playerRadius &&
+            Mathf.Abs(lateral) < halfWidth + playerRadius;
+
+        if (state == CutState.NotEntered)
         {
-            if (state == CutState.NotEntered)
+            if (!touching)
+                return;
+
+            // First contact. It has to be on the safe side, with the
+            // whole body inside the width of the block.
+            BlockSide contact = SideOf(local);
+
+            if (contact != safeSide)
             {
-                BlockSide entry = SideOf(lastLocal);
-
-                if (entry == safeSide)
-                {
-                    state = CutState.Inside;
-                }
-                else
-                {
-                    Fail("WRONG SIDE! Went in through the " + entry);
-                    return;
-                }
+                Fail("WRONG SIDE! Touched the " + contact);
+                return;
             }
-            else if (state == CutState.ExitedFar)
+
+            if (Mathf.Abs(lateral) > corridor)
             {
-                // Stepped back in before fully clearing the block.
-                state = CutState.Inside;
+                Fail("CLIPPED THE CORNER! Go through the middle.");
+                return;
             }
+
+            state = CutState.Cutting;
         }
 
-        // Came out.
-        if (!inside && wasInside)
+        if (state == CutState.Cutting)
         {
-            if (state == CutState.Inside)
+            // Fully through: the whole body is past the far edge.
+            if (axial >= length + playerRadius)
             {
-                BlockSide exit = SideOf(local);
+                if (split != null)
+                    split.SetOpen(1f);
 
-                if (exit == Opposite(safeSide))
-                    state = CutState.ExitedFar;
-                else
-                    Fail("CUT CANCELLED! Left through the " + exit);
-
-                if (resolved)
-                    return;
+                Succeed();
+                return;
             }
-        }
 
-        // Open the block as the player moves through it.
-        if (split != null)
-        {
-            if (state == CutState.Inside)
-                split.SetOpen(Progress(local));
-            else if (state == CutState.ExitedFar)
-                split.SetOpen(1f);
-        }
+            // Backed out of the safe side.
+            if (axial <= -playerRadius)
+            {
+                Fail("CUT CANCELLED! Backed out.");
+                return;
+            }
 
-        // Fully through: the whole player is past the far edge.
-        if (state == CutState.ExitedFar &&
-            DistancePastFarEdge(local) >= playerRadius)
-        {
-            Succeed();
-            return;
-        }
+            // Scraped a wall while inside.
+            if (Mathf.Abs(lateral) > corridor)
+            {
+                Fail("HIT THE WALL! Stay in the middle.");
+                return;
+            }
 
-        wasInside = inside;
-        lastLocal = local;
+            // The block opens as the player cuts through it.
+            if (split != null)
+                split.SetOpen(Mathf.Clamp01(axial / length));
+        }
     }
 
     private void Succeed()
