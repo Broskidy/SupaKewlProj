@@ -39,9 +39,10 @@ public class PlayerHealth : MonoBehaviour
              "they wear off.")]
     public Color strikeColor = new Color(0.9f, 0.1f, 0.1f);
 
-    [Tooltip("Middle of the strike squares, in world units. " +
-             "The arena's bottom edge is at y = -3.5.")]
-    public Vector2 displayWorldPosition = new Vector2(0f, -4.25f);
+    [Tooltip("Middle of the strike column, in world units. The arena " +
+             "spans x from -6 to 6, so this is just left of it, at " +
+             "the middle of its height.")]
+    public Vector2 displayWorldPosition = new Vector2(-7.4f, 0f);
 
     [Tooltip("A strike fades out slowly during its last few seconds.")]
     public float fadeOutTime = 3f;
@@ -267,8 +268,8 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    // Simple placeholder display: one square per strike, in slots
-    // centred under the bottom middle of the arena.
+    // Strike display: a column of slots to the left of the arena,
+    // centred on its height.
     void OnGUI()
     {
         if (!showStrikeDisplay || pixel == null)
@@ -287,7 +288,9 @@ public class PlayerHealth : MonoBehaviour
         float centreX = centre.x;
         float centreY = Screen.height - centre.y; // GUI y points down
 
+        // A column: the first strike is at the top.
         float total = slotTimers.Length * size + (slotTimers.Length - 1) * gap;
+
         // Each strike keeps its own slot, so nothing shifts when
         // another strike wears off.
         for (int i = 0; i < slotTimers.Length; i++)
@@ -296,8 +299,8 @@ public class PlayerHealth : MonoBehaviour
                 continue;
 
             Rect r = new Rect(
-                centreX - total * 0.5f + i * (size + gap),
-                centreY - size * 0.5f,
+                centreX - size * 0.5f,
+                centreY - total * 0.5f + i * (size + gap),
                 size, size);
 
             // Slowly fades as the strike is about to wear off.

@@ -28,7 +28,10 @@ public class TitleScreen : MonoBehaviour
         new Color(212f / 255f, 11f / 255f, 219f / 255f, 1f);
     public Vector2 dotPixelCenter = new Vector2(74f, 75f);
     public float dotSizePixels = 2f;
-    public Vector2 playerStartPosition = Vector2.zero;
+    [Tooltip("Where the dot slides to. The battle camera is raised 1.2 " +
+             "units to leave room for dialogue, so the player starts " +
+             "1.2 units below the middle of the screen.")]
+    public Vector2 playerStartPosition = new Vector2(0f, -1.2f);
     [Tooltip("The player is 0.3 units wide in the game scene.")]
     public float playerWorldSize = 0.3f;
     public float travelTime = 1f;
