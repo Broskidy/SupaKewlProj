@@ -48,8 +48,10 @@ public class PlayerHealth : MonoBehaviour
     [Header("Events")]
     public UnityEvent onDeath;
 
-    // Seconds left on each strike that is currently counting.
-    private readonly List<float> strikeTimers = new List<float>();
+    // One slot per possible strike. A slot holds the seconds left on
+    // its strike, or 0 when empty. Slots never move, so a strike keeps
+    // its place on screen while the others come and go.
+    private float[] slotTimers;
 
     private float invulnerabilityTimer = 0f;
     private SpriteRenderer[] renderers;
@@ -58,12 +60,28 @@ public class PlayerHealth : MonoBehaviour
 
     public int Strikes
     {
-        get { return strikeTimers.Count; }
+        get
+        {
+            int count = 0;
+
+            if (slotTimers == null)
+                return 0;
+
+            foreach (float t in slotTimers)
+                if (t > 0f) count++;
+
+            return count;
+        }
     }
 
     public bool IsDead
     {
         get { return dead; }
+    }
+
+    void Awake()
+    {
+        slotTimers = new float[Mathf.Max(1, maxStrikes)];
     }
 
     void Start()
@@ -93,13 +111,17 @@ public class PlayerHealth : MonoBehaviour
 
     private void UpdateStrikeTimers()
     {
-        for (int i = strikeTimers.Count - 1; i >= 0; i--)
+        for (int i = 0; i < slotTimers.Length; i++)
         {
-            strikeTimers[i] -= Time.deltaTime;
+            if (slotTimers[i] <= 0f)
+                continue;
 
-            if (strikeTimers[i] <= 0f)
+            slotTimers[i] -= Time.deltaTime;
+
+            if (slotTimers[i] <= 0f)
             {
-                strikeTimers.RemoveAt(i);
+                slotTimers[i] = 0f;
+
                 Debug.Log("A strike wore off. Strikes: " +
                           Strikes + " / " + maxStrikes);
             }
@@ -107,12 +129,21 @@ public class PlayerHealth : MonoBehaviour
     }
 
     // Every hit is one strike, whatever its damage number says.
+    // It goes into the first empty slot.
     public void TakeDamage(int damage)
     {
         if (dead || invulnerabilityTimer > 0)
             return;
 
-        strikeTimers.Add(strikeRecoveryTime);
+        for (int i = 0; i < slotTimers.Length; i++)
+        {
+            if (slotTimers[i] <= 0f)
+            {
+                slotTimers[i] = strikeRecoveryTime;
+                break;
+            }
+        }
+
         invulnerabilityTimer = invulnerabilityTime;
 
         Debug.Log("STRIKE! Strikes: " + Strikes + " / " + maxStrikes);
@@ -121,14 +152,30 @@ public class PlayerHealth : MonoBehaviour
             Die();
     }
 
-    // Removes strikes, oldest first.
+    // Removes strikes, the ones closest to wearing off first.
     public void Heal(int amount)
     {
         if (dead)
             return;
 
-        for (int i = 0; i < amount && strikeTimers.Count > 0; i++)
-            strikeTimers.RemoveAt(0);
+        for (int n = 0; n < amount; n++)
+        {
+            int oldest = -1;
+
+            for (int i = 0; i < slotTimers.Length; i++)
+            {
+                if (slotTimers[i] <= 0f)
+                    continue;
+
+                if (oldest < 0 || slotTimers[i] < slotTimers[oldest])
+                    oldest = i;
+            }
+
+            if (oldest < 0)
+                break;
+
+            slotTimers[oldest] = 0f;
+        }
 
         Debug.Log("Strike removed. Strikes: " +
                   Strikes + " / " + maxStrikes);
@@ -194,12 +241,14 @@ public class PlayerHealth : MonoBehaviour
         float centreX = centre.x;
         float centreY = Screen.height - centre.y; // GUI y points down
 
-        float total = maxStrikes * size + (maxStrikes - 1) * gap;
-        // Slots stay in place so strikes fill in from the left.
-        int strikes = Mathf.Min(Strikes, maxStrikes);
-
-        for (int i = 0; i < strikes; i++)
+        float total = slotTimers.Length * size + (slotTimers.Length - 1) * gap;
+        // Each strike keeps its own slot, so nothing shifts when
+        // another strike wears off.
+        for (int i = 0; i < slotTimers.Length; i++)
         {
+            if (slotTimers[i] <= 0f)
+                continue;
+
             Rect r = new Rect(
                 centreX - total * 0.5f + i * (size + gap),
                 centreY - size * 0.5f,
@@ -208,7 +257,7 @@ public class PlayerHealth : MonoBehaviour
             // Slowly fades as the strike is about to wear off.
             float alpha = fadeOutTime <= 0f
                 ? 1f
-                : Mathf.Clamp01(strikeTimers[i] / fadeOutTime);
+                : Mathf.Clamp01(slotTimers[i] / fadeOutTime);
 
             if (strikeTexture != null)
             {
