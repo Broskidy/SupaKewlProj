@@ -36,9 +36,9 @@ public class OffbeatStagePlayer : MonoBehaviour
     [Tooltip("Damage dealt when the player is outside a circle when it ends.")]
     public int circleFailureDamage = 1;
 
-    [Tooltip("Seconds taken off every strike's timer when a green " +
-             "circle is landed.")]
-    public float greenCircleSpeedUp = 5f;
+    [Tooltip("How many seconds strikes wear off faster after a " +
+             "green circle is landed.")]
+    public float greenCircleBoostSeconds = 5f;
     public UnityEvent onCircleFailure;
 
     private Coroutine stageRoutine;
@@ -457,11 +457,11 @@ public class OffbeatStagePlayer : MonoBehaviour
             }
             else if (IsGreen(settings))
             {
-                // Landing a green circle makes strikes wear off sooner.
+                // Landing a green circle speeds up strike recovery for a while.
                 PlayerHealth health = GetPlayerHealth();
 
                 if (health != null)
-                    health.SpeedUpRecovery(greenCircleSpeedUp);
+                    health.StartRecoveryBoost(greenCircleBoostSeconds);
             }
         }
 

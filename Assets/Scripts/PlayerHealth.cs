@@ -4,7 +4,7 @@ using UnityEngine.Events;
 
 // Three strikes, and the next hit defeats you. Every hit adds a strike. A strike
 // wears off by itself after strikeRecoverySeconds seconds, and green
-// Osu circles take time off the strikes when you land them.
+// Osu circles make strikes wear off faster for a while when you land them.
 public class PlayerHealth : MonoBehaviour
 {
     [Header("Strikes")]
@@ -14,6 +14,10 @@ public class PlayerHealth : MonoBehaviour
 
     [Tooltip("Seconds until a strike wears off on its own.")]
     public float strikeRecoverySeconds = 15f;
+
+    [Tooltip("While a recovery boost is running, strikes wear off " +
+             "this many times faster.")]
+    public float recoveryBoostMultiplier = 3f;
 
     [Header("Damage Settings")]
     public float invulnerabilityTime = 2f;
@@ -54,6 +58,9 @@ public class PlayerHealth : MonoBehaviour
     // its strike, or 0 when empty. Slots never move, so a strike keeps
     // its place on screen while the others come and go.
     private float[] slotTimers;
+
+    // Seconds of recovery boost left (from landing green circles).
+    private float recoveryBoostTimer;
 
     private float invulnerabilityTimer = 0f;
     private SpriteRenderer[] renderers;
@@ -113,12 +120,20 @@ public class PlayerHealth : MonoBehaviour
 
     private void UpdateStrikeTimers()
     {
+        float speed = 1f;
+
+        if (recoveryBoostTimer > 0f)
+        {
+            speed = recoveryBoostMultiplier;
+            recoveryBoostTimer -= Time.deltaTime;
+        }
+
         for (int i = 0; i < slotTimers.Length; i++)
         {
             if (slotTimers[i] <= 0f)
                 continue;
 
-            slotTimers[i] -= Time.deltaTime;
+            slotTimers[i] -= Time.deltaTime * speed;
 
             if (slotTimers[i] <= 0f)
             {
@@ -154,23 +169,16 @@ public class PlayerHealth : MonoBehaviour
         Die();
     }
 
-    // Takes time off every strike's timer, so they wear off sooner.
-    // A strike whose timer runs out disappears.
-    public void SpeedUpRecovery(float seconds)
+    // Makes strikes wear off faster for a while: their timers run
+    // recoveryBoostMultiplier times faster until the boost runs out.
+    public void StartRecoveryBoost(float seconds)
     {
         if (dead || seconds <= 0f)
             return;
 
-        for (int i = 0; i < slotTimers.Length; i++)
-        {
-            if (slotTimers[i] <= 0f)
-                continue;
+        recoveryBoostTimer += seconds;
 
-            // Stays just above zero; the normal countdown removes it.
-            slotTimers[i] = Mathf.Max(0.01f, slotTimers[i] - seconds);
-        }
-
-        Debug.Log("Recovery sped up by " + seconds + " s");
+        Debug.Log("Recovery boost for " + recoveryBoostTimer + " s");
     }
 
     // Removes strikes, the ones closest to wearing off first.
