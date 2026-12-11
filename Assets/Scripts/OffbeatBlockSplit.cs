@@ -17,11 +17,19 @@ using UnityEngine;
 public class OffbeatBlockSplit : MonoBehaviour
 {
     [Tooltip("How far each half swings open when Open = 1, in degrees.")]
-    public float maxAngle = 40f;
+    public float maxAngle = 30f;
 
     [Tooltip("How far each half also slides sideways, as a fraction of " +
              "the block's width, when Open = 1.")]
-    public float slide = 0.15f;
+    public float slide = 0.12f;
+
+    [Tooltip("While the player is still cutting, the block only opens " +
+             "this much (0 to 1) so the cut stays a thin line.")]
+    public float cuttingOpen = 0.15f;
+
+    [Tooltip("When the cut is finished the halves drift apart this much " +
+             "(0 to 1) while they fade.")]
+    public float finishOpen = 0.6f;
 
     private static readonly Dictionary<string, Sprite> pieceCache =
         new Dictionary<string, Sprite>();

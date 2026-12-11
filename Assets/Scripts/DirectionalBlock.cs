@@ -35,7 +35,7 @@ public class DirectionalBlock : MonoBehaviour
 
     [Header("Cut")]
     [Tooltip("Seconds the halves take to fly apart and fade after a cut.")]
-    public float finishTime = 0.4f;
+    public float finishTime = 0.5f;
 
     private enum CutState
     {
@@ -250,9 +250,6 @@ public class DirectionalBlock : MonoBehaviour
             // Fully through: the whole body is past the far edge.
             if (axial >= length + playerRadius)
             {
-                if (split != null)
-                    split.SetOpen(1f);
-
                 Succeed();
                 return;
             }
@@ -279,7 +276,8 @@ public class DirectionalBlock : MonoBehaviour
                     Mathf.Clamp01(axial / length),
                     SkinSide(lateral) / (2f * halfWidth));
 
-                split.SetOpen(Mathf.Clamp01(axial / length));
+                split.SetOpen(
+                    Mathf.Clamp01(axial / length) * split.cuttingOpen);
             }
         }
     }
@@ -296,7 +294,7 @@ public class DirectionalBlock : MonoBehaviour
     // Halves swing fully open and fade, then the block is removed.
     private IEnumerator FinishRoutine()
     {
-        float start = split != null ? split.Open : 1f;
+        float start = split != null ? split.Open : 0f;
         float t = 0f;
 
         while (t < finishTime)
@@ -306,7 +304,7 @@ public class DirectionalBlock : MonoBehaviour
 
             if (split != null)
             {
-                split.SetOpen(Mathf.Lerp(start, 1.5f, k));
+                split.SetOpen(Mathf.Lerp(start, split.finishOpen, k));
                 split.SetAlpha(1f - k);
             }
 
