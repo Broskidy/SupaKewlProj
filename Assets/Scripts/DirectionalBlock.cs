@@ -270,7 +270,7 @@ public class DirectionalBlock : MonoBehaviour
         StartCoroutine(FinishRoutine());
     }
 
-    // Halves fly apart and fade, then the block is removed.
+    // Halves swing fully open and fade, then the block is removed.
     private IEnumerator FinishRoutine()
     {
         float start = split != null ? split.Open : 1f;
@@ -283,7 +283,7 @@ public class DirectionalBlock : MonoBehaviour
 
             if (split != null)
             {
-                split.SetOpen(Mathf.Lerp(start, 1.4f, k));
+                split.SetOpen(Mathf.Lerp(start, 1.5f, k));
                 split.SetAlpha(1f - k);
             }
 

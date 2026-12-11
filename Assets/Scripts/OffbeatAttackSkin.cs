@@ -321,19 +321,36 @@ public static class OffbeatAttackSkin
             new Rect(r.x + halfWidth, r.y, halfWidth, r.height),
             new Vector2(0f, 0.5f), "_b");
 
+        // Each half hangs off a hinge at the far end of the block (the
+        // bottom of the sprite, since the notch is at the top). The
+        // halves are placed so that, at rest, they look like one block.
+        float hingeY = -natural.y * 0.5f;
+
+        GameObject hingeA = new GameObject("HingeA");
+        hingeA.transform.SetParent(skin.transform, false);
+        hingeA.transform.localPosition = new Vector3(0f, hingeY, 0f);
+
+        GameObject hingeB = new GameObject("HingeB");
+        hingeB.transform.SetParent(skin.transform, false);
+        hingeB.transform.localPosition = new Vector3(0f, hingeY, 0f);
+
         GameObject a = new GameObject("HalfA");
-        a.transform.SetParent(skin.transform, false);
+        a.transform.SetParent(hingeA.transform, false);
+        a.transform.localPosition = new Vector3(0f, -hingeY, 0f);
         SpriteRenderer ra = a.AddComponent<SpriteRenderer>();
         SetSprite(ra, left);
 
         GameObject b = new GameObject("HalfB");
-        b.transform.SetParent(skin.transform, false);
+        b.transform.SetParent(hingeB.transform, false);
+        b.transform.localPosition = new Vector3(0f, -hingeY, 0f);
         SpriteRenderer rb = b.AddComponent<SpriteRenderer>();
         SetSprite(rb, right);
 
         OffbeatBlockSplit split = skin.AddComponent<OffbeatBlockSplit>();
         split.halfA = a.transform;
         split.halfB = b.transform;
+        split.hingeA = hingeA.transform;
+        split.hingeB = hingeB.transform;
         split.width = natural.x;
 
         float angle = 0f;
