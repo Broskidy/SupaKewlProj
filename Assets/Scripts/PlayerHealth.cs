@@ -133,7 +133,18 @@ public class PlayerHealth : MonoBehaviour
             if (slotTimers[i] <= 0f)
                 continue;
 
-            slotTimers[i] -= Time.deltaTime * speed;
+            // The boost only speeds up the time before the fade. The
+            // fade itself always takes its full fadeOutTime, so a
+            // strike never just pops out.
+            float before = slotTimers[i];
+            float after;
+
+            if (before > fadeOutTime)
+                after = Mathf.Max(fadeOutTime, before - Time.deltaTime * speed);
+            else
+                after = before - Time.deltaTime;
+
+            slotTimers[i] = after;
 
             if (slotTimers[i] <= 0f)
             {
