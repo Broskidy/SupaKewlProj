@@ -33,6 +33,9 @@ public class PlayerHealth : MonoBehaviour
              "The arena's bottom edge is at y = -3.5.")]
     public Vector2 displayWorldPosition = new Vector2(0f, -4.25f);
 
+    [Tooltip("A strike fades out slowly during its last few seconds.")]
+    public float fadeOutTime = 3f;
+
     [Tooltip("Strike picture. Left empty, it loads Resources/UI/strike.")]
     public Texture2D strikeTexture;
 
@@ -202,15 +205,22 @@ public class PlayerHealth : MonoBehaviour
                 centreY - size * 0.5f,
                 size, size);
 
+            // Slowly fades as the strike is about to wear off.
+            float alpha = fadeOutTime <= 0f
+                ? 1f
+                : Mathf.Clamp01(strikeTimers[i] / fadeOutTime);
+
             if (strikeTexture != null)
             {
-                GUI.color = Color.white;
+                GUI.color = new Color(1f, 1f, 1f, alpha);
                 GUI.DrawTexture(r, strikeTexture,
                                 ScaleMode.StretchToFill, true);
             }
             else
             {
-                GUI.color = strikeColor;
+                Color c = strikeColor;
+                c.a = alpha;
+                GUI.color = c;
                 GUI.DrawTexture(r, pixel);
             }
         }
