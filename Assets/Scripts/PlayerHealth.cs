@@ -2,14 +2,15 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
-// Four strikes and you're out. Every hit adds a strike. A strike
+// Three strikes, and the next hit defeats you. Every hit adds a strike. A strike
 // wears off by itself after strikeRecoverySeconds seconds, and green
 // Osu circles remove one strike when you land them.
 public class PlayerHealth : MonoBehaviour
 {
     [Header("Strikes")]
-    [Tooltip("The player fails when this many strikes are showing at once.")]
-    public int strikesToFail = 4;
+    [Tooltip("How many strikes can show at once. Getting hit while " +
+             "all of them are showing is a defeat.")]
+    public int strikeSlots = 3;
 
     [Tooltip("Seconds until a strike wears off on its own.")]
     public float strikeRecoverySeconds = 15f;
@@ -82,7 +83,7 @@ public class PlayerHealth : MonoBehaviour
 
     void Awake()
     {
-        slotTimers = new float[Mathf.Max(1, strikesToFail)];
+        slotTimers = new float[Mathf.Max(1, strikeSlots)];
     }
 
     void Start()
@@ -96,7 +97,7 @@ public class PlayerHealth : MonoBehaviour
         pixel.SetPixel(0, 0, Color.white);
         pixel.Apply();
 
-        Debug.Log("Strikes: 0 / " + strikesToFail);
+        Debug.Log("Strikes: 0 / " + strikeSlots);
     }
 
     void Update()
@@ -124,13 +125,14 @@ public class PlayerHealth : MonoBehaviour
                 slotTimers[i] = 0f;
 
                 Debug.Log("A strike wore off. Strikes: " +
-                          Strikes + " / " + strikesToFail);
+                          Strikes + " / " + strikeSlots);
             }
         }
     }
 
-    // Every hit is one strike, whatever its damage number says.
-    // It goes into the first empty slot.
+    // Every hit is one strike, whatever its damage number says. It
+    // goes into the first empty slot. A hit while every slot is full
+    // is a defeat.
     public void TakeDamage(int damage)
     {
         if (dead || invulnerabilityTimer > 0)
@@ -141,16 +143,15 @@ public class PlayerHealth : MonoBehaviour
             if (slotTimers[i] <= 0f)
             {
                 slotTimers[i] = strikeRecoverySeconds;
-                break;
+                invulnerabilityTimer = invulnerabilityTime;
+
+                Debug.Log("STRIKE! Strikes: " +
+                          Strikes + " / " + strikeSlots);
+                return;
             }
         }
 
-        invulnerabilityTimer = invulnerabilityTime;
-
-        Debug.Log("STRIKE! Strikes: " + Strikes + " / " + strikesToFail);
-
-        if (Strikes >= strikesToFail)
-            Die();
+        Die();
     }
 
     // Removes strikes, the ones closest to wearing off first.
@@ -179,7 +180,7 @@ public class PlayerHealth : MonoBehaviour
         }
 
         Debug.Log("Strike removed. Strikes: " +
-                  Strikes + " / " + strikesToFail);
+                  Strikes + " / " + strikeSlots);
     }
 
     void Die()
