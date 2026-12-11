@@ -26,6 +26,33 @@ public static class OffbeatAttackSkin
         return sprite;
     }
 
+    private static readonly Dictionary<string, Material> materials =
+        new Dictionary<string, Material>();
+
+    // Every sprite gets its own material with its own texture. Without
+    // this, attacks that are drawn in the same batch can all end up
+    // showing the texture of just one of them.
+    private static void SetSprite(SpriteRenderer sr, Sprite sprite)
+    {
+        sr.sprite = sprite;
+
+        Material shared = sr.sharedMaterial;
+        if (shared == null)
+            return;
+
+        Material m;
+
+        if (!materials.TryGetValue(sprite.name, out m) || m == null)
+        {
+            m = new Material(shared);
+            m.name = "Attack_" + sprite.name;
+            m.mainTexture = sprite.texture;
+            materials[sprite.name] = m;
+        }
+
+        sr.sharedMaterial = m;
+    }
+
     public static void Apply(
         GameObject instance,
         OffbeatAttack settings,
@@ -94,7 +121,7 @@ public static class OffbeatAttackSkin
         skin.transform.SetParent(instance.transform, false);
 
         SpriteRenderer sr = skin.AddComponent<SpriteRenderer>();
-        sr.sprite = sprite;
+        SetSprite(sr, sprite);
 
         Vector2 natural = sprite.bounds.size;
         skin.transform.localScale =
@@ -169,7 +196,7 @@ public static class OffbeatAttackSkin
         Sprite body = Get("orb_" + colour);
         if (body == null) return;
 
-        sr.sprite = body;
+        SetSprite(sr, body);
         sr.color = new Color(1f, 1f, 1f, bodyAlpha);
 
         Vector2 natural = body.bounds.size;
@@ -215,7 +242,7 @@ public static class OffbeatAttackSkin
         skin.transform.SetParent(instance.transform, false);
 
         SpriteRenderer skinRenderer = skin.AddComponent<SpriteRenderer>();
-        skinRenderer.sprite = sprite;
+        SetSprite(skinRenderer, sprite);
 
         Vector2 natural = sprite.bounds.size;
         skin.transform.localScale =
