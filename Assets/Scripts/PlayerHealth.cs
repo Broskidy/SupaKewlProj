@@ -2,16 +2,17 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
-// Three strikes and you're out. Every hit adds a strike. A strike
-// wears off by itself after strikeRecoveryTime seconds, and green
+// Four strikes and you're out. Every hit adds a strike. A strike
+// wears off by itself after strikeRecoverySeconds seconds, and green
 // Osu circles remove one strike when you land them.
 public class PlayerHealth : MonoBehaviour
 {
     [Header("Strikes")]
-    public int maxStrikes = 3;
+    [Tooltip("The player fails when this many strikes are showing at once.")]
+    public int strikesToFail = 4;
 
     [Tooltip("Seconds until a strike wears off on its own.")]
-    public float strikeRecoveryTime = 10f;
+    public float strikeRecoverySeconds = 15f;
 
     [Header("Damage Settings")]
     public float invulnerabilityTime = 2f;
@@ -81,7 +82,7 @@ public class PlayerHealth : MonoBehaviour
 
     void Awake()
     {
-        slotTimers = new float[Mathf.Max(1, maxStrikes)];
+        slotTimers = new float[Mathf.Max(1, strikesToFail)];
     }
 
     void Start()
@@ -95,7 +96,7 @@ public class PlayerHealth : MonoBehaviour
         pixel.SetPixel(0, 0, Color.white);
         pixel.Apply();
 
-        Debug.Log("Strikes: 0 / " + maxStrikes);
+        Debug.Log("Strikes: 0 / " + strikesToFail);
     }
 
     void Update()
@@ -123,7 +124,7 @@ public class PlayerHealth : MonoBehaviour
                 slotTimers[i] = 0f;
 
                 Debug.Log("A strike wore off. Strikes: " +
-                          Strikes + " / " + maxStrikes);
+                          Strikes + " / " + strikesToFail);
             }
         }
     }
@@ -139,16 +140,16 @@ public class PlayerHealth : MonoBehaviour
         {
             if (slotTimers[i] <= 0f)
             {
-                slotTimers[i] = strikeRecoveryTime;
+                slotTimers[i] = strikeRecoverySeconds;
                 break;
             }
         }
 
         invulnerabilityTimer = invulnerabilityTime;
 
-        Debug.Log("STRIKE! Strikes: " + Strikes + " / " + maxStrikes);
+        Debug.Log("STRIKE! Strikes: " + Strikes + " / " + strikesToFail);
 
-        if (Strikes >= maxStrikes)
+        if (Strikes >= strikesToFail)
             Die();
     }
 
@@ -178,7 +179,7 @@ public class PlayerHealth : MonoBehaviour
         }
 
         Debug.Log("Strike removed. Strikes: " +
-                  Strikes + " / " + maxStrikes);
+                  Strikes + " / " + strikesToFail);
     }
 
     void Die()
