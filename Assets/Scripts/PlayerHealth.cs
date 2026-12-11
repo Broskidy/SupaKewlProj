@@ -8,13 +8,21 @@ public class PlayerHealth : MonoBehaviour
     public int currentHealth;
 
     [Header("Damage Settings")]
-    public float invulnerabilityTime = 0.5f;
+    public float invulnerabilityTime = 2f;
+
+    [Tooltip("How many times the player flashes while invulnerable.")]
+    public int flashCount = 8;
+
+    [Range(0f, 1f)]
+    public float flashAlpha = 0.15f;
 
     private float invulnerabilityTimer = 0f;
+    private SpriteRenderer[] renderers;
 
     void Start()
     {
         currentHealth = maxHealth;
+        renderers = GetComponentsInChildren<SpriteRenderer>();
 
         Debug.Log("Player HP: " + currentHealth);
     }
@@ -24,6 +32,38 @@ public class PlayerHealth : MonoBehaviour
         if (invulnerabilityTimer > 0)
         {
             invulnerabilityTimer -= Time.deltaTime;
+        }
+
+        UpdateFlash();
+    }
+
+    // Blinks the player: each flash is one dim period then one
+    // normal period, spread evenly over the invulnerable time.
+    private void UpdateFlash()
+    {
+        if (renderers == null)
+            return;
+
+        bool dim = false;
+
+        if (invulnerabilityTimer > 0 && flashCount > 0)
+        {
+            float elapsed = invulnerabilityTime - invulnerabilityTimer;
+            float period = invulnerabilityTime / flashCount;
+
+            dim = (elapsed % period) < period * 0.5f;
+        }
+
+        float alpha = dim ? flashAlpha : 1f;
+
+        foreach (SpriteRenderer r in renderers)
+        {
+            if (r == null)
+                continue;
+
+            Color c = r.color;
+            c.a = alpha;
+            r.color = c;
         }
     }
 

@@ -455,7 +455,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxHealth: 20
   currentHealth: 20
-  invulnerabilityTime: 0.5
+  invulnerabilityTime: 2
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
