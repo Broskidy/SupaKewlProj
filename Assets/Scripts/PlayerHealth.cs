@@ -24,8 +24,9 @@ public class PlayerHealth : MonoBehaviour
 
     [Header("Strike display")]
     public bool showStrikeDisplay = true;
-    public Color aliveColor = new Color(0.83f, 0.04f, 0.86f);
-    public Color struckColor = new Color(0.25f, 0.25f, 0.25f);
+    [Tooltip("Colour of a strike square. Squares only appear once " +
+             "you have been hit, and disappear as strikes wear off.")]
+    public Color strikeColor = new Color(0.9f, 0.1f, 0.1f);
 
     [Tooltip("Middle of the strike squares, in world units. " +
              "The arena's bottom edge is at y = -3.5.")]
@@ -162,8 +163,8 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    // Simple placeholder display: one square per life, centred under
-    // the bottom middle of the arena.
+    // Simple placeholder display: one square per strike, in slots
+    // centred under the bottom middle of the arena.
     void OnGUI()
     {
         if (!showStrikeDisplay || pixel == null)
@@ -183,16 +184,17 @@ public class PlayerHealth : MonoBehaviour
         float centreY = Screen.height - centre.y; // GUI y points down
 
         float total = maxStrikes * size + (maxStrikes - 1) * gap;
-        int lives = maxStrikes - Strikes;
+        // Slots stay in place so strikes fill in from the left.
+        int strikes = Mathf.Min(Strikes, maxStrikes);
 
-        for (int i = 0; i < maxStrikes; i++)
+        for (int i = 0; i < strikes; i++)
         {
             Rect r = new Rect(
                 centreX - total * 0.5f + i * (size + gap),
                 centreY - size * 0.5f,
                 size, size);
 
-            GUI.color = i < lives ? aliveColor : struckColor;
+            GUI.color = strikeColor;
             GUI.DrawTexture(r, pixel);
         }
 
