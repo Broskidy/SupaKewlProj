@@ -248,6 +248,26 @@ public static class OffbeatAttackSkin
 
     // ------------------------------------------------------------ blocks
 
+    private static readonly Dictionary<string, Sprite> halves =
+        new Dictionary<string, Sprite>();
+
+    private static Sprite MakeHalf(
+        Sprite whole, Rect rect, Vector2 pivot, string suffix)
+    {
+        string key = whole.name + suffix;
+        Sprite half;
+
+        if (halves.TryGetValue(key, out half) && half != null)
+            return half;
+
+        half = Sprite.Create(
+            whole.texture, rect, pivot, whole.pixelsPerUnit);
+        half.name = key;
+
+        halves[key] = half;
+        return half;
+    }
+
     private static void SkinBlock(
         GameObject instance, OffbeatAttack s)
     {
@@ -273,15 +293,48 @@ public static class OffbeatAttackSkin
                 sr.enabled = false;
         }
 
+        // The block's four side triggers are no longer used: the block
+        // now tracks the player cutting through it.
+        foreach (SideHitbox side in
+                 instance.GetComponentsInChildren<SideHitbox>(true))
+        {
+            side.gameObject.SetActive(false);
+        }
+
         GameObject skin = new GameObject("Skin");
         skin.transform.SetParent(instance.transform, false);
-
-        SpriteRenderer skinRenderer = skin.AddComponent<SpriteRenderer>();
-        SetSprite(skinRenderer, sprite);
 
         Vector2 natural = sprite.bounds.size;
         skin.transform.localScale =
             new Vector3(1f / natural.x, 1f / natural.y, 1f);
+
+        // Two halves, split down the middle of the sprite (through the
+        // notch). Together they look exactly like the whole block.
+        Rect r = sprite.rect;
+        float halfWidth = r.width * 0.5f;
+
+        Sprite left = MakeHalf(sprite,
+            new Rect(r.x, r.y, halfWidth, r.height),
+            new Vector2(1f, 0.5f), "_a");
+
+        Sprite right = MakeHalf(sprite,
+            new Rect(r.x + halfWidth, r.y, halfWidth, r.height),
+            new Vector2(0f, 0.5f), "_b");
+
+        GameObject a = new GameObject("HalfA");
+        a.transform.SetParent(skin.transform, false);
+        SpriteRenderer ra = a.AddComponent<SpriteRenderer>();
+        SetSprite(ra, left);
+
+        GameObject b = new GameObject("HalfB");
+        b.transform.SetParent(skin.transform, false);
+        SpriteRenderer rb = b.AddComponent<SpriteRenderer>();
+        SetSprite(rb, right);
+
+        OffbeatBlockSplit split = skin.AddComponent<OffbeatBlockSplit>();
+        split.halfA = a.transform;
+        split.halfB = b.transform;
+        split.width = natural.x;
 
         float angle = 0f;
 

@@ -222,7 +222,10 @@ public class OffbeatStagePlayer : MonoBehaviour
         if (block != null)
         {
             block.safeSide = ToBlockSide(settings.safeSide);
-            block.interactionDuration = settings.duration;
+            // Slightly shorter than the stage's own timer so a missed block
+            // always costs a strike before the stage removes it.
+            block.interactionDuration =
+                Mathf.Max(0.1f, settings.duration - 0.1f);
             block.moves = false;
             block.playerHealth = GetPlayerHealth();
         }

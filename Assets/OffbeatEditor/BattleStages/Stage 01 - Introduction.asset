@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Stage 01 - Introduction
   m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
   stageName: Opening Barrage
-  stageLength: 43.92
+  stageLength: 44.52
   attacks:
   - attackName: Step A 1
     attackType: 2
@@ -1954,7 +1954,7 @@ MonoBehaviour:
   - attackName: Block 1
     attackType: 0
     startTime: 28
-    duration: 3
+    duration: 3.6
     movementStartDelay: 0
     position: {x: -3, y: 1}
     size: {x: 1.25, y: 1.25}
@@ -1975,8 +1975,8 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Block 2
     attackType: 0
-    startTime: 29.2
-    duration: 3
+    startTime: 29.4
+    duration: 3.6
     movementStartDelay: 0
     position: {x: 3, y: -1}
     size: {x: 1.25, y: 1.25}
@@ -1997,7 +1997,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 1
     attackType: 2
-    startTime: 33.2
+    startTime: 33.8
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2021,7 +2021,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 2
     attackType: 2
-    startTime: 33.4
+    startTime: 34
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2045,7 +2045,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 3
     attackType: 2
-    startTime: 33.6
+    startTime: 34.2
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2069,7 +2069,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 3b
     attackType: 2
-    startTime: 33.6
+    startTime: 34.2
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2093,7 +2093,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 4
     attackType: 2
-    startTime: 33.8
+    startTime: 34.4
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2117,7 +2117,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 5
     attackType: 2
-    startTime: 34
+    startTime: 34.6
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2141,7 +2141,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 5b
     attackType: 2
-    startTime: 34
+    startTime: 34.6
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2165,7 +2165,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 6
     attackType: 2
-    startTime: 34.2
+    startTime: 34.8
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2189,7 +2189,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 7
     attackType: 2
-    startTime: 34.4
+    startTime: 35
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2213,7 +2213,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 8
     attackType: 2
-    startTime: 34.6
+    startTime: 35.2
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2237,7 +2237,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 8b
     attackType: 2
-    startTime: 34.6
+    startTime: 35.2
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2261,7 +2261,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 9
     attackType: 2
-    startTime: 34.8
+    startTime: 35.4
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2285,7 +2285,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 10
     attackType: 2
-    startTime: 35
+    startTime: 35.6
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2309,7 +2309,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 11
     attackType: 2
-    startTime: 35.2
+    startTime: 35.8
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2333,7 +2333,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 12
     attackType: 2
-    startTime: 35.4
+    startTime: 36
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2357,7 +2357,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 12b
     attackType: 2
-    startTime: 35.4
+    startTime: 36
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2381,7 +2381,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 13
     attackType: 2
-    startTime: 35.6
+    startTime: 36.2
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2405,7 +2405,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 13b
     attackType: 2
-    startTime: 35.6
+    startTime: 36.2
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2429,7 +2429,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 14
     attackType: 2
-    startTime: 35.8
+    startTime: 36.4
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2453,7 +2453,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 15
     attackType: 2
-    startTime: 36
+    startTime: 36.6
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2477,7 +2477,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 16
     attackType: 2
-    startTime: 36.2
+    startTime: 36.8
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2501,7 +2501,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 16b
     attackType: 2
-    startTime: 36.2
+    startTime: 36.8
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2525,7 +2525,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 17
     attackType: 2
-    startTime: 36.4
+    startTime: 37
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2549,7 +2549,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 18
     attackType: 2
-    startTime: 36.6
+    startTime: 37.2
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2573,7 +2573,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 19
     attackType: 2
-    startTime: 36.8
+    startTime: 37.4
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2597,7 +2597,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 19b
     attackType: 2
-    startTime: 36.8
+    startTime: 37.4
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2621,7 +2621,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 20
     attackType: 2
-    startTime: 37
+    startTime: 37.6
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2645,7 +2645,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 20b
     attackType: 2
-    startTime: 37
+    startTime: 37.6
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2669,7 +2669,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 21
     attackType: 2
-    startTime: 37.2
+    startTime: 37.8
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2693,7 +2693,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 22
     attackType: 2
-    startTime: 37.4
+    startTime: 38
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2717,7 +2717,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 23
     attackType: 2
-    startTime: 37.6
+    startTime: 38.2
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2741,7 +2741,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 23b
     attackType: 2
-    startTime: 37.6
+    startTime: 38.2
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2765,7 +2765,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 24
     attackType: 2
-    startTime: 37.8
+    startTime: 38.4
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2789,7 +2789,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 25
     attackType: 2
-    startTime: 38
+    startTime: 38.6
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2813,7 +2813,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 25b
     attackType: 2
-    startTime: 38
+    startTime: 38.6
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2837,7 +2837,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 26
     attackType: 2
-    startTime: 38.2
+    startTime: 38.8
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2861,7 +2861,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 26b
     attackType: 2
-    startTime: 38.2
+    startTime: 38.8
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2885,7 +2885,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 27
     attackType: 2
-    startTime: 38.4
+    startTime: 39
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2909,7 +2909,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 27b
     attackType: 2
-    startTime: 38.4
+    startTime: 39
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2933,7 +2933,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 28
     attackType: 2
-    startTime: 38.6
+    startTime: 39.2
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2957,7 +2957,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 28b
     attackType: 2
-    startTime: 38.6
+    startTime: 39.2
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2981,7 +2981,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 29
     attackType: 2
-    startTime: 38.8
+    startTime: 39.4
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3005,7 +3005,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 29b
     attackType: 2
-    startTime: 38.8
+    startTime: 39.4
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3029,7 +3029,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 30
     attackType: 2
-    startTime: 39
+    startTime: 39.6
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3053,7 +3053,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 31
     attackType: 2
-    startTime: 39.2
+    startTime: 39.8
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3077,7 +3077,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 31b
     attackType: 2
-    startTime: 39.2
+    startTime: 39.8
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3101,7 +3101,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 32
     attackType: 2
-    startTime: 39.4
+    startTime: 40
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3125,7 +3125,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 33
     attackType: 2
-    startTime: 39.6
+    startTime: 40.2
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3149,7 +3149,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 34
     attackType: 2
-    startTime: 39.8
+    startTime: 40.4
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3173,7 +3173,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 34b
     attackType: 2
-    startTime: 39.8
+    startTime: 40.4
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3197,7 +3197,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 35
     attackType: 2
-    startTime: 40
+    startTime: 40.6
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3221,7 +3221,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 36
     attackType: 2
-    startTime: 40.2
+    startTime: 40.8
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3245,7 +3245,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 36b
     attackType: 2
-    startTime: 40.2
+    startTime: 40.8
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3269,7 +3269,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 37
     attackType: 2
-    startTime: 40.4
+    startTime: 41
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3293,7 +3293,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 37b
     attackType: 2
-    startTime: 40.4
+    startTime: 41
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3317,7 +3317,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 38
     attackType: 2
-    startTime: 40.6
+    startTime: 41.2
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3341,7 +3341,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 39
     attackType: 2
-    startTime: 40.8
+    startTime: 41.4
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3365,7 +3365,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 39b
     attackType: 2
-    startTime: 40.8
+    startTime: 41.4
     duration: 1.3538
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3389,7 +3389,7 @@ MonoBehaviour:
     arrowFacing: 0
   - attackName: Finale 40
     attackType: 2
-    startTime: 41
+    startTime: 41.6
     duration: 1.92
     movementStartDelay: 0
     position: {x: 0, y: 0}
