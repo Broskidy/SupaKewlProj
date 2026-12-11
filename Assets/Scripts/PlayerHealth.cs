@@ -19,6 +19,10 @@ public class PlayerHealth : MonoBehaviour
              "this many times faster.")]
     public float recoveryBoostMultiplier = 3f;
 
+    [Tooltip("While a boost is running, the fade-out is this many " +
+             "times faster. 2 means a 3 second fade takes 1.5 seconds.")]
+    public float fadeBoostMultiplier = 2f;
+
     [Header("Damage Settings")]
     public float invulnerabilityTime = 2f;
 
@@ -121,10 +125,12 @@ public class PlayerHealth : MonoBehaviour
     private void UpdateStrikeTimers()
     {
         float speed = 1f;
+        float fadeSpeed = 1f;
 
         if (recoveryBoostTimer > 0f)
         {
             speed = recoveryBoostMultiplier;
+            fadeSpeed = fadeBoostMultiplier;
             recoveryBoostTimer -= Time.deltaTime;
         }
 
@@ -133,16 +139,16 @@ public class PlayerHealth : MonoBehaviour
             if (slotTimers[i] <= 0f)
                 continue;
 
-            // The boost only speeds up the time before the fade. The
-            // fade itself always takes its full fadeOutTime, so a
-            // strike never just pops out.
+            // Before the fade the boost runs at full speed. The fade
+            // itself only speeds up a little, so it is quick but still
+            // visible instead of popping out.
             float before = slotTimers[i];
             float after;
 
             if (before > fadeOutTime)
                 after = Mathf.Max(fadeOutTime, before - Time.deltaTime * speed);
             else
-                after = before - Time.deltaTime;
+                after = before - Time.deltaTime * fadeSpeed;
 
             slotTimers[i] = after;
 
