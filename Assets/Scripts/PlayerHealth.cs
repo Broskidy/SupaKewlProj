@@ -27,6 +27,15 @@ public class PlayerHealth : MonoBehaviour
     public Color aliveColor = new Color(0.83f, 0.04f, 0.86f);
     public Color struckColor = new Color(0.25f, 0.25f, 0.25f);
 
+    [Tooltip("Middle of the strike squares, in world units. " +
+             "The arena's bottom edge is at y = -3.5.")]
+    public Vector2 displayWorldPosition = new Vector2(0f, -4.15f);
+
+    [Tooltip("Size of each square, in world units.")]
+    public float displaySize = 0.4f;
+
+    public float displayGap = 0.2f;
+
     [Header("Events")]
     public UnityEvent onDeath;
 
@@ -153,21 +162,35 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    // Simple placeholder display: one square per life, top left.
+    // Simple placeholder display: one square per life, centred under
+    // the bottom middle of the arena.
     void OnGUI()
     {
         if (!showStrikeDisplay || pixel == null)
             return;
 
-        const float size = 22f;
-        const float gap = 8f;
+        Camera cam = Camera.main;
+        if (cam == null)
+            return;
 
+        // World units to screen pixels, so it scales with the window.
+        float pxPerUnit = Screen.height / (cam.orthographicSize * 2f);
+        float size = displaySize * pxPerUnit;
+        float gap = displayGap * pxPerUnit;
+
+        Vector3 centre = cam.WorldToScreenPoint(displayWorldPosition);
+        float centreX = centre.x;
+        float centreY = Screen.height - centre.y; // GUI y points down
+
+        float total = maxStrikes * size + (maxStrikes - 1) * gap;
         int lives = maxStrikes - Strikes;
 
         for (int i = 0; i < maxStrikes; i++)
         {
             Rect r = new Rect(
-                16f + i * (size + gap), 16f, size, size);
+                centreX - total * 0.5f + i * (size + gap),
+                centreY - size * 0.5f,
+                size, size);
 
             GUI.color = i < lives ? aliveColor : struckColor;
             GUI.DrawTexture(r, pixel);
