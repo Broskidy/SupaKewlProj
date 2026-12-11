@@ -24,18 +24,23 @@ public class PlayerHealth : MonoBehaviour
 
     [Header("Strike display")]
     public bool showStrikeDisplay = true;
-    [Tooltip("Colour of a strike square. Squares only appear once " +
-             "you have been hit, and disappear as strikes wear off.")]
+    [Tooltip("Only used if the strike picture is missing. Strikes " +
+             "only appear once you have been hit, and disappear as " +
+             "they wear off.")]
     public Color strikeColor = new Color(0.9f, 0.1f, 0.1f);
 
     [Tooltip("Middle of the strike squares, in world units. " +
              "The arena's bottom edge is at y = -3.5.")]
-    public Vector2 displayWorldPosition = new Vector2(0f, -4.15f);
+    public Vector2 displayWorldPosition = new Vector2(0f, -4.25f);
 
-    [Tooltip("Size of each square, in world units.")]
-    public float displaySize = 0.4f;
+    [Tooltip("Strike picture. Left empty, it loads Resources/UI/strike.")]
+    public Texture2D strikeTexture;
 
-    public float displayGap = 0.2f;
+    [Tooltip("Size of each strike, in world units. The sprite is " +
+             "32 pixels, which is 1.33 units at 24 pixels per unit.")]
+    public float displaySize = 1.3333f;
+
+    public float displayGap = 0.1f;
 
     [Header("Events")]
     public UnityEvent onDeath;
@@ -61,6 +66,9 @@ public class PlayerHealth : MonoBehaviour
     void Start()
     {
         renderers = GetComponentsInChildren<SpriteRenderer>();
+
+        if (strikeTexture == null)
+            strikeTexture = Resources.Load<Texture2D>("UI/strike");
 
         pixel = new Texture2D(1, 1);
         pixel.SetPixel(0, 0, Color.white);
@@ -194,8 +202,17 @@ public class PlayerHealth : MonoBehaviour
                 centreY - size * 0.5f,
                 size, size);
 
-            GUI.color = strikeColor;
-            GUI.DrawTexture(r, pixel);
+            if (strikeTexture != null)
+            {
+                GUI.color = Color.white;
+                GUI.DrawTexture(r, strikeTexture,
+                                ScaleMode.StretchToFill, true);
+            }
+            else
+            {
+                GUI.color = strikeColor;
+                GUI.DrawTexture(r, pixel);
+            }
         }
 
         GUI.color = Color.white;
