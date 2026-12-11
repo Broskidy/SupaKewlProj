@@ -127,10 +127,21 @@ public static class OffbeatAttackSkin
         skin.transform.localScale =
             new Vector3(1f / natural.x, 1f / natural.y, 1f);
 
-        // The visible arrow is bigger than its danger zone, so the
-        // hitbox is a fixed size in world units.
         BoxCollider2D box = instance.GetComponent<BoxCollider2D>();
 
+        // The hitbox is the exact outline of the arrow sprite.
+        if (AddShapeCollider(skin, sprite))
+        {
+            if (box != null)
+            {
+                box.enabled = false;
+                Object.Destroy(box);
+            }
+
+            return;
+        }
+
+        // Fallback if the sprite has no physics shape: a fixed box.
         if (box != null)
         {
             box.size = new Vector2(
@@ -138,6 +149,30 @@ public static class OffbeatAttackSkin
                 hitbox / Mathf.Abs(s.size.y));
             box.offset = Vector2.zero;
         }
+    }
+
+    // Builds a trigger collider that follows the sprite's own outline.
+    private static bool AddShapeCollider(GameObject target, Sprite sprite)
+    {
+        int shapes = sprite.GetPhysicsShapeCount();
+
+        if (shapes == 0)
+            return false;
+
+        PolygonCollider2D poly = target.AddComponent<PolygonCollider2D>();
+        poly.isTrigger = true;
+        poly.pathCount = shapes;
+
+        List<Vector2> points = new List<Vector2>();
+
+        for (int i = 0; i < shapes; i++)
+        {
+            points.Clear();
+            sprite.GetPhysicsShape(i, points);
+            poly.SetPath(i, points);
+        }
+
+        return true;
     }
 
     private static string FacingName(OffbeatAttack s)

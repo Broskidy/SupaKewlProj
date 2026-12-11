@@ -18,8 +18,8 @@ public class OffbeatStagePlayer : MonoBehaviour
     [Tooltip("Use the pixel-art sprites from Resources/Attacks.")]
     public bool useSprites = true;
 
-    [Tooltip("Size of an arrow's danger zone, in world units. " +
-             "The drawn arrow is a little bigger.")]
+    [Tooltip("Only used if an arrow sprite has no outline. Arrows " +
+             "normally use the exact shape of their sprite.")]
     public float arrowHitboxSize = 0.9f;
 
     [Range(0f, 1f)]
