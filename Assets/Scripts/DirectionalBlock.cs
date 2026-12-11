@@ -188,6 +188,20 @@ public class DirectionalBlock : MonoBehaviour
         }
     }
 
+    // The block's picture is turned so the safe side is at the top. This
+    // turns a sideways position into the picture's own left/right.
+    private float SkinSide(float lateral)
+    {
+        switch (safeSide)
+        {
+            case BlockSide.Bottom:
+            case BlockSide.Right:
+                return -lateral;
+            default:
+                return lateral;
+        }
+    }
+
     // Strict rules. The player is a circle, so the circle itself must
     // go in through the middle of the safe side, stay clear of the
     // block's walls the whole way, and come fully out of the far side.
@@ -257,9 +271,16 @@ public class DirectionalBlock : MonoBehaviour
                 return;
             }
 
-            // The block opens as the player cuts through it.
+            // The block is cut where the player is going through it, and
+            // opens as the player moves along.
             if (split != null)
+            {
+                split.SetCut(
+                    Mathf.Clamp01(axial / length),
+                    SkinSide(lateral) / (2f * halfWidth));
+
                 split.SetOpen(Mathf.Clamp01(axial / length));
+            }
         }
     }
 

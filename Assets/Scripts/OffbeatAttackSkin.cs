@@ -36,21 +36,30 @@ public static class OffbeatAttackSkin
     {
         sr.sprite = sprite;
 
+        AssignMaterial(sr, sprite.texture, sprite.name);
+    }
+
+    // Gives a renderer a material that holds the given texture,
+    // sharing one material per key.
+    public static void AssignMaterial(
+        SpriteRenderer sr, Texture texture, string key)
+    {
         Material shared = sr.sharedMaterial;
         if (shared == null)
             return;
 
         Material m;
 
-        if (!materials.TryGetValue(sprite.name, out m) || m == null)
+        if (!materials.TryGetValue(key, out m) || m == null)
         {
             m = new Material(shared);
-            m.name = "Attack_" + sprite.name;
-            m.mainTexture = sprite.texture;
-            materials[sprite.name] = m;
+            m.name = "Attack_" + key;
+            m.mainTexture = texture;
+            materials[key] = m;
         }
 
-        sr.sharedMaterial = m;
+        if (sr.sharedMaterial != m)
+            sr.sharedMaterial = m;
     }
 
     public static void Apply(
@@ -248,26 +257,6 @@ public static class OffbeatAttackSkin
 
     // ------------------------------------------------------------ blocks
 
-    private static readonly Dictionary<string, Sprite> halves =
-        new Dictionary<string, Sprite>();
-
-    private static Sprite MakeHalf(
-        Sprite whole, Rect rect, Vector2 pivot, string suffix)
-    {
-        string key = whole.name + suffix;
-        Sprite half;
-
-        if (halves.TryGetValue(key, out half) && half != null)
-            return half;
-
-        half = Sprite.Create(
-            whole.texture, rect, pivot, whole.pixelsPerUnit);
-        half.name = key;
-
-        halves[key] = half;
-        return half;
-    }
-
     private static void SkinBlock(
         GameObject instance, OffbeatAttack s)
     {
@@ -308,50 +297,10 @@ public static class OffbeatAttackSkin
         skin.transform.localScale =
             new Vector3(1f / natural.x, 1f / natural.y, 1f);
 
-        // Two halves, split down the middle of the sprite (through the
-        // notch). Together they look exactly like the whole block.
-        Rect r = sprite.rect;
-        float halfWidth = r.width * 0.5f;
-
-        Sprite left = MakeHalf(sprite,
-            new Rect(r.x, r.y, halfWidth, r.height),
-            new Vector2(1f, 0.5f), "_a");
-
-        Sprite right = MakeHalf(sprite,
-            new Rect(r.x + halfWidth, r.y, halfWidth, r.height),
-            new Vector2(0f, 0.5f), "_b");
-
-        // Each half hangs off a hinge at the far end of the block (the
-        // bottom of the sprite, since the notch is at the top). The
-        // halves are placed so that, at rest, they look like one block.
-        float hingeY = -natural.y * 0.5f;
-
-        GameObject hingeA = new GameObject("HingeA");
-        hingeA.transform.SetParent(skin.transform, false);
-        hingeA.transform.localPosition = new Vector3(0f, hingeY, 0f);
-
-        GameObject hingeB = new GameObject("HingeB");
-        hingeB.transform.SetParent(skin.transform, false);
-        hingeB.transform.localPosition = new Vector3(0f, hingeY, 0f);
-
-        GameObject a = new GameObject("HalfA");
-        a.transform.SetParent(hingeA.transform, false);
-        a.transform.localPosition = new Vector3(0f, -hingeY, 0f);
-        SpriteRenderer ra = a.AddComponent<SpriteRenderer>();
-        SetSprite(ra, left);
-
-        GameObject b = new GameObject("HalfB");
-        b.transform.SetParent(hingeB.transform, false);
-        b.transform.localPosition = new Vector3(0f, -hingeY, 0f);
-        SpriteRenderer rb = b.AddComponent<SpriteRenderer>();
-        SetSprite(rb, right);
-
+        // The block is drawn in thin rows that can each be cut at a
+        // different spot (see OffbeatBlockSplit).
         OffbeatBlockSplit split = skin.AddComponent<OffbeatBlockSplit>();
-        split.halfA = a.transform;
-        split.halfB = b.transform;
-        split.hingeA = hingeA.transform;
-        split.hingeB = hingeB.transform;
-        split.width = natural.x;
+        split.Initialize(sprite);
 
         float angle = 0f;
 
