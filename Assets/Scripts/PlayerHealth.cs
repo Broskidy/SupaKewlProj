@@ -1,11 +1,17 @@
-
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 
+// Three strikes and you're out. Every hit adds a strike. A strike
+// wears off by itself after strikeRecoveryTime seconds, and green
+// Osu circles remove one strike when you land them.
 public class PlayerHealth : MonoBehaviour
 {
-    [Header("Health")]
-    public int maxHealth = 20;
-    public int currentHealth;
+    [Header("Strikes")]
+    public int maxStrikes = 3;
+
+    [Tooltip("Seconds until a strike wears off on its own.")]
+    public float strikeRecoveryTime = 10f;
 
     [Header("Damage Settings")]
     public float invulnerabilityTime = 2f;
@@ -16,25 +22,105 @@ public class PlayerHealth : MonoBehaviour
     [Range(0f, 1f)]
     public float flashAlpha = 0.15f;
 
+    [Header("Strike display")]
+    public bool showStrikeDisplay = true;
+    public Color aliveColor = new Color(0.83f, 0.04f, 0.86f);
+    public Color struckColor = new Color(0.25f, 0.25f, 0.25f);
+
+    [Header("Events")]
+    public UnityEvent onDeath;
+
+    // Seconds left on each strike that is currently counting.
+    private readonly List<float> strikeTimers = new List<float>();
+
     private float invulnerabilityTimer = 0f;
     private SpriteRenderer[] renderers;
+    private bool dead;
+    private Texture2D pixel;
+
+    public int Strikes
+    {
+        get { return strikeTimers.Count; }
+    }
+
+    public bool IsDead
+    {
+        get { return dead; }
+    }
 
     void Start()
     {
-        currentHealth = maxHealth;
         renderers = GetComponentsInChildren<SpriteRenderer>();
 
-        Debug.Log("Player HP: " + currentHealth);
+        pixel = new Texture2D(1, 1);
+        pixel.SetPixel(0, 0, Color.white);
+        pixel.Apply();
+
+        Debug.Log("Strikes: 0 / " + maxStrikes);
     }
 
     void Update()
     {
         if (invulnerabilityTimer > 0)
-        {
             invulnerabilityTimer -= Time.deltaTime;
-        }
+
+        if (!dead)
+            UpdateStrikeTimers();
 
         UpdateFlash();
+    }
+
+    private void UpdateStrikeTimers()
+    {
+        for (int i = strikeTimers.Count - 1; i >= 0; i--)
+        {
+            strikeTimers[i] -= Time.deltaTime;
+
+            if (strikeTimers[i] <= 0f)
+            {
+                strikeTimers.RemoveAt(i);
+                Debug.Log("A strike wore off. Strikes: " +
+                          Strikes + " / " + maxStrikes);
+            }
+        }
+    }
+
+    // Every hit is one strike, whatever its damage number says.
+    public void TakeDamage(int damage)
+    {
+        if (dead || invulnerabilityTimer > 0)
+            return;
+
+        strikeTimers.Add(strikeRecoveryTime);
+        invulnerabilityTimer = invulnerabilityTime;
+
+        Debug.Log("STRIKE! Strikes: " + Strikes + " / " + maxStrikes);
+
+        if (Strikes >= maxStrikes)
+            Die();
+    }
+
+    // Removes strikes, oldest first.
+    public void Heal(int amount)
+    {
+        if (dead)
+            return;
+
+        for (int i = 0; i < amount && strikeTimers.Count > 0; i++)
+            strikeTimers.RemoveAt(0);
+
+        Debug.Log("Strike removed. Strikes: " +
+                  Strikes + " / " + maxStrikes);
+    }
+
+    void Die()
+    {
+        dead = true;
+
+        Debug.Log("PLAYER DEFEATED");
+
+        if (onDeath != null)
+            onDeath.Invoke();
     }
 
     // Blinks the player: each flash is one dim period then one
@@ -67,39 +153,26 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    public void TakeDamage(int damage)
+    // Simple placeholder display: one square per life, top left.
+    void OnGUI()
     {
-        if (invulnerabilityTimer > 0)
+        if (!showStrikeDisplay || pixel == null)
             return;
 
-        currentHealth -= damage;
+        const float size = 22f;
+        const float gap = 8f;
 
-        currentHealth = Mathf.Max(0, currentHealth);
+        int lives = maxStrikes - Strikes;
 
-        invulnerabilityTimer = invulnerabilityTime;
-
-        Debug.Log("Player HP: " + currentHealth);
-
-        if (currentHealth <= 0)
+        for (int i = 0; i < maxStrikes; i++)
         {
-            Die();
+            Rect r = new Rect(
+                16f + i * (size + gap), 16f, size, size);
+
+            GUI.color = i < lives ? aliveColor : struckColor;
+            GUI.DrawTexture(r, pixel);
         }
-    }
 
-    void Die()
-    {
-        Debug.Log("PLAYER DEFEATED");
-    }
-
-    public void Heal(int amount)
-    {
-        currentHealth += amount;
-
-        currentHealth = Mathf.Min(
-            currentHealth,
-            maxHealth
-        );
-
-        Debug.Log("Player HP: " + currentHealth);
+        GUI.color = Color.white;
     }
 }

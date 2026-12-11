@@ -35,6 +35,9 @@ public class OffbeatStagePlayer : MonoBehaviour
     [Header("Circle Result")]
     [Tooltip("Damage dealt when the player is outside a circle when it ends.")]
     public int circleFailureDamage = 1;
+
+    [Tooltip("Strikes removed when a green circle is landed.")]
+    public int greenCircleHeal = 1;
     public UnityEvent onCircleFailure;
 
     private Coroutine stageRoutine;
@@ -451,12 +454,27 @@ public class OffbeatStagePlayer : MonoBehaviour
                 if (onCircleFailure != null)
                     onCircleFailure.Invoke();
             }
+            else if (IsGreen(settings))
+            {
+                // Landing a green circle takes away one strike.
+                PlayerHealth health = GetPlayerHealth();
+
+                if (health != null)
+                    health.Heal(greenCircleHeal);
+            }
         }
 
         if (instance != null)
             Destroy(instance);
 
         activeAttacks.Remove(instance);
+    }
+
+    // Circles with no colour set count as green (the default look).
+    private bool IsGreen(OffbeatAttack settings)
+    {
+        return settings.color == OffbeatAttackColor.Green ||
+               settings.color == OffbeatAttackColor.Auto;
     }
 
     private float GetTravelTime(float length, float speed)
