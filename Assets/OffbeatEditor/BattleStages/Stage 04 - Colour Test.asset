@@ -17,7 +17,7 @@ MonoBehaviour:
   playerColours: 1
   musicResource: 
   musicOffset: 0
-  arenaBlackoutSeconds: 1
+  arenaBlackoutSeconds: 0.25
   ddrLanePitch: 1.2
   ddrArrowSize: 1.0417
   ddrTopInset: 0.75

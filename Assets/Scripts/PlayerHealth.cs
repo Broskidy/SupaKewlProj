@@ -24,7 +24,7 @@ public class PlayerHealth : MonoBehaviour
     public float fadeBoostMultiplier = 2f;
 
     [Header("Damage Settings")]
-    public float invulnerabilityTime = 2f;
+    public float invulnerabilityTime = 1.5f;
 
     [Tooltip("How many times the player flashes while invulnerable.")]
     public int flashCount = 8;

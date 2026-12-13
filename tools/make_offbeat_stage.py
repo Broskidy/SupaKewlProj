@@ -42,7 +42,7 @@ rng = np.random.default_rng(7)
 ATT = []   # attack dicts
 ARENA = []  # arena changes: dict(label, time, cx, cy, w, h). Normal arena = centre (0,0), 12 x 7.
 DEFAULT_ARENA = (0.0, 0.0, 12.0, 7.0)
-BLACKOUT = 1.0      # seconds the screen is black before an arena change (stage setting)
+BLACKOUT = 0.25      # seconds the screen is black before an arena change (stage setting)
 WALL_INSET = (0.2, 0.19)    # how far inside the walls the player is stopped
 
 

@@ -207,7 +207,7 @@ public class OffbeatStage : ScriptableObject
     [Header("Arena")]
     [Tooltip("How long the screen stays black before an arena change " +
              "(for changes with Blackout ticked).")]
-    [Min(0f)] public float arenaBlackoutSeconds = 1f;
+    [Min(0f)] public float arenaBlackoutSeconds = 0.25f;
 
     [Tooltip("Snaps the arena to a new size/position at the given time. " +
              "Before the first change the arena is its normal size.")]

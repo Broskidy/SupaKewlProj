@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Stage 05 - Piano Tiles Test
   m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
   stageName: Piano Tiles Test
-  stageLength: 37.5
+  stageLength: 36.8
   playerColours: 0
   musicResource: Music/OffbeatTheme
   musicOffset: 0
-  arenaBlackoutSeconds: 1
+  arenaBlackoutSeconds: 0.25
   ddrLanePitch: 1.2
   ddrArrowSize: 1.0417
   ddrTopInset: 0.75

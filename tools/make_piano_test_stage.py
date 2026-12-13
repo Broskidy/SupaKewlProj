@@ -22,7 +22,7 @@ COLS, ROWS = 4, 4
 COL_W, ROW_H = 1.26, 2.25                    # tile 1 : 1.79, board 5.04 wide, 9 tall
 BOARD = dict(cx=0.0, cy=1.0, w=COLS * COL_W, h=ROWS * ROW_H)
 FALL = 1.7                                   # seconds from appearing to reaching the bottom
-BLACKOUT = 1.0
+BLACKOUT = 0.25
 SPEED = 4.0                                  # conservative player speed
 REACT = 0.15
 FIRST_STEP, LAST_STEP = 48, 48 + 192         # three phrases of tiles

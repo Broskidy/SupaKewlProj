@@ -8,28 +8,28 @@ import numpy as np, scipy.io.wavfile as wv, scipy.signal as sg
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 44100
 rng = np.random.default_rng(5)
-n = int(1.0 * SR); t = np.arange(n) / SR
+n = int(0.8 * SR); t = np.arange(n) / SR
 x = np.zeros(n)
 
 # 1. rumble: noise kept below ~300 Hz that swells up and then falls away
 lp = sg.butter(4, 300, 'low', fs=SR, output='sos')
 rum = sg.sosfilt(lp, rng.standard_normal(n))
 rum /= np.abs(rum).max()
-env = np.exp(-((t - 0.30) / 0.20) ** 2)            # peaks at 0.30 s
+env = np.exp(-((t - 0.18) / 0.13) ** 2)            # peaks at 0.18 s
 x += 0.9 * rum * env
 
 # 2. a low tone that falls from 130 Hz to 48 Hz (soft sine, no grit)
-d = 0.55; m = int(d * SR); tt = np.arange(m) / SR
+d = 0.35; m = int(d * SR); tt = np.arange(m) / SR
 f = 48 * (130 / 48) ** (1 - tt / d)
 ph = np.cumsum(f) / SR
 tone = np.sin(2 * np.pi * ph)
-tenv = np.minimum(1, tt / 0.06) * (1 - tt / d) ** 1.2
-s = int(0.05 * SR)
+tenv = np.minimum(1, tt / 0.04) * (1 - tt / d) ** 1.2
+s = int(0.02 * SR)
 x[s:s + m] += 0.7 * tone * tenv
 
 # 3. the heavy thud as the arena lands (~0.34 s): 40 Hz body that drops a little
-s0 = int(0.34 * SR); L = n - s0; tl = np.arange(L) / SR
-thud = np.sin(2 * np.pi * (38 + 40 * np.exp(-tl * 26)) * tl) * np.exp(-tl * 6.5)
+s0 = int(0.25 * SR); L = n - s0; tl = np.arange(L) / SR
+thud = np.sin(2 * np.pi * (38 + 40 * np.exp(-tl * 26)) * tl) * np.exp(-tl * 7.5)
 x[s0:] += 1.0 * thud
 
 x = np.tanh(x * 1.1); x *= 0.9 / np.abs(x).max()

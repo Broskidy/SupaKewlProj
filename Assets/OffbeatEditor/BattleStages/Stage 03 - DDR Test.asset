@@ -16,7 +16,7 @@ MonoBehaviour:
   stageLength: 27.2
   musicResource: Music/OffbeatTheme
   musicOffset: 0
-  arenaBlackoutSeconds: 1
+  arenaBlackoutSeconds: 0.25
   ddrLanePitch: 1.45
   ddrArrowSize: 1.4
   ddrTopInset: 0.85

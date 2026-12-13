@@ -198,6 +198,17 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         blackout.Show(seconds);
 
+        PlayArenaSound();
+
+        PlayerHealth health = GetPlayerHealth();
+
+        if (health != null)
+            health.MakeSafeFor(seconds + 0.3f);
+    }
+
+    // The deep arena-change sound (Resources/Sounds/ArenaChange).
+    private void PlayArenaSound()
+    {
         if (arenaSound == null)
             arenaSound = Resources.Load<AudioClip>("Sounds/ArenaChange");
 
@@ -218,11 +229,6 @@ public class OffbeatStagePlayer : MonoBehaviour
             Debug.LogWarning(
                 "Offbeat: no sound at Resources/Sounds/ArenaChange.");
         }
-
-        PlayerHealth health = GetPlayerHealth();
-
-        if (health != null)
-            health.MakeSafeFor(seconds + 0.3f);
     }
 
     // Snaps the arena to a new rectangle: borders, attack mask, player limits
@@ -449,6 +455,11 @@ public class OffbeatStagePlayer : MonoBehaviour
                         step.change.center + half);
 
                     UpdatePianoBoard(step.change);
+
+                    // A change with no blackout still gets the sound.
+                    if (!(step.change.blackout &&
+                          stage.arenaBlackoutSeconds > 0f))
+                        PlayArenaSound();
                 }
 
                 nextArena++;
