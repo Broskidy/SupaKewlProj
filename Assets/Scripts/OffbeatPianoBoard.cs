@@ -1,33 +1,51 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-// The Piano Tiles board: a white arena with grey lines between the columns
-// and between the rows. Black tiles slide down it (see OffbeatStagePlayer),
-// and the player has to be standing on a tile when it reaches the bottom.
+// The Piano Tiles board, drawn as pixel art at the same pixel size as the
+// game's sprites (24 pixels per unit): a white board with a faint dither,
+// chunky grey grid lines, and a striped "stand here" row along the bottom.
+// Tiles are chunky pixel blocks with cut corners and a bevel.
 //
 // The stage player shows it when an arena change has "Piano Board" ticked
 // and hides it again at the next arena change.
 public class OffbeatPianoBoard : MonoBehaviour
 {
-    private static readonly Color Paper = Color.white;
-    private static readonly Color Line = new Color(0.62f, 0.62f, 0.66f, 1f);
+    public enum TileLook
+    {
+        Black,
+        Landed,
+        Missed
+    }
 
-    // Thickness of the grey lines, in world units.
-    private const float LineThickness = 0.04f;
+    // Pixels per world unit: the same as the sprites.
+    private const float PixelsPerUnit = 24f;
 
     // Behind the attacks (which are at -1) and the arena borders.
     private const int PaperOrder = -20;
-    private const int LineOrder = -19;
 
-    private static Sprite whiteSprite;
+    // Colours (pixel art, so flat colours and hard edges).
+    private static readonly Color32 PaperWhite = new Color32(255, 255, 255, 255);
+    private static readonly Color32 PaperDither = new Color32(244, 244, 247, 255);
+    private static readonly Color32 StripeGrey = new Color32(226, 226, 232, 255);
+    private static readonly Color32 LineGrey = new Color32(150, 150, 162, 255);
+    private static readonly Color32 EdgeGrey = new Color32(185, 185, 196, 255);
+    private static readonly Color32 HitLine = new Color32(70, 70, 86, 255);
 
     private SpriteRenderer paper;
-    private Transform lineRoot;
+    private Texture2D paperTexture;
+    private Sprite paperSprite;
+
+    private readonly Dictionary<TileLook, Sprite> tileSprites =
+        new Dictionary<TileLook, Sprite>();
+    private readonly List<Object> owned = new List<Object>();
 
     private Vector2 min;
     private Vector2 max;
     private int columns = 4;
-    private int rows = 5;
+    private int rows = 4;
     private bool shown;
+    private int tileW;
+    private int tileH;
 
     public bool IsShown { get { return shown; } }
     public int Columns { get { return columns; } }
@@ -35,23 +53,6 @@ public class OffbeatPianoBoard : MonoBehaviour
     public Vector2 Max { get { return max; } }
     public float ColumnWidth { get { return (max.x - min.x) / columns; } }
     public float RowHeight { get { return (max.y - min.y) / rows; } }
-
-    // A 1 x 1 unit white square. Tiles and lines are this, stretched.
-    public static Sprite White()
-    {
-        if (whiteSprite == null)
-        {
-            Texture2D tex = new Texture2D(1, 1);
-            tex.SetPixel(0, 0, Color.white);
-            tex.Apply();
-            tex.filterMode = FilterMode.Point;
-
-            whiteSprite = Sprite.Create(
-                tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
-        }
-
-        return whiteSprite;
-    }
 
     public static OffbeatPianoBoard Create()
     {
@@ -67,19 +68,38 @@ public class OffbeatPianoBoard : MonoBehaviour
         GameObject p = new GameObject("Paper");
         p.transform.SetParent(transform, false);
         paper = p.AddComponent<SpriteRenderer>();
-        paper.sprite = White();
-        paper.color = Paper;
         paper.sortingOrder = PaperOrder;
+    }
 
-        GameObject l = new GameObject("Lines");
-        l.transform.SetParent(transform, false);
-        lineRoot = l.transform;
+    void OnDestroy()
+    {
+        foreach (Object o in owned)
+            if (o != null) Destroy(o);
     }
 
     // X of the middle of a column (0 = leftmost).
     public float ColumnCentreX(int column)
     {
         return min.x + (column + 0.5f) * ColumnWidth;
+    }
+
+    // The size a tile is drawn at: the cell, less a 2 pixel gap all round so
+    // the grey lines stay visible.
+    public Vector2 TileWorldSize
+    {
+        get { return new Vector2(tileW / PixelsPerUnit, tileH / PixelsPerUnit); }
+    }
+
+    public Sprite TileSprite(TileLook look)
+    {
+        Sprite s;
+
+        if (tileSprites.TryGetValue(look, out s) && s != null)
+            return s;
+
+        s = MakeTile(look);
+        tileSprites[look] = s;
+        return s;
     }
 
     public void Show(Vector2 arenaMin, Vector2 arenaMax, int columnCount, int rowCount)
@@ -91,27 +111,12 @@ public class OffbeatPianoBoard : MonoBehaviour
         shown = true;
         gameObject.SetActive(true);
 
-        Vector2 centre = (min + max) * 0.5f;
-        paper.transform.position = new Vector3(centre.x, centre.y, 0f);
-        paper.transform.localScale = new Vector3(max.x - min.x, max.y - min.y, 1f);
+        // New board size means new tile sprites.
+        tileSprites.Clear();
+        tileW = Mathf.Max(8, Mathf.RoundToInt(ColumnWidth * PixelsPerUnit) - 4);
+        tileH = Mathf.Max(8, Mathf.RoundToInt(RowHeight * PixelsPerUnit) - 4);
 
-        // Rebuild the grey lines.
-        for (int i = lineRoot.childCount - 1; i >= 0; i--)
-            Destroy(lineRoot.GetChild(i).gameObject);
-
-        for (int c = 1; c < columns; c++)
-        {
-            float x = min.x + c * ColumnWidth;
-            AddLine(new Vector2(x, centre.y),
-                    new Vector2(LineThickness, max.y - min.y));
-        }
-
-        for (int r = 1; r < rows; r++)
-        {
-            float y = min.y + r * RowHeight;
-            AddLine(new Vector2(centre.x, y),
-                    new Vector2(max.x - min.x, LineThickness));
-        }
+        BuildPaper();
     }
 
     public void Hide()
@@ -120,16 +125,196 @@ public class OffbeatPianoBoard : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    private void AddLine(Vector2 centre, Vector2 size)
-    {
-        GameObject g = new GameObject("Line");
-        g.transform.SetParent(lineRoot, false);
-        g.transform.position = new Vector3(centre.x, centre.y, 0f);
-        g.transform.localScale = new Vector3(size.x, size.y, 1f);
+    // ------------------------------------------------------------ drawing
 
-        SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
-        sr.sprite = White();
-        sr.color = Line;
-        sr.sortingOrder = LineOrder;
+    private void BuildPaper()
+    {
+        int w = Mathf.RoundToInt((max.x - min.x) * PixelsPerUnit);
+        int h = Mathf.RoundToInt((max.y - min.y) * PixelsPerUnit);
+
+        Color32[] px = new Color32[w * h];
+
+        // Row boundaries, in pixels from the TOP of the board.
+        int bottomRowTop = Mathf.RoundToInt(h * (rows - 1) / (float)rows);
+
+        for (int ty = 0; ty < h; ty++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                Color32 c = PaperWhite;
+
+                if (ty >= bottomRowTop)
+                {
+                    // The bottom row (where tiles land): diagonal stripes.
+                    if (((x + ty) / 3) % 2 == 0)
+                        c = StripeGrey;
+                }
+                else if (((x / 2) + (ty / 2)) % 2 == 0)
+                {
+                    // A faint dither everywhere else.
+                    c = PaperDither;
+                }
+
+                px[(h - 1 - ty) * w + x] = c;
+            }
+        }
+
+        // Grid: 2 pixel lines between the columns and between the rows.
+        for (int col = 1; col < columns; col++)
+        {
+            int x = Mathf.RoundToInt(col * w / (float)columns);
+            VLine(px, w, h, x - 1, LineGrey);
+            VLine(px, w, h, x, LineGrey);
+        }
+
+        for (int r = 1; r < rows; r++)
+        {
+            int y = Mathf.RoundToInt(r * h / (float)rows);
+            Color32 c = r == rows - 1 ? HitLine : LineGrey;
+            HLine(px, w, h, y - 1, c);
+            HLine(px, w, h, y, c);
+        }
+
+        // Outline round the edge, so the white board doesn't melt into the
+        // white arena border.
+        for (int i = 0; i < 2; i++)
+        {
+            VLine(px, w, h, i, EdgeGrey);
+            VLine(px, w, h, w - 1 - i, EdgeGrey);
+            HLine(px, w, h, i, EdgeGrey);
+            HLine(px, w, h, h - 1 - i, EdgeGrey);
+        }
+
+        if (paperTexture != null) Destroy(paperTexture);
+        if (paperSprite != null) Destroy(paperSprite);
+
+        paperTexture = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        paperTexture.filterMode = FilterMode.Point;
+        paperTexture.wrapMode = TextureWrapMode.Clamp;
+        paperTexture.SetPixels32(px);
+        paperTexture.Apply();
+
+        paperSprite = Sprite.Create(
+            paperTexture, new Rect(0, 0, w, h),
+            new Vector2(0.5f, 0.5f), PixelsPerUnit);
+
+        paper.sprite = paperSprite;
+
+        // Stretch the (whole pixels) texture to the exact arena size.
+        Vector2 centre = (min + max) * 0.5f;
+        paper.transform.position = new Vector3(centre.x, centre.y, 0f);
+        paper.transform.localScale = new Vector3(
+            (max.x - min.x) / (w / PixelsPerUnit),
+            (max.y - min.y) / (h / PixelsPerUnit), 1f);
+    }
+
+    // Lines are in "pixels from the top" so the code above reads naturally.
+    private static void VLine(Color32[] px, int w, int h, int x, Color32 c)
+    {
+        if (x < 0 || x >= w) return;
+        for (int y = 0; y < h; y++) px[y * w + x] = c;
+    }
+
+    private static void HLine(Color32[] px, int w, int h, int fromTop, Color32 c)
+    {
+        if (fromTop < 0 || fromTop >= h) return;
+        int row = h - 1 - fromTop;
+        for (int x = 0; x < w; x++) px[row * w + x] = c;
+    }
+
+    // A chunky tile: stepped corners, a 1 pixel outline, a light edge on the
+    // top and left, a dark edge on the bottom and right, scanline stripes
+    // and a little glint.
+    private Sprite MakeTile(TileLook look)
+    {
+        Color32 outline, fill, fill2, light, dark, glint;
+
+        switch (look)
+        {
+            case TileLook.Landed:
+                outline = new Color32(96, 96, 108, 255);
+                fill = new Color32(168, 168, 178, 255);
+                fill2 = new Color32(176, 176, 186, 255);
+                light = new Color32(214, 214, 222, 255);
+                dark = new Color32(128, 128, 140, 255);
+                glint = new Color32(236, 236, 242, 255);
+                break;
+
+            case TileLook.Missed:
+                outline = new Color32(70, 8, 8, 255);
+                fill = new Color32(200, 28, 28, 255);
+                fill2 = new Color32(214, 40, 40, 255);
+                light = new Color32(255, 120, 120, 255);
+                dark = new Color32(140, 14, 14, 255);
+                glint = new Color32(255, 170, 170, 255);
+                break;
+
+            default:
+                outline = new Color32(0, 0, 0, 255);
+                fill = new Color32(20, 20, 26, 255);
+                fill2 = new Color32(30, 30, 38, 255);
+                light = new Color32(86, 86, 104, 255);
+                dark = new Color32(0, 0, 0, 255);
+                glint = new Color32(150, 150, 172, 255);
+                break;
+        }
+
+        int w = tileW;
+        int h = tileH;
+        Color32[] px = new Color32[w * h];
+
+        for (int ty = 0; ty < h; ty++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                int dx = Mathf.Min(x, w - 1 - x);
+                int dy = Mathf.Min(ty, h - 1 - ty);
+
+                Color32 c;
+
+                if (dx + dy < 2)
+                {
+                    c = new Color32(0, 0, 0, 0);               // stepped corner
+                }
+                else if (dx == 0 || dy == 0)
+                {
+                    c = outline;
+                }
+                else if (x == 1 || ty == 1)
+                {
+                    c = light;
+                }
+                else if (x == w - 2 || ty == h - 2)
+                {
+                    c = dark;
+                }
+                else
+                {
+                    c = ((ty / 3) % 2 == 0) ? fill : fill2;     // scanlines
+                }
+
+                // The glint: two short bars near the top-left.
+                if ((ty == 4 || ty == 5) && x >= 4 && x <= 9)
+                    c = glint;
+                if (ty >= 6 && ty <= 8 && x >= 4 && x <= 5)
+                    c = glint;
+
+                px[(h - 1 - ty) * w + x] = c;
+            }
+        }
+
+        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Point;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.SetPixels32(px);
+        tex.Apply();
+        owned.Add(tex);
+
+        Sprite sprite = Sprite.Create(
+            tex, new Rect(0, 0, w, h),
+            new Vector2(0.5f, 0.5f), PixelsPerUnit);
+        owned.Add(sprite);
+
+        return sprite;
     }
 }

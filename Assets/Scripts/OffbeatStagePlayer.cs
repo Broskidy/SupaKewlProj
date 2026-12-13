@@ -530,15 +530,9 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         GameObject tile = new GameObject("Piano Tile");
         SpriteRenderer sr = tile.AddComponent<SpriteRenderer>();
-        sr.sprite = OffbeatPianoBoard.White();
-        sr.color = new Color(0.05f, 0.05f, 0.05f, 1f);
+        sr.sprite = pianoBoard.TileSprite(OffbeatPianoBoard.TileLook.Black);
         sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
         sr.sortingOrder = -5;
-
-        // A hair smaller than the cell so the grey lines still show.
-        tile.transform.localScale = new Vector3(
-            pianoBoard.ColumnWidth - 0.04f,
-            pianoBoard.RowHeight - 0.04f, 1f);
 
         activeAttacks.Add(tile);
         StartCoroutine(RunPianoTile(tile, sr, column, settings.duration));
@@ -580,11 +574,18 @@ public class OffbeatStagePlayer : MonoBehaviour
 
                 if (on)
                 {
-                    sr.color = new Color(0.55f, 0.55f, 0.55f, 1f);
+                    sr.sprite = pianoBoard.TileSprite(
+                        OffbeatPianoBoard.TileLook.Landed);
+                    StartCoroutine(PianoPop(
+                        tile.transform.position, sr.sprite, Color.white));
                 }
                 else
                 {
-                    sr.color = new Color(0.9f, 0.15f, 0.15f, 1f);
+                    sr.sprite = pianoBoard.TileSprite(
+                        OffbeatPianoBoard.TileLook.Missed);
+                    StartCoroutine(PianoPop(
+                        tile.transform.position, sr.sprite,
+                        new Color(1f, 0.4f, 0.4f)));
 
                     PlayerHealth health = GetPlayerHealth();
 
@@ -604,6 +605,35 @@ public class OffbeatStagePlayer : MonoBehaviour
             Destroy(tile);
 
         activeAttacks.Remove(tile);
+    }
+
+    // A quick flash when a tile lands: a copy of the tile swells and fades.
+    private IEnumerator PianoPop(
+        Vector3 position, Sprite sprite, Color colour)
+    {
+        GameObject ghost = new GameObject("Piano Tile Pop");
+        ghost.transform.position = position;
+
+        SpriteRenderer sr = ghost.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+        sr.sortingOrder = -4;
+
+        float t = 0f;
+        const float seconds = 0.22f;
+
+        while (t < seconds)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / seconds);
+
+            ghost.transform.localScale = Vector3.one * Mathf.Lerp(1f, 1.28f, k);
+            sr.color = new Color(colour.r, colour.g, colour.b, 0.85f * (1f - k));
+
+            yield return null;
+        }
+
+        Destroy(ghost);
     }
 
     private void SpawnAttack(OffbeatAttack settings)
