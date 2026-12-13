@@ -145,6 +145,24 @@ public class OffbeatBlockSplit : MonoBehaviour
         }
     }
 
+    // Puts the block back to a whole, uncut block (every row cut in the
+    // middle again, nothing swung open). Used when a cut didn't count.
+    public void ResetCut()
+    {
+        if (whole == null)
+            return;
+
+        lastSetRow = -1;
+
+        for (int row = 0; row < rows; row++)
+        {
+            cutColumn[row] = cols / 2;
+            Refresh(row);
+        }
+
+        SetOpen(0f);
+    }
+
     public void SetOpen(float amount)
     {
         open = Mathf.Clamp(amount, 0f, 1.6f);

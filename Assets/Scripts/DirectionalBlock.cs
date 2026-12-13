@@ -433,7 +433,7 @@ public class DirectionalBlock : MonoBehaviour
         insideDistance = 0f;
 
         if (split != null)
-            split.SetOpen(0f);
+            split.ResetCut();
     }
 
     private void Succeed()
