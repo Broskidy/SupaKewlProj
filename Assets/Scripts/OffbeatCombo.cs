@@ -8,7 +8,7 @@ using UnityEngine;
 public class OffbeatCombo : MonoBehaviour
 {
     private static readonly Color32 White = new Color32(255, 255, 255, 255);
-    private static readonly Color32 Gold = new Color32(255, 214, 64, 255);
+    private static readonly Color32 Gold = new Color32(255, 26, 184, 255);   // bright pink (milestones)
     private static readonly Color32 Red = new Color32(240, 60, 60, 255);
     private static readonly Color32 Shadow = new Color32(70, 40, 120, 255);
 
