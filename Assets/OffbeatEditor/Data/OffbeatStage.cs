@@ -6,7 +6,8 @@ public enum OffbeatAttackType
 {
     DirectionalBlock,
     Circle,
-    Arrow
+    Arrow,
+    PianoTile
 }
 
 public enum OffbeatMovementType
@@ -129,6 +130,13 @@ public class OffbeatAttack
              "3 up, 4 right): the grey arrow row appears and the matching " +
              "grey arrow flashes when this arrow reaches the end of its path.")]
     [Range(0, 4)] public int ddrLaneNumber;
+
+    [Header("Piano Tile")]
+    [Tooltip("Which column the tile falls down (1 = leftmost). Start Time is " +
+             "when it appears at the top and Duration is how long it takes " +
+             "to reach the bottom: the player must be on it at that moment. " +
+             "Needs a Piano Board arena change to be active.")]
+    [Range(0, 8)] public int pianoColumn;
 }
 
 // A change to the arena's size and position. It snaps into place at `time`
@@ -149,6 +157,14 @@ public class OffbeatArenaChange
 
     public Vector2 center = Vector2.zero;
     public Vector2 size = new Vector2(12f, 7f);
+
+    [Header("Piano Tiles")]
+    [Tooltip("Turns the arena into a white Piano Tiles board with grey " +
+             "lines. A later change without this ticked removes it.")]
+    public bool pianoBoard = false;
+
+    [Range(2, 8)] public int pianoColumns = 4;
+    [Range(2, 12)] public int pianoRows = 5;
 }
 
 [CreateAssetMenu(

@@ -913,6 +913,14 @@ public class OffbeatChoreographyWindow : EditorWindow
         }
 
         if (selectedAttack.attackType ==
+            OffbeatAttackType.PianoTile)
+        {
+            selectedAttack.pianoColumn =
+                EditorGUILayout.IntSlider(
+                    "Piano Column (1 = left)",
+                    selectedAttack.pianoColumn, 1, 8);
+        }
+        else if (selectedAttack.attackType ==
             OffbeatAttackType.Arrow)
         {
             selectedAttack.arrowFacing =

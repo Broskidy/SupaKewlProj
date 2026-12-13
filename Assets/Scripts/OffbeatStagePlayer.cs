@@ -83,6 +83,10 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     private Coroutine stageRoutine;
 
+    // The Piano Tiles board, created the first time a change asks for it.
+    private OffbeatPianoBoard pianoBoard;
+    private bool pianoWarned;
+
     private readonly List<GameObject> activeAttacks =
         new List<GameObject>();
 
@@ -107,6 +111,9 @@ public class OffbeatStagePlayer : MonoBehaviour
     {
         if (receptorRow != null)
             Destroy(receptorRow.gameObject);
+
+        if (pianoBoard != null)
+            Destroy(pianoBoard.gameObject);
 
         if (arenaMask != null)
             Destroy(arenaMask.gameObject);
@@ -315,6 +322,9 @@ public class OffbeatStagePlayer : MonoBehaviour
                 colour.Clear();
         }
 
+        if (pianoBoard != null)
+            pianoBoard.Hide();
+
         // Rebuilt for the next stage, which may use different DDR sizes.
         if (receptorRow != null)
         {
@@ -437,6 +447,8 @@ public class OffbeatStagePlayer : MonoBehaviour
                     ApplyArena(
                         step.change.center - half,
                         step.change.center + half);
+
+                    UpdatePianoBoard(step.change);
                 }
 
                 nextArena++;
@@ -465,8 +477,132 @@ public class OffbeatStagePlayer : MonoBehaviour
         stageRoutine = null;
     }
 
+    // ---------------------------------------------------------- piano tiles
+
+    // Shows or hides the board to match the arena change that just happened.
+    private void UpdatePianoBoard(OffbeatArenaChange change)
+    {
+        if (change.pianoBoard)
+        {
+            if (pianoBoard == null)
+                pianoBoard = OffbeatPianoBoard.Create();
+
+            pianoBoard.Show(arenaMin, arenaMax,
+                            change.pianoColumns, change.pianoRows);
+        }
+        else if (pianoBoard != null)
+        {
+            pianoBoard.Hide();
+        }
+    }
+
+    // A black tile slides down its column. When it reaches the bottom of
+    // the board the player has to be standing on it (centre inside the
+    // tile), or it's a strike. The tile then turns grey (or red) and
+    // carries on out of the bottom.
+    private void SpawnPianoTile(OffbeatAttack settings)
+    {
+        if (pianoBoard == null || !pianoBoard.IsShown)
+        {
+            if (!pianoWarned)
+            {
+                pianoWarned = true;
+                Debug.LogWarning(
+                    "Offbeat: a Piano Tile was spawned but there is no " +
+                    "Piano Board. Tick Piano Board on an arena change.");
+            }
+            return;
+        }
+
+        int column = Mathf.Clamp(
+            settings.pianoColumn - 1, 0, pianoBoard.Columns - 1);
+
+        GameObject tile = new GameObject("Piano Tile");
+        SpriteRenderer sr = tile.AddComponent<SpriteRenderer>();
+        sr.sprite = OffbeatPianoBoard.White();
+        sr.color = new Color(0.05f, 0.05f, 0.05f, 1f);
+        sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+        sr.sortingOrder = -5;
+
+        // A hair smaller than the cell so the grey lines still show.
+        tile.transform.localScale = new Vector3(
+            pianoBoard.ColumnWidth - 0.04f,
+            pianoBoard.RowHeight - 0.04f, 1f);
+
+        activeAttacks.Add(tile);
+        StartCoroutine(RunPianoTile(tile, sr, column, settings.duration));
+    }
+
+    private IEnumerator RunPianoTile(
+        GameObject tile, SpriteRenderer sr, int column, float duration)
+    {
+        float x = pianoBoard.ColumnCentreX(column);
+        float colW = pianoBoard.ColumnWidth;
+        float rowH = pianoBoard.RowHeight;
+        float bottom = pianoBoard.Min.y;
+        float top = pianoBoard.Max.y;
+
+        // Starts just above the board; arrives with its lower edge on the
+        // bottom of the board, exactly when Duration is over.
+        float startY = top + rowH * 0.5f;
+        float endY = bottom + rowH * 0.5f;
+        float speed = (startY - endY) / Mathf.Max(0.05f, duration);
+
+        float elapsed = 0f;
+        bool judged = false;
+
+        while (tile != null)
+        {
+            elapsed += Time.deltaTime;
+
+            float y = startY - speed * elapsed;
+            tile.transform.position = new Vector3(x, y, 0f);
+
+            if (!judged && elapsed >= duration)
+            {
+                judged = true;
+
+                bool on = player != null &&
+                    Mathf.Abs(player.position.x - x) <= colW * 0.5f &&
+                    player.position.y >= bottom &&
+                    player.position.y <= bottom + rowH;
+
+                if (on)
+                {
+                    sr.color = new Color(0.55f, 0.55f, 0.55f, 1f);
+                }
+                else
+                {
+                    sr.color = new Color(0.9f, 0.15f, 0.15f, 1f);
+
+                    PlayerHealth health = GetPlayerHealth();
+
+                    if (health != null)
+                        health.TakeDamage(1);
+                }
+            }
+
+            // Gone once it has slid fully out of the bottom.
+            if (y < bottom - rowH * 0.5f)
+                break;
+
+            yield return null;
+        }
+
+        if (tile != null)
+            Destroy(tile);
+
+        activeAttacks.Remove(tile);
+    }
+
     private void SpawnAttack(OffbeatAttack settings)
     {
+        if (settings.attackType == OffbeatAttackType.PianoTile)
+        {
+            SpawnPianoTile(settings);
+            return;
+        }
+
         GameObject prefab = GetPrefab(settings.attackType);
 
         if (prefab == null)
