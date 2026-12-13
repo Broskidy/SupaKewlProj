@@ -8,16 +8,18 @@ using UnityEngine;
 // have stopped for a moment.
 public class OffbeatReceptorRow : MonoBehaviour
 {
-    // Spacing between lane centres, and how far below the top wall the row
-    // sits. The stage generator uses the same numbers.
-    public const float LanePitch = 1.2f;
-    public const float TopInset = 0.75f;
     public const int LaneCount = 4;
+
+    // Spacing between lane centres, size of the grey arrows, and how far
+    // below the top wall the row sits. They come from the stage, so a tall
+    // DDR phase can use bigger arrows than a small one.
+    private float lanePitch = 1.2f;
+    private float arrowSize = 1.0417f;
+    private float topInset = 0.75f;
 
     // Lane order: left, down, up, right.
     private static readonly float[] LaneRotation = { 90f, 180f, 0f, -90f };
 
-    private const float ArrowWorldSize = 1.0417f;   // same as the attack arrows
     private const float FadeSpeed = 5f;
     private const float PopDecay = 7f;
     private const float PopSize = 0.35f;
@@ -33,7 +35,8 @@ public class OffbeatReceptorRow : MonoBehaviour
     private static readonly Color Flashed = new Color(1f, 0.93f, 0.55f, 1f);
 
     // Builds the row. Returns null if the grey arrow sprite is missing.
-    public static OffbeatReceptorRow Create()
+    public static OffbeatReceptorRow Create(
+        float lanePitch, float arrowSize, float topInset)
     {
         Sprite sprite = Resources.Load<Sprite>("Attacks/arrow_grey");
 
@@ -47,13 +50,18 @@ public class OffbeatReceptorRow : MonoBehaviour
 
         GameObject go = new GameObject("Offbeat DDR Receptors");
         OffbeatReceptorRow row = go.AddComponent<OffbeatReceptorRow>();
+
+        if (lanePitch > 0f) row.lanePitch = lanePitch;
+        if (arrowSize > 0f) row.arrowSize = arrowSize;
+        row.topInset = topInset;
+
         row.Build(sprite);
         return row;
     }
 
     private void Build(Sprite sprite)
     {
-        baseScale = ArrowWorldSize / sprite.bounds.size.x;
+        baseScale = arrowSize / sprite.bounds.size.x;
 
         for (int i = 0; i < LaneCount; i++)
         {
@@ -76,16 +84,16 @@ public class OffbeatReceptorRow : MonoBehaviour
     }
 
     // X position of a lane's centre, for an arena with the given centre x.
-    public static float LaneX(float arenaCentreX, int lane)
+    public float LaneX(float arenaCentreX, int lane)
     {
-        return arenaCentreX + (lane - (LaneCount - 1) * 0.5f) * LanePitch;
+        return arenaCentreX + (lane - (LaneCount - 1) * 0.5f) * lanePitch;
     }
 
     // Keeps the row at the top of the arena, wherever the arena is.
     public void Place(Vector2 arenaMin, Vector2 arenaMax)
     {
         float centreX = (arenaMin.x + arenaMax.x) * 0.5f;
-        float y = arenaMax.y - TopInset;
+        float y = arenaMax.y - topInset;
 
         for (int i = 0; i < LaneCount; i++)
         {

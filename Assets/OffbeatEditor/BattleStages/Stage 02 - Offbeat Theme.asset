@@ -16,6 +16,9 @@ MonoBehaviour:
   stageLength: 140.9
   musicResource: Music/OffbeatTheme
   musicOffset: 0
+  ddrLanePitch: 1.2
+  ddrArrowSize: 1.0417
+  ddrTopInset: 0.75
   arenaChanges:
   - label: Squeeze for the orb burst
     time: 57.2408

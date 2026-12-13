@@ -46,8 +46,9 @@ WALL_INSET = (0.2, 0.19)    # how far inside the walls the player is stopped
 
 
 def arena_change(label, step, cx, cy, w, h):
-    """Snap the arena to a new rectangle on a 16th-note step (stay inside 12 x 7)."""
-    assert w <= 12.0 and h <= 7.0 and abs(cx) + w / 2 <= 6.001 and abs(cy) + h / 2 <= 3.501
+    """Snap the arena to a new rectangle on a 16th-note step. It may grow upwards into the
+    space the dialogue box normally uses (top wall up to y = 5.8), never below y = -3.5."""
+    assert abs(cx) + w / 2 <= 6.001 and cy - h / 2 >= -3.501 and cy + h / 2 <= 5.801
     ARENA.append(dict(label=label, time=T(step), cx=cx, cy=cy, w=w, h=h))
 
 
@@ -67,19 +68,20 @@ def arrow(name, tb, axis, lane, direction, speed, facing=0, ddr_lane=0):
 
 # ---- DDR lanes: four tight lanes, arrows rise to the grey arrow row and vanish with a flash.
 # Same numbers as OffbeatReceptorRow.cs.  Lane 0..3 = left, down, up, right.
-REC_PITCH = 1.2
-REC_TOP_INSET = 0.75
 FACING = [2, 3, 1, 4]            # OffbeatArrowFacing: Up=1 Left=2 Down=3 Right=4
+DDR = dict(pitch=1.2, size=1.0417, inset=0.75)      # the stage's DDR settings (written into the asset)
+DDR_ARENA = dict(cx=0.0, top=3.5, bottom=-3.5)       # arena the lanes live in
 
 
-def ddr(name, tb, lane, speed=5.5, cx=0.0, top=3.5, bottom=-3.5):
+def ddr(name, tb, lane, speed=7.0):
     """A lane arrow that reaches its grey arrow exactly on tb."""
-    x = cx + (lane - 1.5) * REC_PITCH
-    y0 = bottom - 0.2
-    y1 = top - REC_TOP_INSET
+    x = DDR_ARENA['cx'] + (lane - 1.5) * DDR['pitch']
+    y0 = DDR_ARENA['bottom'] - 0.2
+    y1 = DDR_ARENA['top'] - DDR['inset']
     L = y1 - y0
     ATT.append(dict(kind='arrow', name=name, start=tb - L / speed, dur=L / speed, speed=speed,
-                    p0=(x, y0), p1=(x, y1), tb=tb, facing=FACING[lane], ddr=lane + 1))
+                    p0=(x, y0), p1=(x, y1), tb=tb, facing=FACING[lane], ddr=lane + 1,
+                    size=DDR['size'], hr=DDR['size'] / 2 + 0.28))
 
 
 def orb(name, tb, x, y, lead=1.4, color=1, r=ORB_R):
@@ -242,14 +244,14 @@ def DDR_DEMO(base=16):
     b = base + 64
     for g in range(4):
         for i, lane in enumerate([0, 1, 2, 3, 3, 2, 1]):
-            ddr('DDR B %d.%d' % (g, i), T(b + 16 * g + 2 * i), lane, 6.0)
-        ddr('DDR B %d.j1' % g, T(b + 16 * g + 14), 0, 6.0)
-        ddr('DDR B %d.j2' % g, T(b + 16 * g + 14), 3, 6.0)
+            ddr('DDR B %d.%d' % (g, i), T(b + 16 * g + 2 * i), lane, 7.5)
+        ddr('DDR B %d.j1' % g, T(b + 16 * g + 14), 0, 7.5)
+        ddr('DDR B %d.j2' % g, T(b + 16 * g + 14), 3, 7.5)
     # C: jump chain on the beat, outer pair then inner pair
     c = base + 128
     for k in range(8):
         for lane in ((0, 3) if k % 2 == 0 else (1, 2)):
-            ddr('DDR C %d.%d' % (k, lane), T(c + 4 * k), lane, 6.0)
+            ddr('DDR C %d.%d' % (k, lane), T(c + 4 * k), lane, 7.5)
     return T(c + 4 * 8)
 
 
@@ -273,10 +275,13 @@ def build_ddr():
     global SONG_END
     ATT.clear()
     ARENA.clear()
+    # Tall arena (the dialogue box is moved out of the way during this phase), a bit wider,
+    # bigger arrows so the four lanes still fill it and the sides are not a safe zone.
+    DDR.update(pitch=1.6, size=1.4, inset=1.0)
+    DDR_ARENA.update(cx=0.0, top=5.5, bottom=-3.5)
     end = DDR_DEMO(16)
     SONG_END = end + 2.0
-    # the four tight lanes fill a 5.4-wide arena (so the sides are not a safe zone)
-    arena_change('DDR lanes fill the arena', 0, 0.0, 0.0, 5.4, 7.0)
+    arena_change('Tall DDR arena', 0, 0.0, 1.0, 6.8, 9.0)
     ATT.sort(key=lambda a: a['start'])
     return SONG_END
 
@@ -284,7 +289,7 @@ def build_ddr():
 # --------------------------------------------------------------- fairness
 RES = 0.1
 XS = np.arange(-5.8, 5.8001, RES)
-YS = np.arange(-3.31, 3.3101, RES)
+YS = np.arange(-3.31, 5.6101, RES)
 GX, GY = np.meshgrid(XS, YS)           # shape (ny, nx)
 
 
@@ -333,8 +338,8 @@ def hazard_masks(dt, n, hazard_r):
                 continue
             px = a['p0'][0] + (a['p1'][0] - a['p0'][0]) * f
             py = a['p0'][1] + (a['p1'][1] - a['p0'][1]) * f
-            if abs(px) < 6.8 and abs(py) < 4.2:
-                H[k] |= (GX - px) ** 2 + (GY - py) ** 2 <= hazard_r ** 2
+            if abs(px) < 6.8 and -4.2 < py < 6.6:
+                H[k] |= (GX - px) ** 2 + (GY - py) ** 2 <= a.get('hr', hazard_r) ** 2
     return H
 
 
@@ -427,7 +432,7 @@ def entry(a):
         s.append('    duration: %s' % f(a['dur']))
         s.append('    movementStartDelay: 0')
         s.append('    position: {x: 0, y: 0}')
-        s.append('    size: {x: %s, y: %s}' % (f(ARROW_SIZE), f(ARROW_SIZE)))
+        s.append('    size: {x: %s, y: %s}' % (f(a.get('size', ARROW_SIZE)), f(a.get('size', ARROW_SIZE))))
         s.append('    visibleOutsideArena: 0')
         s.append('    movementType: 1')
         s.append('    movementSpeed: %s' % f(a['speed']))
@@ -496,6 +501,9 @@ MonoBehaviour:
   stageLength: LENGTH
   musicResource: MUSIC
   musicOffset: 0
+  ddrLanePitch: PITCH
+  ddrArrowSize: ASIZE
+  ddrTopInset: INSET
 ARENA_BLOCK  attacks:
 '''.replace('GUID', guid)
     if ARENA:
@@ -504,6 +512,7 @@ ARENA_BLOCK  attacks:
             % (a['label'], f(a['time']), f(a['cx']), f(a['cy']), f(a['w']), f(a['h'])) for a in ARENA)
     else:
         ab = '  arenaChanges: []\n'
+    head = head.replace('PITCH', f(DDR['pitch'])).replace('ASIZE', f(DDR['size'])).replace('INSET', f(DDR['inset']))
     head = head.replace('ARENA_BLOCK', ab).replace('ASSET', asset).replace('NAME', name)
     head = head.replace('LENGTH', '%.1f' % length).replace('MUSIC', 'Music/OffbeatTheme' if music else '')
     body = '\n'.join(entry(a) for a in ATT) + '\n'

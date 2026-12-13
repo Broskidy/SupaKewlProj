@@ -153,6 +153,17 @@ public class OffbeatStage : ScriptableObject
              "Use this if the attacks feel a hair early or late.")]
     public float musicOffset = 0f;
 
+    [Header("DDR Lanes")]
+    [Tooltip("Distance between the four DDR lane centres.")]
+    public float ddrLanePitch = 1.2f;
+
+    [Tooltip("World size of the grey arrows in the row (the lane arrows " +
+             "use their own Size, set it to match).")]
+    public float ddrArrowSize = 1.0417f;
+
+    [Tooltip("How far below the arena's top wall the grey arrow row sits.")]
+    public float ddrTopInset = 0.75f;
+
     [Header("Arena")]
     [Tooltip("Snaps the arena to a new size/position at the given time. " +
              "Before the first change the arena is its normal size.")]

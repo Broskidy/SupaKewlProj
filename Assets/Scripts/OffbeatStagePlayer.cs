@@ -228,8 +228,12 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         ApplyArena(baseArenaMin, baseArenaMax);
 
+        // Rebuilt for the next stage, which may use different DDR sizes.
         if (receptorRow != null)
-            receptorRow.HideNow();
+        {
+            Destroy(receptorRow.gameObject);
+            receptorRow = null;
+        }
 
         foreach (GameObject attack in activeAttacks)
         {
@@ -385,7 +389,8 @@ public class OffbeatStagePlayer : MonoBehaviour
     {
         if (receptorRow == null)
         {
-            receptorRow = OffbeatReceptorRow.Create();
+            receptorRow = OffbeatReceptorRow.Create(
+                stage.ddrLanePitch, stage.ddrArrowSize, stage.ddrTopInset);
 
             if (receptorRow != null)
                 receptorRow.Place(arenaMin, arenaMax);
