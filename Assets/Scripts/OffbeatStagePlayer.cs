@@ -788,6 +788,8 @@ public class OffbeatStagePlayer : MonoBehaviour
             yield return null;
         }
 
+        bool circleCaught = false;
+
         if (instance != null &&
             settings.attackType == OffbeatAttackType.Circle &&
             player != null)
@@ -796,6 +798,8 @@ public class OffbeatStagePlayer : MonoBehaviour
                 player.position,
                 instance.transform.position) <=
                 settings.circleRadius;
+
+            circleCaught = playerInside;
 
             if (!playerInside)
             {
@@ -833,7 +837,15 @@ public class OffbeatStagePlayer : MonoBehaviour
         }
 
         if (instance != null)
-            Destroy(instance);
+        {
+            // Orbs pop (caught) or fizzle (missed) instead of just vanishing.
+            OffbeatOrbShrink orb = instance.GetComponent<OffbeatOrbShrink>();
+
+            if (orb != null && settings.attackType == OffbeatAttackType.Circle)
+                orb.Pop(circleCaught);
+            else
+                Destroy(instance);
+        }
 
         activeAttacks.Remove(instance);
     }
