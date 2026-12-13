@@ -91,8 +91,8 @@ public class OffbeatCombo : MonoBehaviour
 
         home = new Vector3(centreX, topY, 0f);
         transform.position = home;
-        label.transform.localPosition = new Vector3(0f, 0.75f, 0f);
-        number.transform.localPosition = new Vector3(0f, -0.15f, 0f);
+        label.transform.localPosition = new Vector3(0f, 1.45f, 0f);
+        number.transform.localPosition = new Vector3(0f, -0.45f, 0f);
 
         // "COMBO" at the biggest size that fits.
         Free(labelSprite);

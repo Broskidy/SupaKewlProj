@@ -164,12 +164,15 @@ public class OffbeatPianoBoard : MonoBehaviour
 
     // A column of light that is brightest at the bottom and fades upwards in
     // chunky steps (1 unit wide, 1 unit tall, pivot at the bottom).
+    // Number of steps in the beam. The beam sprite is 1 / BeamBands wide.
+    public const int BeamBands = 10;
+
     public Sprite BeamSprite()
     {
         if (beamSprite != null)
             return beamSprite;
 
-        float[] bands = { 0.62f, 0.5f, 0.4f, 0.31f, 0.23f, 0.16f, 0.1f, 0.05f };
+        float[] bands = { 1f, 0.92f, 0.8f, 0.68f, 0.56f, 0.44f, 0.33f, 0.22f, 0.13f, 0.06f };
         Color32[] px = new Color32[bands.Length];
 
         for (int i = 0; i < bands.Length; i++)
@@ -182,7 +185,7 @@ public class OffbeatPianoBoard : MonoBehaviour
         tex.Apply();
         owned.Add(tex);
 
-        // PPU of 8 on an 8 pixel tall sprite makes it exactly 1 unit tall.
+        // PPU the same as the pixel height makes it exactly 1 unit tall.
         beamSprite = Sprite.Create(
             tex, new Rect(0, 0, 1, bands.Length), new Vector2(0.5f, 0f), bands.Length);
         owned.Add(beamSprite);

@@ -681,33 +681,46 @@ public class OffbeatStagePlayer : MonoBehaviour
         sr.enabled = false;
     }
 
-    // A column of gold (or red) light that fades up from the bottom.
+    // A column of bright pink (or red) light that shoots up from the bottom
+    // and fades.
     private IEnumerator PianoBeam(float x, bool on)
     {
         GameObject g = new GameObject("Piano Beam");
         g.transform.position = new Vector3(x, pianoBoard.Min.y, 0f);
 
-        // The beam sprite is 1/8 unit wide and 1 unit tall.
-        g.transform.localScale = new Vector3(
-            pianoBoard.ColumnWidth * 8f, pianoBoard.RowHeight * 2.4f, 1f);
+        // The beam sprite is 1/BeamBands unit wide and 1 unit tall; it
+        // reaches nearly the whole height of the board.
+        float fullHeight = (pianoBoard.Max.y - pianoBoard.Min.y) * 0.95f;
+        float widthScale = pianoBoard.ColumnWidth * OffbeatPianoBoard.BeamBands;
+
+        g.transform.localScale = new Vector3(widthScale, 0.1f, 1f);
 
         SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
         sr.sprite = pianoBoard.BeamSprite();
         sr.sortingOrder = -18;
 
         Color colour = on
-            ? new Color(1f, 0.78f, 0.2f)
+            ? new Color(1f, 0.1f, 0.72f)       // bright pink
             : new Color(1f, 0.25f, 0.25f);
 
         float t = 0f;
-        const float seconds = 0.32f;
+        const float shoot = 0.1f;               // time to reach full height
+        const float seconds = 0.45f;
 
         while (t < seconds)
         {
             t += Time.deltaTime;
-            float k = Mathf.Clamp01(t / seconds);
 
-            sr.color = new Color(colour.r, colour.g, colour.b, 1f - k);
+            // Shoots up fast, then holds its height while it fades.
+            float up = Mathf.Clamp01(t / shoot);
+            up = 1f - (1f - up) * (1f - up);
+
+            float fade = Mathf.Clamp01((t - 0.08f) / (seconds - 0.08f));
+
+            g.transform.localScale = new Vector3(
+                widthScale, Mathf.Max(0.1f, fullHeight * up), 1f);
+
+            sr.color = new Color(colour.r, colour.g, colour.b, 1f - fade);
 
             yield return null;
         }
