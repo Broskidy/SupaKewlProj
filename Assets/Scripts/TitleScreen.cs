@@ -4,6 +4,11 @@ using System.Collections;
 
 public class TitleScreen : MonoBehaviour
 {
+    [Header("Testing")]
+    [Tooltip("Tick this to skip the title screen and go straight into the " +
+             "battle. Untick it to see the title screen again.")]
+    public bool skipTitleScreen = true;
+
     [Header("Title Art")]
     [Tooltip("Leave empty to load Resources/OffbeatTitleSheet automatically.")]
     public Texture2D sheet;
@@ -51,6 +56,13 @@ public class TitleScreen : MonoBehaviour
 
     private void Awake()
     {
+        if (skipTitleScreen)
+        {
+            enabled = false;
+            SceneManager.LoadScene(sceneToLoad);
+            return;
+        }
+
         if (sheet == null)
             sheet = Resources.Load<Texture2D>("OffbeatTitleSheet");
 
