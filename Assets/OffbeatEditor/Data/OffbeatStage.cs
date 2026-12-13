@@ -125,6 +125,16 @@ public class OffbeatStage : ScriptableObject
     public string stageName = "New Stage";
     [Min(1f)] public float stageLength = 30f;
 
+    [Header("Music")]
+    [Tooltip("Path of the song inside a Resources folder, without the " +
+             "extension. Example: Music/OffbeatTheme")]
+    public string musicResource = "";
+
+    [Tooltip("Nudges every attack against the music, in seconds. " +
+             "Positive = attacks come later, negative = earlier. " +
+             "Use this if the attacks feel a hair early or late.")]
+    public float musicOffset = 0f;
+
     [Header("Attacks")]
     public List<OffbeatAttack> attacks =
         new List<OffbeatAttack>();

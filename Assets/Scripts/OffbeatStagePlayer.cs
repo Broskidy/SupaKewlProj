@@ -41,6 +41,15 @@ public class OffbeatStagePlayer : MonoBehaviour
     public float greenCircleBoostSeconds = 5f;
     public UnityEvent onCircleFailure;
 
+    [Header("Music")]
+    [Tooltip("Plays the stage's song and keeps the attacks locked to it.")]
+    public bool playMusic = true;
+
+    [Range(0f, 1f)]
+    public float musicVolume = 0.8f;
+
+    private AudioSource musicSource;
+
     private Coroutine stageRoutine;
 
     private readonly List<GameObject> activeAttacks =
@@ -125,6 +134,9 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         stageRoutine = null;
 
+        if (musicSource != null)
+            musicSource.Stop();
+
         foreach (GameObject attack in activeAttacks)
         {
             if (attack != null)
@@ -145,6 +157,40 @@ public class OffbeatStagePlayer : MonoBehaviour
         ordered.Sort((a, b) =>
             a.startTime.CompareTo(b.startTime));
 
+        // If the stage has a song, the song is the clock: attacks are timed
+        // against the audio system's own time, so they stay locked to the
+        // beat even if the frame rate stutters.
+        AudioClip clip = null;
+
+        if (playMusic && !string.IsNullOrEmpty(stage.musicResource))
+        {
+            clip = Resources.Load<AudioClip>(stage.musicResource);
+
+            if (clip == null)
+                Debug.LogWarning("Offbeat: no song found at Resources/" +
+                                 stage.musicResource);
+        }
+
+        double startDsp = 0;
+
+        if (clip != null)
+        {
+            if (musicSource == null)
+            {
+                musicSource = gameObject.AddComponent<AudioSource>();
+                musicSource.playOnAwake = false;
+                musicSource.loop = false;
+                musicSource.spatialBlend = 0f;
+            }
+
+            musicSource.clip = clip;
+            musicSource.volume = musicVolume;
+
+            // Start a moment from now so the song and the clock begin together.
+            startDsp = AudioSettings.dspTime + 0.2;
+            musicSource.PlayScheduled(startDsp);
+        }
+
         float elapsed = 0f;
         int nextAttack = 0;
 
@@ -157,7 +203,16 @@ public class OffbeatStagePlayer : MonoBehaviour
                 nextAttack++;
             }
 
-            elapsed += Time.deltaTime;
+            if (clip != null)
+            {
+                elapsed = (float)(AudioSettings.dspTime - startDsp) -
+                          stage.musicOffset;
+            }
+            else
+            {
+                elapsed += Time.deltaTime;
+            }
+
             yield return null;
         }
 

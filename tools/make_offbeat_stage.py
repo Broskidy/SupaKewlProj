@@ -1,0 +1,409 @@
+#!/usr/bin/env python3
+"""Builds the beat-locked battle stage for the Offbeat Theme.
+
+  python3 tools/make_offbeat_stage.py            -> writes the stage asset and prints a fairness report
+
+Everything is placed on the song's 16th-note step grid (tools/offbeat_theme_beatmap.json).
+  1 step = 16th note (~0.143 s)   4 steps = 1 beat (~0.57 s)   64 steps = 1 phrase (~9.1 s)
+Phrases start on step 16 + 64*m.  Edit PHRASES below to change what each phrase does.
+
+"tb" is the beat time an attack is MEANT to land on: an arrow crosses the middle of
+the arena on tb, an orb finishes on tb.
+
+The fairness check simulates a player who is slower than the real one (4 u/s instead of 5)
+and whose body is treated as bigger than it is, and confirms there is always a safe route
+through every attack and into every orb on time.
+"""
+import json, os, sys
+import numpy as np
+from scipy.ndimage import binary_dilation
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+OUT = os.path.join(ROOT, 'Assets/OffbeatEditor/BattleStages/Stage 02 - Offbeat Theme.asset')
+
+_bm = json.load(open(os.path.join(HERE, 'offbeat_theme_beatmap.json')))
+TIMES = np.array(_bm['times'])
+SONG_END = 140.8
+
+
+def T(step):
+    """Time in seconds of a (possibly fractional) 16th-note step."""
+    return float(np.interp(step, np.arange(len(TIMES)), TIMES))
+
+
+# ------------------------------------------------------------------ tunables
+ROW_Y = [-3.0, -1.5, 0.0, 1.5, 3.0]                  # horizontal lanes
+COL_X = [-5.1, -3.4, -1.7, 0.0, 1.7, 3.4, 5.1]       # vertical lanes
+ARROW_SIZE = 1.0417
+ORB_R = 1.0
+rng = np.random.default_rng(7)
+
+ATT = []   # attack dicts
+
+
+def arrow(name, tb, axis, lane, direction, speed):
+    """axis 'h' = travels left/right along y=lane; 'v' = travels up/down along x=lane.
+    direction +1 = towards +x / +y.  It crosses the arena middle exactly on tb."""
+    ext = 7.2 if axis == 'h' else 4.4
+    a = -ext * direction
+    b = ext * direction
+    p0 = (a, lane) if axis == 'h' else (lane, a)
+    p1 = (b, lane) if axis == 'h' else (lane, b)
+    start = tb - ext / speed
+    ATT.append(dict(kind='arrow', name=name, start=start, dur=2 * ext / speed, speed=speed,
+                    p0=p0, p1=p1, tb=tb))
+
+
+def orb(name, tb, x, y, lead=1.4, color=1, r=ORB_R):
+    ATT.append(dict(kind='orb', name=name, start=tb - lead, dur=lead, x=x, y=y, r=r, color=color, tb=tb))
+
+
+def wave(name, tb, axis, direction, gap, speed):
+    lanes = ROW_Y if axis == 'h' else COL_X
+    for i, l in enumerate(lanes):
+        if i != gap:
+            arrow('%s %s%d' % (name, axis, i), tb, axis, l, direction, speed)
+
+
+def walk(i, n, lo=0, hi=None, maxstep=1):
+    hi = n - 1 if hi is None else hi
+    j = i + int(rng.integers(-maxstep, maxstep + 1))
+    return int(min(max(j, lo), hi))
+
+
+# -------------------------------------------------------------------- phrases
+def waves(step0, tb, tag, axis, every, count, speed, flip=4, g0=None, d0=1):
+    """A run of walls with one gap. The gap lane wanders one lane at a time, but is held
+    still when the direction flips (otherwise two opposing walls would cross with different
+    gaps, leaving no safe lane where they meet).  Returns the gap lane of every wall."""
+    n = 5 if axis == 'h' else 7
+    g = n // 2 if g0 is None else g0
+    d = d0
+    gaps = []
+    for k in range(count):
+        if k > 0 and k % flip == 0:
+            d = -d
+        elif k > 0:
+            g = walk(g, n)
+        wave('%s %d' % (tag, k), tb(step0 + every * k), axis, d, g, speed)
+        gaps.append(g)
+    return gaps
+
+
+def P0(step0, tb):    # rows every 2 beats
+    waves(step0, tb, 'P0 row', 'h', 8, 8, 6.0, flip=4)
+
+
+def P1(step0, tb):    # rows every beat
+    waves(step0, tb, 'P1 row', 'h', 4, 16, 6.5, flip=8)
+
+
+def ring(step0, tb, every=4, n=16, tag='ring', lead=1.4):
+    a = rng.uniform(0, 6.28)
+    for k in range(n):
+        ang = a + k * 0.8
+        orb('%s %d' % (tag, k), tb(step0 + every * k), 4.0 * np.cos(ang), 2.0 * np.sin(ang),
+            lead, color=1 if k % 4 else 4)
+
+
+def P2(step0, tb):    # orbs only: one on every beat, going round the arena
+    ring(step0, tb, 4, 16, 'P2 orb')
+
+
+def P3(step0, tb):    # orbs every 2 beats + columns on the in-between beats
+    ring(step0, tb, 8, 8, 'P3 orb', lead=1.7)
+    waves(step0 + 4, tb, 'P3 col', 'v', 8, 8, 6.0, flip=4)
+
+
+def P4(step0, tb):    # rows on the beat, columns on the half-beat (every other beat)
+    waves(step0, tb, 'P4 row', 'h', 4, 16, 6.5, flip=8)
+    waves(step0 + 6, tb, 'P4 col', 'v', 8, 8, 6.5, flip=4)
+
+
+def stream(step0, tb, every, n, tag, speed=7.0):
+    for k in range(n):
+        s = step0 + every * k
+        if rng.random() < 0.5:
+            arrow('%s %d' % (tag, k), tb(s), 'h', float(rng.choice(ROW_Y)), int(rng.choice([-1, 1])), speed)
+        else:
+            arrow('%s %d' % (tag, k), tb(s), 'v', float(rng.choice(COL_X)), int(rng.choice([-1, 1])), speed)
+
+
+def P5(step0, tb):    # DDR stream on the 8ths + an orb every 2 beats
+    stream(step0, tb, 2, 32, 'P5 arrow')
+    ring(step0, tb, 8, 8, 'P5 orb', lead=1.7)
+
+
+def P6(step0, tb):    # orb burst: hops left-right on the 8ths
+    x = -0.9
+    for k in range(30):
+        orb('P6 orb %d' % k, tb(step0 + 2 * k), x, 1.6 * np.sin(k * 0.35), 1.0, color=3 if k % 2 else 1)
+        x = -x
+
+
+def P7(step0, tb):    # rows each beat, orbs sit in the gap lane
+    gaps = waves(step0, tb, 'P7 row', 'h', 4, 16, 6.5, flip=8)
+    for k in range(1, 16, 2):
+        orb('P7 orb %d' % k, tb(step0 + 4 * k + 4), float(rng.choice([-3.5, 3.5])), ROW_Y[gaps[min(k + 1, 15)]], 1.6, color=1)
+
+
+def P8(step0, tb):    # columns each beat, orbs sit in the gap column
+    gaps = waves(step0, tb, 'P8 col', 'v', 4, 16, 6.5, flip=8)
+    for k in range(1, 16, 2):
+        orb('P8 orb %d' % k, tb(step0 + 4 * k + 4), COL_X[gaps[min(k + 1, 15)]], float(rng.choice([-2.0, 2.0])), 1.6, color=1)
+
+
+def P9(step0, tb):    # rows from both sides at once, a half-beat apart, same gap
+    g = 2
+    for k in range(8):
+        g = walk(g, 5) if k % 2 == 0 else g
+        wave('P9 L %d' % k, tb(step0 + 8 * k), 'h', 1, g, 6.5)
+        wave('P9 R %d' % k, tb(step0 + 8 * k + 4), 'h', -1, g, 6.5)
+
+
+def P10(step0, tb):   # faster stream, both axes
+    stream(step0, tb, 2, 32, 'P10 arrow', 7.5)
+    ring(step0 + 4, tb, 8, 8, 'P10 orb', lead=1.7)
+
+
+def P11(step0, tb):   # crossfire: row + column wave together every 2 beats
+    gr = waves(step0, tb, 'P11 row', 'h', 8, 8, 6.5, flip=4)
+    gc = waves(step0, tb, 'P11 col', 'v', 8, 8, 6.5, flip=4)
+    for k in range(8):
+        orb('P11 orb %d' % k, tb(step0 + 8 * k + 4), COL_X[gc[k]], ROW_Y[gr[k]], 1.6, color=1)
+
+
+def P12(step0, tb):   # orb on every beat + stray arrows on the half-beats
+    ring(step0, tb, 4, 16, 'P12 orb', lead=1.4)
+    stream(step0 + 2, tb, 4, 16, 'P12 arrow', 7.0)
+
+
+def P13(step0, tb):   # rows, then columns, every other beat, orbs between
+    waves(step0, tb, 'P13 row', 'h', 8, 8, 7.0, flip=4)
+    waves(step0 + 4, tb, 'P13 col', 'v', 8, 8, 7.0, flip=4)
+    for k in range(8):
+        orb('P13 orb %d' % k, tb(step0 + 8 * k + 6), 3.5 * np.cos(k * 1.3), 1.8 * np.sin(k * 1.3), 1.4, color=4)
+
+
+def P14(step0, tb):   # finale: faster rows and columns, one big orb to finish
+    waves(step0, tb, 'P14 row', 'h', 4, 8, 7.0, flip=4)
+    waves(step0 + 32, tb, 'P14 col', 'v', 4, 8, 7.0, flip=4)
+    orb('P14 finale', tb(step0 + 62), 0.0, 0.0, 1.8, color=2, r=1.4)
+
+
+def OPENER(tb):       # beats 2-3 of the intro: the very first thing the player sees
+    wave('Opener 1', tb(8), 'h', 1, 2, 6.0)
+    wave('Opener 2', tb(12), 'h', 1, 2, 6.0)
+
+
+PHRASES = [P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14]
+PHRASE_START = lambda m: 16 + 64 * m
+
+
+def build():
+    ATT.clear()
+    OPENER(T)
+    for m, f in enumerate(PHRASES):
+        f(PHRASE_START(m), T)
+    ATT.sort(key=lambda a: a['start'])
+
+
+# --------------------------------------------------------------- fairness
+RES = 0.1
+XS = np.arange(-5.8, 5.8001, RES)
+YS = np.arange(-3.31, 3.3101, RES)
+GX, GY = np.meshgrid(XS, YS)           # shape (ny, nx)
+
+
+def disc_struct(rad_cells):
+    r = int(np.ceil(rad_cells))
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+    return (xx * xx + yy * yy) <= rad_cells * rad_cells + 1e-9
+
+
+def orb_candidates(o):
+    """The intended spot first, then nearby spots on a lattice, nearest first."""
+    pts = [(o['x'], o['y'])]
+    lat = [(x, y) for x in np.arange(-5.0, 5.01, 1.0) for y in np.arange(-2.5, 2.51, 1.25)]
+    lat.sort(key=lambda p: (p[0] - o['x']) ** 2 + (p[1] - o['y']) ** 2)
+    return pts + lat
+
+
+def hazard_masks(dt, n, hazard_r):
+    """Boolean danger map for every simulation step (arrows only)."""
+    arrows = [a for a in ATT if a['kind'] == 'arrow']
+    H = np.zeros((n, len(YS), len(XS)), dtype=bool)
+    for a in arrows:
+        L = np.hypot(a['p1'][0] - a['p0'][0], a['p1'][1] - a['p0'][1])
+        k0 = max(0, int(a['start'] / dt))
+        k1 = min(n - 1, int((a['start'] + a['dur']) / dt) + 1)
+        for k in range(k0, k1 + 1):
+            f = (k * dt - a['start']) * a['speed'] / L
+            if f < 0 or f > 1:
+                continue
+            px = a['p0'][0] + (a['p1'][0] - a['p0'][0]) * f
+            py = a['p0'][1] + (a['p1'][1] - a['p0'][1]) * f
+            if abs(px) < 6.8 and abs(py) < 4.2:
+                H[k] |= (GX - px) ** 2 + (GY - py) ** 2 <= hazard_r ** 2
+    return H
+
+
+def check(player_speed=4.0, hazard_r=0.80, orb_margin=0.2, dt=0.05, min_orb_cells=60,
+          look=24, verbose=True):
+    n = int((SONG_END + 2) / dt)
+    H = hazard_masks(dt, n, hazard_r)
+    struct = disc_struct(player_speed * dt / RES)
+    orbs = sorted([a for a in ATT if a['kind'] == 'orb'], key=lambda a: a['tb'])
+    for o in orbs:
+        o['ix'], o['iy'] = o['x'], o['y']
+    reach = (GX ** 2 + GY ** 2) <= 0.6 ** 2
+    oi = 0
+    first_fail, fail_what, moved = None, '', 0
+    worst, area_by_phrase = [], {}
+
+    def survives(r, k):
+        for j in range(look):
+            r = binary_dilation(r, structure=struct) & ~H[min(n - 1, k + 1 + j)]
+            if int(r.sum()) < 40:
+                return False
+        return int(r.sum()) >= 150
+
+    for k in range(n):
+        t = k * dt
+        reach = binary_dilation(reach, structure=struct) & ~H[k]
+        while oi < len(orbs) and orbs[oi]['tb'] <= t:
+            o = orbs[oi]
+            rr = max(0.2, o['r'] - orb_margin)
+            best = None
+            for (cx, cy) in orb_candidates(o):
+                m = reach & ((GX - cx) ** 2 + (GY - cy) ** 2 <= rr ** 2)
+                if int(m.sum()) >= min_orb_cells and survives(m, k):
+                    best = (cx, cy, m)
+                    break
+            if best is None:
+                first_fail, fail_what = t, 'orb ' + o['name']
+                break
+            o['x'], o['y'] = best[0], best[1]
+            reach = best[2]
+            oi += 1
+        if first_fail is not None:
+            break
+        area = int(reach.sum())
+        if area == 0:
+            first_fail, fail_what = t, 'arrows'
+            break
+        if t > 0.5:
+            worst.append((area, t))
+            m = int(max(0, (t / 0.142937 - 16)) // 64)
+            area_by_phrase[m] = min(area_by_phrase.get(m, 10 ** 9), area)
+    worst.sort()
+    if verbose:
+        print('fairness: %s' % ('FAILED at t=%.2fs (%s)' % (first_fail, fail_what) if first_fail is not None
+                                else 'every attack is survivable'))
+        by = {}
+        for o in orbs:
+            if 'ix' in o:
+                d = float(np.hypot(o['x'] - o['ix'], o['y'] - o['iy']))
+                m = int(max(0, (o['tb'] / 0.142937 - 16)) // 64)
+                by.setdefault(m, []).append(d)
+        print('orbs moved from the intended spot (phrase: moved/total, avg distance):',
+              {m: '%d/%d, %.1f' % (sum(x > 0.01 for x in v), len(v), np.mean(v)) for m, v in sorted(by.items())})
+        print('tightest moments (cells @0.1u, time):', [(a, round(t, 1)) for a, t in worst[:5]])
+    return first_fail, area_by_phrase
+
+
+# ------------------------------------------------------------------- writer
+def f(x):
+    return ('%.4f' % x).rstrip('0').rstrip('.') if abs(x) > 1e-9 else '0'
+
+
+def entry(a):
+    s = []
+    if a['kind'] == 'arrow':
+        s.append('  - attackName: %s' % a['name'])
+        s.append('    attackType: 2')
+        s.append('    startTime: %s' % f(a['start']))
+        s.append('    duration: %s' % f(a['dur']))
+        s.append('    movementStartDelay: 0')
+        s.append('    position: {x: 0, y: 0}')
+        s.append('    size: {x: %s, y: %s}' % (f(ARROW_SIZE), f(ARROW_SIZE)))
+        s.append('    visibleOutsideArena: 0')
+        s.append('    movementType: 1')
+        s.append('    movementSpeed: %s' % f(a['speed']))
+        s.append('    path: []')
+        s.append('    straightPath:')
+        s.append('    - {x: %s, y: %s}' % (f(a['p0'][0]), f(a['p0'][1])))
+        s.append('    - {x: %s, y: %s}' % (f(a['p1'][0]), f(a['p1'][1])))
+        s.append('    bounceOffWalls: 0')
+        s.append('    maxBounces: 5')
+        s.append('    rotationType: 0')
+        s.append('    rotationSpeed: 180')
+        s.append('    rotateDuringDelay: 1')
+        s.append('    rotateDuringMovement: 1')
+        s.append('    safeSide: 0')
+        s.append('    circleRadius: 1')
+        s.append('    color: 0')
+        s.append('    arrowFacing: 0')
+    else:
+        s.append('  - attackName: %s' % a['name'])
+        s.append('    attackType: 1')
+        s.append('    startTime: %s' % f(a['start']))
+        s.append('    duration: %s' % f(a['dur']))
+        s.append('    movementStartDelay: 0')
+        s.append('    position: {x: %s, y: %s}' % (f(a['x']), f(a['y'])))
+        s.append('    size: {x: %s, y: %s}' % (f(2 * a['r']), f(2 * a['r'])))
+        s.append('    visibleOutsideArena: 0')
+        s.append('    movementType: 0')
+        s.append('    movementSpeed: 3')
+        s.append('    path: []')
+        s.append('    straightPath: []')
+        s.append('    bounceOffWalls: 0')
+        s.append('    maxBounces: 5')
+        s.append('    rotationType: 0')
+        s.append('    rotationSpeed: 180')
+        s.append('    rotateDuringDelay: 1')
+        s.append('    rotateDuringMovement: 1')
+        s.append('    safeSide: 0')
+        s.append('    circleRadius: %s' % f(a['r']))
+        s.append('    color: %d' % a['color'])
+        s.append('    arrowFacing: 0')
+    return '\n'.join(s)
+
+
+def write():
+    # re-use the script guid already used by the existing stage assets
+    ref = open(os.path.join(ROOT, 'Assets/OffbeatEditor/BattleStages/Stage 01 - Introduction.asset')).read()
+    guid = [l for l in ref.splitlines() if 'm_Script' in l][0].split('guid: ')[1].split(',')[0]
+    head = '''%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: GUID, type: 3}
+  m_Name: Stage 02 - Offbeat Theme
+  m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
+  stageName: Offbeat Theme
+  stageLength: 140.9
+  musicResource: Music/OffbeatTheme
+  musicOffset: 0
+  attacks:
+'''.replace('GUID', guid)
+    body = '\n'.join(entry(a) for a in ATT) + '\n'
+    open(OUT, 'w').write(head + body)
+    print('wrote', OUT, len(ATT), 'attacks')
+
+
+if __name__ == '__main__':
+    build()
+    nA = sum(a['kind'] == 'arrow' for a in ATT)
+    print('attacks:', len(ATT), '(arrows %d, orbs %d)' % (nA, len(ATT) - nA))
+    fail, _ = check()
+    if '--write' in sys.argv:
+        write()
