@@ -40,6 +40,16 @@ ORB_R = 1.0
 rng = np.random.default_rng(7)
 
 ATT = []   # attack dicts
+ARENA = []  # arena changes: dict(label, time, cx, cy, w, h). Normal arena = centre (0,0), 12 x 7.
+DEFAULT_ARENA = (0.0, 0.0, 12.0, 7.0)
+WALL_INSET = (0.2, 0.19)    # how far inside the walls the player is stopped
+
+
+def arena_change(label, step, cx, cy, w, h):
+    """Snap the arena to a new rectangle on a 16th-note step (stay inside 12 x 7)."""
+    assert w <= 12.0 and h <= 7.0 and abs(cx) + w / 2 <= 6.001 and abs(cy) + h / 2 <= 3.501
+    ARENA.append(dict(label=label, time=T(step), cx=cx, cy=cy, w=w, h=h))
+
 
 
 def arrow(name, tb, axis, lane, direction, speed):
@@ -197,6 +207,15 @@ def OPENER(tb):       # beats 2-3 of the intro: the very first thing the player 
     wave('Opener 2', tb(12), 'h', 1, 2, 6.0)
 
 
+# Demo arena changes (label, step, centre x, centre y, width, height). Snaps on the beat.
+# Only used on phrases that don't rely on the full width/height.
+ARENA_PLAN = [
+    ('Squeeze for the orb burst', 16 + 64 * 6, 0.0, 0.0, 8.0, 4.5),
+    ('Back to normal', 16 + 64 * 7, 0.0, 0.0, 12.0, 7.0),
+    ('Narrow for double rows', 16 + 64 * 9, 0.0, 0.0, 8.0, 7.0),
+    ('Back to normal', 16 + 64 * 10, 0.0, 0.0, 12.0, 7.0),
+]
+
 PHRASES = [P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14]
 PHRASE_START = lambda m: 16 + 64 * m
 
@@ -207,6 +226,10 @@ def build():
     for m, f in enumerate(PHRASES):
         f(PHRASE_START(m), T)
     ATT.sort(key=lambda a: a['start'])
+    ARENA.clear()
+    for lab, step, cx, cy, w, h in ARENA_PLAN:
+        arena_change(lab, step, cx, cy, w, h)
+    ARENA.sort(key=lambda a: a['time'])
 
 
 # --------------------------------------------------------------- fairness
@@ -222,12 +245,29 @@ def disc_struct(rad_cells):
     return (xx * xx + yy * yy) <= rad_cells * rad_cells + 1e-9
 
 
-def orb_candidates(o):
-    """The intended spot first, then nearby spots on a lattice, nearest first."""
+def arena_rect(t):
+    """(minx, maxx, miny, maxy) of the arena walls at time t."""
+    cx, cy, w, h = DEFAULT_ARENA
+    for a in ARENA:
+        if a['time'] <= t:
+            cx, cy, w, h = a['cx'], a['cy'], a['w'], a['h']
+    return cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2
+
+
+def player_rect(t):
+    x0, x1, y0, y1 = arena_rect(t)
+    return x0 + WALL_INSET[0], x1 - WALL_INSET[0], y0 + WALL_INSET[1], y1 - WALL_INSET[1]
+
+
+def orb_candidates(o, t):
+    """The intended spot first, then nearby spots on a lattice, nearest first.
+    Only spots inside the arena at that moment."""
+    x0, x1, y0, y1 = arena_rect(t)
+    inside = lambda p: x0 + 0.4 <= p[0] <= x1 - 0.4 and y0 + 0.4 <= p[1] <= y1 - 0.4
     pts = [(o['x'], o['y'])]
-    lat = [(x, y) for x in np.arange(-5.0, 5.01, 1.0) for y in np.arange(-2.5, 2.51, 1.25)]
+    lat = [(x, y) for x in np.arange(-5.0, 5.01, 1.0) for y in np.arange(-3.0, 3.01, 1.0)]
     lat.sort(key=lambda p: (p[0] - o['x']) ** 2 + (p[1] - o['y']) ** 2)
-    return pts + lat
+    return [p for p in pts + lat if inside(p)]
 
 
 def hazard_masks(dt, n, hazard_r):
@@ -258,6 +298,7 @@ def check(player_speed=4.0, hazard_r=0.80, orb_margin=0.2, dt=0.05, min_orb_cell
     for o in orbs:
         o['ix'], o['iy'] = o['x'], o['y']
     reach = (GX ** 2 + GY ** 2) <= 0.6 ** 2
+    cur_rect = player_rect(0.0)
     oi = 0
     first_fail, fail_what, moved = None, '', 0
     worst, area_by_phrase = [], {}
@@ -271,12 +312,22 @@ def check(player_speed=4.0, hazard_r=0.80, orb_margin=0.2, dt=0.05, min_orb_cell
 
     for k in range(n):
         t = k * dt
-        reach = binary_dilation(reach, structure=struct) & ~H[k]
+        rect = player_rect(t)
+        if rect != cur_rect:
+            # The arena just snapped: anyone outside is pushed to the nearest spot inside.
+            ys_i, xs_i = np.nonzero(reach)
+            cxs = np.clip(XS[xs_i], rect[0], rect[1])
+            cys = np.clip(YS[ys_i], rect[2], rect[3])
+            reach = np.zeros_like(reach)
+            reach[np.round((cys - YS[0]) / RES).astype(int), np.round((cxs - XS[0]) / RES).astype(int)] = True
+            cur_rect = rect
+        inside = (GX >= rect[0] - 1e-9) & (GX <= rect[1] + 1e-9) & (GY >= rect[2] - 1e-9) & (GY <= rect[3] + 1e-9)
+        reach = binary_dilation(reach, structure=struct) & inside & ~H[k]
         while oi < len(orbs) and orbs[oi]['tb'] <= t:
             o = orbs[oi]
             rr = max(0.2, o['r'] - orb_margin)
             best = None
-            for (cx, cy) in orb_candidates(o):
+            for (cx, cy) in orb_candidates(o, o['tb']):
                 m = reach & ((GX - cx) ** 2 + (GY - cy) ** 2 <= rr ** 2)
                 if int(m.sum()) >= min_orb_cells and survives(m, k):
                     best = (cx, cy, m)
@@ -393,8 +444,15 @@ MonoBehaviour:
   stageLength: 140.9
   musicResource: Music/OffbeatTheme
   musicOffset: 0
-  attacks:
+ARENA_BLOCK  attacks:
 '''.replace('GUID', guid)
+    if ARENA:
+        ab = '  arenaChanges:\n' + ''.join(
+            '  - label: %s\n    time: %s\n    center: {x: %s, y: %s}\n    size: {x: %s, y: %s}\n'
+            % (a['label'], f(a['time']), f(a['cx']), f(a['cy']), f(a['w']), f(a['h'])) for a in ARENA)
+    else:
+        ab = '  arenaChanges: []\n'
+    head = head.replace('ARENA_BLOCK', ab)
     body = '\n'.join(entry(a) for a in ATT) + '\n'
     open(OUT, 'w').write(head + body)
     print('wrote', OUT, len(ATT), 'attacks')

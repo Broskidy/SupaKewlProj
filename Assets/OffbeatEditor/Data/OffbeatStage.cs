@@ -115,6 +115,18 @@ public class OffbeatAttack
     public OffbeatArrowFacing arrowFacing;
 }
 
+// A change to the arena's size and position. It snaps into place at `time`
+// (seconds from the start of the stage, the same clock the attacks use).
+// The normal arena is centre (0, 0) and size (12, 7); stay inside that.
+[Serializable]
+public class OffbeatArenaChange
+{
+    public string label = "Arena";
+    [Min(0f)] public float time;
+    public Vector2 center = Vector2.zero;
+    public Vector2 size = new Vector2(12f, 7f);
+}
+
 [CreateAssetMenu(
     fileName = "New Offbeat Stage",
     menuName = "Offbeat/Create Battle Stage"
@@ -134,6 +146,12 @@ public class OffbeatStage : ScriptableObject
              "Positive = attacks come later, negative = earlier. " +
              "Use this if the attacks feel a hair early or late.")]
     public float musicOffset = 0f;
+
+    [Header("Arena")]
+    [Tooltip("Snaps the arena to a new size/position at the given time. " +
+             "Before the first change the arena is its normal size.")]
+    public List<OffbeatArenaChange> arenaChanges =
+        new List<OffbeatArenaChange>();
 
     [Header("Attacks")]
     public List<OffbeatAttack> attacks =

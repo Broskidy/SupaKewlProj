@@ -50,6 +50,18 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     private AudioSource musicSource;
 
+    [Header("Arena Changes")]
+    [Tooltip("Gap between the arena walls and where the player is stopped.")]
+    public Vector2 playerWallInset = new Vector2(0.2f, 0.19f);
+
+    [Tooltip("How far left of the arena the strike column sits.")]
+    public float strikeColumnGap = 1.4f;
+
+    // The arena as it was when the scene loaded, restored when a stage starts.
+    private Vector2 baseArenaMin;
+    private Vector2 baseArenaMax;
+    private OffbeatArenaFrame arenaFrame;
+
     private Coroutine stageRoutine;
 
     private readonly List<GameObject> activeAttacks =
@@ -61,6 +73,8 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     private void Awake()
     {
+        baseArenaMin = arenaMin;
+        baseArenaMax = arenaMax;
         CreateArenaMask();
     }
 
@@ -121,6 +135,71 @@ public class OffbeatStagePlayer : MonoBehaviour
         arenaMask.frontSortingOrder = 32767;
     }
 
+    // Snaps the arena to a new rectangle: borders, attack mask, player limits
+    // and the strike column all follow. A player standing in a part that
+    // disappears is pushed to the nearest spot inside (no damage).
+    public void ApplyArena(Vector2 min, Vector2 max)
+    {
+        arenaMin = min;
+        arenaMax = max;
+
+        Vector2 centre = (min + max) * 0.5f;
+        Vector2 size = max - min;
+
+        if (arenaMask != null)
+        {
+            arenaMask.transform.position =
+                new Vector3(centre.x, centre.y, 0f);
+
+            arenaMask.transform.localScale =
+                new Vector3(size.x, size.y, 1f);
+        }
+
+        if (arenaFrame == null)
+            arenaFrame = new OffbeatArenaFrame();
+
+        arenaFrame.Apply(min, max);
+
+        if (player == null)
+            return;
+
+        Vector2 playerMin = min + playerWallInset;
+        Vector2 playerMax = max - playerWallInset;
+
+        PlayerMovement movement = player.GetComponent<PlayerMovement>();
+
+        if (movement != null)
+        {
+            movement.minBounds = playerMin;
+            movement.maxBounds = playerMax;
+        }
+
+        Vector2 position = player.position;
+
+        Vector2 clamped = new Vector2(
+            Mathf.Clamp(position.x, playerMin.x, playerMax.x),
+            Mathf.Clamp(position.y, playerMin.y, playerMax.y));
+
+        if (clamped != position)
+        {
+            Rigidbody2D body = player.GetComponent<Rigidbody2D>();
+
+            if (body != null)
+                body.position = clamped;
+
+            player.position = new Vector3(
+                clamped.x, clamped.y, player.position.z);
+        }
+
+        PlayerHealth health = GetPlayerHealth();
+
+        if (health != null)
+        {
+            health.displayWorldPosition = new Vector2(
+                min.x - strikeColumnGap, centre.y);
+        }
+    }
+
     public void PlayStage()
     {
         StopStage();
@@ -136,6 +215,8 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         if (musicSource != null)
             musicSource.Stop();
+
+        ApplyArena(baseArenaMin, baseArenaMax);
 
         foreach (GameObject attack in activeAttacks)
         {
@@ -191,11 +272,28 @@ public class OffbeatStagePlayer : MonoBehaviour
             musicSource.PlayScheduled(startDsp);
         }
 
+        List<OffbeatArenaChange> arenaOrdered =
+            new List<OffbeatArenaChange>(stage.arenaChanges);
+
+        arenaOrdered.Sort((a, b) => a.time.CompareTo(b.time));
+
         float elapsed = 0f;
         int nextAttack = 0;
+        int nextArena = 0;
 
         while (elapsed < stage.stageLength)
         {
+            // The arena snaps to its new shape exactly on its time.
+            while (nextArena < arenaOrdered.Count &&
+                   arenaOrdered[nextArena].time <= elapsed)
+            {
+                OffbeatArenaChange change = arenaOrdered[nextArena];
+                Vector2 half = change.size * 0.5f;
+
+                ApplyArena(change.center - half, change.center + half);
+                nextArena++;
+            }
+
             while (nextAttack < ordered.Count &&
                    ordered[nextAttack].startTime <= elapsed)
             {

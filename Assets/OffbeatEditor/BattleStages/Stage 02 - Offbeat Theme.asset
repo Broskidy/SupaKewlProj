@@ -16,6 +16,23 @@ MonoBehaviour:
   stageLength: 140.9
   musicResource: Music/OffbeatTheme
   musicOffset: 0
+  arenaChanges:
+  - label: Squeeze for the orb burst
+    time: 57.2408
+    center: {x: 0, y: 0}
+    size: {x: 8, y: 4.5}
+  - label: Back to normal
+    time: 66.3873
+    center: {x: 0, y: 0}
+    size: {x: 12, y: 7}
+  - label: Narrow for double rows
+    time: 84.6853
+    center: {x: 0, y: 0}
+    size: {x: 8, y: 7}
+  - label: Back to normal
+    time: 93.8344
+    center: {x: 0, y: 0}
+    size: {x: 12, y: 7}
   attacks:
   - attackName: Opener 1 h0
     attackType: 2
@@ -2518,7 +2535,7 @@ MonoBehaviour:
     startTime: 19.228
     duration: 1.4
     movementStartDelay: 0
-    position: {x: 0, y: 1.25}
+    position: {x: -1, y: 1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -2540,7 +2557,7 @@ MonoBehaviour:
     startTime: 19.8005
     duration: 1.4
     movementStartDelay: 0
-    position: {x: -3, y: 1.25}
+    position: {x: -3.6215, y: 0.8493}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -2606,7 +2623,7 @@ MonoBehaviour:
     startTime: 21.5167
     duration: 1.4
     movementStartDelay: 0
-    position: {x: 1, y: -1.25}
+    position: {x: 1, y: -2}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -2628,7 +2645,7 @@ MonoBehaviour:
     startTime: 22.0888
     duration: 1.4
     movementStartDelay: 0
-    position: {x: 3, y: -1.25}
+    position: {x: 3, y: -1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -2694,7 +2711,7 @@ MonoBehaviour:
     startTime: 23.8067
     duration: 1.4
     movementStartDelay: 0
-    position: {x: -1, y: 1.25}
+    position: {x: -1, y: 2}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -2716,7 +2733,7 @@ MonoBehaviour:
     startTime: 24.3785
     duration: 1.4
     movementStartDelay: 0
-    position: {x: -3, y: 1.25}
+    position: {x: -3, y: 1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -2782,7 +2799,7 @@ MonoBehaviour:
     startTime: 26.0947
     duration: 1.4
     movementStartDelay: 0
-    position: {x: 1, y: -1.25}
+    position: {x: 1, y: -2}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -2804,7 +2821,7 @@ MonoBehaviour:
     startTime: 26.6665
     duration: 1.4
     movementStartDelay: 0
-    position: {x: 3, y: -1.25}
+    position: {x: 3, y: -1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -7286,7 +7303,7 @@ MonoBehaviour:
     startTime: 50.9701
     duration: 1.7
     movementStartDelay: 0
-    position: {x: -1, y: -2.5}
+    position: {x: -1, y: -2}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -7404,7 +7421,7 @@ MonoBehaviour:
     startTime: 52.1131
     duration: 1.7
     movementStartDelay: 0
-    position: {x: 2, y: -1.25}
+    position: {x: 2, y: -1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -8072,7 +8089,7 @@ MonoBehaviour:
     startTime: 59.3855
     duration: 1
     movementStartDelay: 0
-    position: {x: 0, y: -1.25}
+    position: {x: 0, y: -1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -8468,7 +8485,7 @@ MonoBehaviour:
     startTime: 64.5293
     duration: 1
     movementStartDelay: 0
-    position: {x: 0, y: -1.25}
+    position: {x: 0, y: -1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -8682,7 +8699,7 @@ MonoBehaviour:
     startTime: 65.9322
     duration: 1.6
     movementStartDelay: 0
-    position: {x: 3, y: 1.25}
+    position: {x: 3, y: 1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -8896,7 +8913,7 @@ MonoBehaviour:
     startTime: 67.076
     duration: 1.6
     movementStartDelay: 0
-    position: {x: 0, y: 2.5}
+    position: {x: 0, y: 3}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -9324,7 +9341,7 @@ MonoBehaviour:
     startTime: 69.3624
     duration: 1.6
     movementStartDelay: 0
-    position: {x: -1, y: 2.5}
+    position: {x: -1, y: 3}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -9538,7 +9555,7 @@ MonoBehaviour:
     startTime: 70.506
     duration: 1.6
     movementStartDelay: 0
-    position: {x: 3, y: 2.5}
+    position: {x: 3, y: 2}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -9752,7 +9769,7 @@ MonoBehaviour:
     startTime: 71.6508
     duration: 1.6
     movementStartDelay: 0
-    position: {x: -2, y: 2.5}
+    position: {x: -2, y: 1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -9966,7 +9983,7 @@ MonoBehaviour:
     startTime: 72.7944
     duration: 1.6
     movementStartDelay: 0
-    position: {x: -4, y: 2.5}
+    position: {x: -4, y: 2}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -10180,7 +10197,7 @@ MonoBehaviour:
     startTime: 73.9371
     duration: 1.6
     movementStartDelay: 0
-    position: {x: -1, y: 1.25}
+    position: {x: -1, y: 1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -14690,7 +14707,7 @@ MonoBehaviour:
     startTime: 97.2801
     duration: 1.7
     movementStartDelay: 0
-    position: {x: 1, y: 2.5}
+    position: {x: 1, y: 2}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -14784,7 +14801,7 @@ MonoBehaviour:
     startTime: 98.4238
     duration: 1.7
     movementStartDelay: 0
-    position: {x: -3, y: 2.5}
+    position: {x: -2, y: 2}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -17280,7 +17297,7 @@ MonoBehaviour:
     startTime: 111.2972
     duration: 1.4
     movementStartDelay: 0
-    position: {x: 3, y: 1.25}
+    position: {x: 3, y: 2}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -17326,7 +17343,7 @@ MonoBehaviour:
     startTime: 111.869
     duration: 1.4
     movementStartDelay: 0
-    position: {x: 1, y: 2.5}
+    position: {x: 1, y: 2}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -17372,7 +17389,7 @@ MonoBehaviour:
     startTime: 112.4403
     duration: 1.4
     movementStartDelay: 0
-    position: {x: -1, y: 1.25}
+    position: {x: -1, y: 1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -17418,7 +17435,7 @@ MonoBehaviour:
     startTime: 113.012
     duration: 1.4
     movementStartDelay: 0
-    position: {x: -2, y: 0}
+    position: {x: -3, y: 1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -17464,7 +17481,7 @@ MonoBehaviour:
     startTime: 113.5837
     duration: 1.4
     movementStartDelay: 0
-    position: {x: -1.6289, y: -1.8267}
+    position: {x: -2, y: -1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -17510,7 +17527,7 @@ MonoBehaviour:
     startTime: 114.1549
     duration: 1.4
     movementStartDelay: 0
-    position: {x: 1.4859, y: -1.8569}
+    position: {x: 0, y: -2}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -17556,7 +17573,7 @@ MonoBehaviour:
     startTime: 114.726
     duration: 1.4
     movementStartDelay: 0
-    position: {x: 3, y: -1.25}
+    position: {x: 2, y: -1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -17602,7 +17619,7 @@ MonoBehaviour:
     startTime: 115.2978
     duration: 1.4
     movementStartDelay: 0
-    position: {x: 3.6688, y: 0.7968}
+    position: {x: 3, y: 0}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -17694,7 +17711,7 @@ MonoBehaviour:
     startTime: 116.4406
     duration: 1.4
     movementStartDelay: 0
-    position: {x: -1, y: 1.25}
+    position: {x: -1, y: 2}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -17740,7 +17757,7 @@ MonoBehaviour:
     startTime: 117.0116
     duration: 1.4
     movementStartDelay: 0
-    position: {x: -3, y: 1.25}
+    position: {x: -3, y: 1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -17832,7 +17849,7 @@ MonoBehaviour:
     startTime: 118.1545
     duration: 1.4
     movementStartDelay: 0
-    position: {x: -1, y: -1.25}
+    position: {x: -2, y: -2}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -17878,7 +17895,7 @@ MonoBehaviour:
     startTime: 118.7256
     duration: 1.4
     movementStartDelay: 0
-    position: {x: 1, y: -1.25}
+    position: {x: 0, y: -2}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -17924,7 +17941,7 @@ MonoBehaviour:
     startTime: 119.2972
     duration: 1.4
     movementStartDelay: 0
-    position: {x: 3, y: 0}
+    position: {x: 2, y: -2}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -18614,7 +18631,7 @@ MonoBehaviour:
     startTime: 123.011
     duration: 1.4
     movementStartDelay: 0
-    position: {x: 1, y: -1.25}
+    position: {x: 0, y: -3}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -19138,7 +19155,7 @@ MonoBehaviour:
     startTime: 125.2962
     duration: 1.4
     movementStartDelay: 0
-    position: {x: 1, y: -1.25}
+    position: {x: 1, y: -1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
@@ -19924,7 +19941,7 @@ MonoBehaviour:
     startTime: 128.726
     duration: 1.4
     movementStartDelay: 0
-    position: {x: -2, y: 0}
+    position: {x: -2, y: 1}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
