@@ -68,6 +68,7 @@ public class PlayerHealth : MonoBehaviour
     private float recoveryBoostTimer;
 
     private float invulnerabilityTimer = 0f;
+    private float safeTimer = 0f;
     private SpriteRenderer[] renderers;
     private bool dead;
     private Texture2D pixel;
@@ -116,6 +117,9 @@ public class PlayerHealth : MonoBehaviour
     {
         if (invulnerabilityTimer > 0)
             invulnerabilityTimer -= Time.deltaTime;
+
+        if (safeTimer > 0)
+            safeTimer -= Time.deltaTime;
 
         if (!dead)
             UpdateStrikeTimers();
@@ -168,7 +172,7 @@ public class PlayerHealth : MonoBehaviour
     // is a defeat.
     public void TakeDamage(int damage)
     {
-        if (dead || invulnerabilityTimer > 0)
+        if (dead || invulnerabilityTimer > 0 || safeTimer > 0)
             return;
 
         for (int i = 0; i < slotTimers.Length; i++)
@@ -185,6 +189,13 @@ public class PlayerHealth : MonoBehaviour
         }
 
         Die();
+    }
+
+    // Nothing can hurt the player for this many seconds (no flashing, no
+    // strike). Used while the screen is black between arena changes.
+    public void MakeSafeFor(float seconds)
+    {
+        safeTimer = Mathf.Max(safeTimer, seconds);
     }
 
     // Makes strikes wear off faster for a while: their timers run

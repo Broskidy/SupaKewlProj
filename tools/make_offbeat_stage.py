@@ -42,14 +42,15 @@ rng = np.random.default_rng(7)
 ATT = []   # attack dicts
 ARENA = []  # arena changes: dict(label, time, cx, cy, w, h). Normal arena = centre (0,0), 12 x 7.
 DEFAULT_ARENA = (0.0, 0.0, 12.0, 7.0)
+BLACKOUT = 1.0      # seconds the screen is black before an arena change (stage setting)
 WALL_INSET = (0.2, 0.19)    # how far inside the walls the player is stopped
 
 
-def arena_change(label, step, cx, cy, w, h):
+def arena_change(label, step, cx, cy, w, h, blackout=True):
     """Snap the arena to a new rectangle on a 16th-note step. It may grow upwards into the
     space the dialogue box normally uses (top wall up to y = 5.8), never below y = -3.5."""
     assert abs(cx) + w / 2 <= 6.001 and cy - h / 2 >= -3.501 and cy + h / 2 <= 5.801
-    ARENA.append(dict(label=label, time=T(step), cx=cx, cy=cy, w=w, h=h))
+    ARENA.append(dict(label=label, time=T(step), cx=cx, cy=cy, w=w, h=h, blackout=blackout))
 
 
 
@@ -267,7 +268,7 @@ def build():
     ATT.sort(key=lambda a: a['start'])
     ARENA.clear()
     for lab, step, cx, cy, w, h in ARENA_PLAN:
-        arena_change(lab, step, cx, cy, w, h)
+        arena_change(lab, step, cx, cy, w, h)      # each one blacks out the screen first
     ARENA.sort(key=lambda a: a['time'])
 
 
@@ -281,7 +282,7 @@ def build_ddr():
     DDR_ARENA.update(cx=0.0, top=5.5, bottom=-3.5)
     end = DDR_DEMO(16)
     SONG_END = end + 2.0
-    arena_change('Tall DDR arena', 0, 0.0, 1.0, 6.8, 9.0)
+    arena_change('Tall DDR arena', 0, 0.0, 1.0, 6.8, 9.0, blackout=False)
     ATT.sort(key=lambda a: a['start'])
     return SONG_END
 
@@ -303,9 +304,14 @@ def arena_rect(t):
     """(minx, maxx, miny, maxy) of the arena walls at time t."""
     cx, cy, w, h = DEFAULT_ARENA
     for a in ARENA:
-        if a['time'] <= t:
+        if a['time'] + (BLACKOUT if a['blackout'] else 0.0) <= t:     # the arena changes AFTER the blackout
             cx, cy, w, h = a['cx'], a['cy'], a['w'], a['h']
     return cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2
+
+
+def in_black(t):
+    """True while the screen is black (the player is safe, nothing can hurt them)."""
+    return any(a['blackout'] and a['time'] <= t < a['time'] + BLACKOUT for a in ARENA)
 
 
 def player_rect(t):
@@ -376,9 +382,13 @@ def check(player_speed=4.0, hazard_r=0.80, orb_margin=0.2, dt=0.05, min_orb_cell
             reach[np.round((cys - YS[0]) / RES).astype(int), np.round((cxs - XS[0]) / RES).astype(int)] = True
             cur_rect = rect
         inside = (GX >= rect[0] - 1e-9) & (GX <= rect[1] + 1e-9) & (GY >= rect[2] - 1e-9) & (GY <= rect[3] + 1e-9)
-        reach = binary_dilation(reach, structure=struct) & inside & ~H[k]
+        black = in_black(t)
+        reach = binary_dilation(reach, structure=struct) & inside & (True if black else ~H[k])
         while oi < len(orbs) and orbs[oi]['tb'] <= t:
             o = orbs[oi]
+            if in_black(o['tb']):          # nobody can be hurt while the screen is black
+                oi += 1
+                continue
             rr = max(0.2, o['r'] - orb_margin)
             best = None
             for (cx, cy) in orb_candidates(o, o['tb']):
@@ -501,6 +511,7 @@ MonoBehaviour:
   stageLength: LENGTH
   musicResource: MUSIC
   musicOffset: 0
+  arenaBlackoutSeconds: BLACK
   ddrLanePitch: PITCH
   ddrArrowSize: ASIZE
   ddrTopInset: INSET
@@ -508,11 +519,11 @@ ARENA_BLOCK  attacks:
 '''.replace('GUID', guid)
     if ARENA:
         ab = '  arenaChanges:\n' + ''.join(
-            '  - label: %s\n    time: %s\n    center: {x: %s, y: %s}\n    size: {x: %s, y: %s}\n'
-            % (a['label'], f(a['time']), f(a['cx']), f(a['cy']), f(a['w']), f(a['h'])) for a in ARENA)
+            '  - label: %s\n    blackout: %d\n    time: %s\n    center: {x: %s, y: %s}\n    size: {x: %s, y: %s}\n'
+            % (a['label'], 1 if a['blackout'] else 0, f(a['time']), f(a['cx']), f(a['cy']), f(a['w']), f(a['h'])) for a in ARENA)
     else:
         ab = '  arenaChanges: []\n'
-    head = head.replace('PITCH', f(DDR['pitch'])).replace('ASIZE', f(DDR['size'])).replace('INSET', f(DDR['inset']))
+    head = head.replace('BLACK', f(BLACKOUT)).replace('PITCH', f(DDR['pitch'])).replace('ASIZE', f(DDR['size'])).replace('INSET', f(DDR['inset']))
     head = head.replace('ARENA_BLOCK', ab).replace('ASSET', asset).replace('NAME', name)
     head = head.replace('LENGTH', '%.1f' % length).replace('MUSIC', 'Music/OffbeatTheme' if music else '')
     body = '\n'.join(entry(a) for a in ATT) + '\n'

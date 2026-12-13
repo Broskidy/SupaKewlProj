@@ -16,11 +16,13 @@ MonoBehaviour:
   stageLength: 27.2
   musicResource: Music/OffbeatTheme
   musicOffset: 0
+  arenaBlackoutSeconds: 1
   ddrLanePitch: 1.6
   ddrArrowSize: 1.4
   ddrTopInset: 1
   arenaChanges:
   - label: Tall DDR arena
+    blackout: 0
     time: 0.0704
     center: {x: 0, y: 1}
     size: {x: 6.8, y: 9}

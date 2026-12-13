@@ -128,7 +128,15 @@ public class OffbeatAttack
 public class OffbeatArenaChange
 {
     public string label = "Arena";
+
+    [Tooltip("Time the change STARTS. With Blackout on, the screen goes black " +
+             "and a sound plays at this time, and the arena changes " +
+             "Arena Blackout Seconds later.")]
     [Min(0f)] public float time;
+
+    [Tooltip("Black out the screen and play the sound before this change.")]
+    public bool blackout = true;
+
     public Vector2 center = Vector2.zero;
     public Vector2 size = new Vector2(12f, 7f);
 }
@@ -165,6 +173,10 @@ public class OffbeatStage : ScriptableObject
     public float ddrTopInset = 0.75f;
 
     [Header("Arena")]
+    [Tooltip("How long the screen stays black before an arena change " +
+             "(for changes with Blackout ticked).")]
+    [Min(0f)] public float arenaBlackoutSeconds = 1f;
+
     [Tooltip("Snaps the arena to a new size/position at the given time. " +
              "Before the first change the arena is its normal size.")]
     public List<OffbeatArenaChange> arenaChanges =

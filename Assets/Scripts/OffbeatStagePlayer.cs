@@ -62,6 +62,24 @@ public class OffbeatStagePlayer : MonoBehaviour
     private Vector2 baseArenaMax;
     private OffbeatArenaFrame arenaFrame;
 
+    [Header("Arena Change Effect")]
+    [Range(0f, 1f)]
+    public float arenaSoundVolume = 0.9f;
+
+    private OffbeatScreenBlackout blackout;
+    private AudioSource sfxSource;
+    private AudioClip arenaSound;
+    private bool arenaSoundMissingWarned;
+
+    // One step of the arena timeline: either the start of a blackout, or the
+    // moment the arena really changes.
+    private class ArenaStep
+    {
+        public float time;
+        public bool beginBlackout;
+        public OffbeatArenaChange change;
+    }
+
     // The grey arrow row at the top, created the first time a DDR lane
     // arrow is spawned.
     private OffbeatReceptorRow receptorRow;
@@ -140,6 +158,42 @@ public class OffbeatStagePlayer : MonoBehaviour
         arenaMask.frontSortingLayerID = defaultLayer;
         arenaMask.backSortingOrder = -32768;
         arenaMask.frontSortingOrder = 32767;
+    }
+
+    // Cuts the screen to black and plays the arena sound. The player can't
+    // be hurt while they can't see (plus a moment after, to get their bearings).
+    private void BeginBlackout(float seconds)
+    {
+        if (blackout == null)
+            blackout = gameObject.AddComponent<OffbeatScreenBlackout>();
+
+        blackout.Show(seconds);
+
+        if (arenaSound == null)
+            arenaSound = Resources.Load<AudioClip>("Sounds/ArenaChange");
+
+        if (arenaSound != null)
+        {
+            if (sfxSource == null)
+            {
+                sfxSource = gameObject.AddComponent<AudioSource>();
+                sfxSource.playOnAwake = false;
+                sfxSource.spatialBlend = 0f;
+            }
+
+            sfxSource.PlayOneShot(arenaSound, arenaSoundVolume);
+        }
+        else if (!arenaSoundMissingWarned)
+        {
+            arenaSoundMissingWarned = true;
+            Debug.LogWarning(
+                "Offbeat: no sound at Resources/Sounds/ArenaChange.");
+        }
+
+        PlayerHealth health = GetPlayerHealth();
+
+        if (health != null)
+            health.MakeSafeFor(seconds + 0.3f);
     }
 
     // Snaps the arena to a new rectangle: borders, attack mask, player limits
@@ -228,6 +282,9 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         ApplyArena(baseArenaMin, baseArenaMax);
 
+        if (blackout != null)
+            blackout.HideNow();
+
         // Rebuilt for the next stage, which may use different DDR sizes.
         if (receptorRow != null)
         {
@@ -289,10 +346,43 @@ public class OffbeatStagePlayer : MonoBehaviour
             musicSource.PlayScheduled(startDsp);
         }
 
-        List<OffbeatArenaChange> arenaOrdered =
-            new List<OffbeatArenaChange>(stage.arenaChanges);
+        // The arena timeline. A change with Blackout ticked becomes two
+        // steps: the screen goes black (with a sound) at its time, and the
+        // arena really changes when the blackout is over.
+        List<ArenaStep> arenaSteps = new List<ArenaStep>();
 
-        arenaOrdered.Sort((a, b) => a.time.CompareTo(b.time));
+        foreach (OffbeatArenaChange c in stage.arenaChanges)
+        {
+            bool black = c.blackout && stage.arenaBlackoutSeconds > 0f;
+
+            if (black)
+            {
+                arenaSteps.Add(new ArenaStep
+                {
+                    time = c.time,
+                    beginBlackout = true,
+                    change = c
+                });
+            }
+
+            arenaSteps.Add(new ArenaStep
+            {
+                time = c.time + (black ? stage.arenaBlackoutSeconds : 0f),
+                beginBlackout = false,
+                change = c
+            });
+        }
+
+        arenaSteps.Sort((a, b) =>
+        {
+            int byTime = a.time.CompareTo(b.time);
+
+            if (byTime != 0)
+                return byTime;
+
+            // At the same moment, start a blackout before applying a change.
+            return b.beginBlackout.CompareTo(a.beginBlackout);
+        });
 
         float elapsed = 0f;
         int nextAttack = 0;
@@ -300,14 +390,25 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         while (elapsed < stage.stageLength)
         {
-            // The arena snaps to its new shape exactly on its time.
-            while (nextArena < arenaOrdered.Count &&
-                   arenaOrdered[nextArena].time <= elapsed)
+            // The arena timeline: blackouts begin, arenas snap to their shape.
+            while (nextArena < arenaSteps.Count &&
+                   arenaSteps[nextArena].time <= elapsed)
             {
-                OffbeatArenaChange change = arenaOrdered[nextArena];
-                Vector2 half = change.size * 0.5f;
+                ArenaStep step = arenaSteps[nextArena];
 
-                ApplyArena(change.center - half, change.center + half);
+                if (step.beginBlackout)
+                {
+                    BeginBlackout(stage.arenaBlackoutSeconds);
+                }
+                else
+                {
+                    Vector2 half = step.change.size * 0.5f;
+
+                    ApplyArena(
+                        step.change.center - half,
+                        step.change.center + half);
+                }
+
                 nextArena++;
             }
 

@@ -16,23 +16,28 @@ MonoBehaviour:
   stageLength: 140.9
   musicResource: Music/OffbeatTheme
   musicOffset: 0
+  arenaBlackoutSeconds: 1
   ddrLanePitch: 1.2
   ddrArrowSize: 1.0417
   ddrTopInset: 0.75
   arenaChanges:
   - label: Squeeze for the orb burst
+    blackout: 1
     time: 57.2408
     center: {x: 0, y: 0}
     size: {x: 8, y: 4.5}
   - label: Back to normal
+    blackout: 1
     time: 66.3873
     center: {x: 0, y: 0}
     size: {x: 12, y: 7}
   - label: Narrow for double rows
+    blackout: 1
     time: 84.6853
     center: {x: 0, y: 0}
     size: {x: 8, y: 7}
   - label: Back to normal
+    blackout: 1
     time: 93.8344
     center: {x: 0, y: 0}
     size: {x: 12, y: 7}
@@ -9068,7 +9073,7 @@ MonoBehaviour:
     startTime: 65.9322
     duration: 1.6
     movementStartDelay: 0
-    position: {x: 3, y: 1}
+    position: {x: 3, y: 0}
     size: {x: 2, y: 2}
     visibleOutsideArena: 0
     movementType: 0
