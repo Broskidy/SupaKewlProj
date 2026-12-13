@@ -667,7 +667,7 @@ public class OffbeatGdMode : MonoBehaviour
         // otherwise runtime-made sprites all show the wrong picture.
         if (sprite != null && sprite.texture != null)
             OffbeatAttackSkin.AssignMaterial(
-                sr, sprite.texture, "gd_" + sprite.texture.GetInstanceID());
+                sr, sprite.texture, "gd_" + sprite.texture.GetHashCode());
 
         return sr;
     }
