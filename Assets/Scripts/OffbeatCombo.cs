@@ -1,14 +1,20 @@
 using UnityEngine;
 
-// The Piano Tiles combo counter: "COMBO" and a big number in pixel text,
-// to the right of the board. It pops when the number goes up, goes gold on
-// every 10th hit, and shakes red and fades when a tile is missed.
-public class OffbeatPianoCombo : MonoBehaviour
+// The combo counter, on screen for the whole battle: "COMBO" and a big number
+// in pixel text to the right of the arena. Every clean hit (a caught orb, a cut
+// block, a DDR arrow, a landed piano tile) adds one; any strike breaks it. It
+// pops when the number goes up, goes gold on every 10th hit, and shakes red and
+// fades when it breaks.
+public class OffbeatCombo : MonoBehaviour
 {
     private static readonly Color32 White = new Color32(255, 255, 255, 255);
     private static readonly Color32 Gold = new Color32(255, 214, 64, 255);
     private static readonly Color32 Red = new Color32(240, 60, 60, 255);
     private static readonly Color32 Shadow = new Color32(70, 40, 120, 255);
+
+    private float availableWidth = 3f;
+    private float centreX;
+    private float topY;
 
     private SpriteRenderer label;
     private SpriteRenderer number;
@@ -25,10 +31,10 @@ public class OffbeatPianoCombo : MonoBehaviour
 
     public int Count { get { return count; } }
 
-    public static OffbeatPianoCombo Create()
+    public static OffbeatCombo Create()
     {
         GameObject go = new GameObject("Offbeat Piano Combo");
-        OffbeatPianoCombo c = go.AddComponent<OffbeatPianoCombo>();
+        OffbeatCombo c = go.AddComponent<OffbeatCombo>();
         c.Build();
         return c;
     }
@@ -37,9 +43,6 @@ public class OffbeatPianoCombo : MonoBehaviour
     {
         label = MakeRenderer("Label");
         number = MakeRenderer("Number");
-
-        labelSprite = OffbeatPixelFont.Make("COMBO", White, Shadow, 3);
-        label.sprite = labelSprite;
 
         gameObject.SetActive(false);
     }
@@ -66,13 +69,54 @@ public class OffbeatPianoCombo : MonoBehaviour
         Destroy(s);
     }
 
-    // Put the counter to the right of the board.
-    public void Place(Vector2 boardMin, Vector2 boardMax)
+    // Puts the counter in the space to the right of the arena, and sizes its
+    // text to fit that space (the normal arena leaves only about 3 units).
+    public void Place(Vector2 arenaMin, Vector2 arenaMax)
     {
-        home = new Vector3(boardMax.x + 2.2f, boardMax.y - 2.2f, 0f);
+        float rightEdge = arenaMax.x + 4f;
+        float centreY = (arenaMin.y + arenaMax.y) * 0.5f;
+
+        Camera cam = Camera.main;
+
+        if (cam != null)
+        {
+            rightEdge = cam.transform.position.x +
+                        cam.orthographicSize * cam.aspect;
+            centreY = cam.transform.position.y;
+        }
+
+        availableWidth = Mathf.Max(1.2f, rightEdge - arenaMax.x - 0.4f);
+        centreX = arenaMax.x + 0.2f + availableWidth * 0.5f;
+        topY = Mathf.Min(arenaMax.y - 2.2f, centreY + 1.6f);
+
+        home = new Vector3(centreX, topY, 0f);
         transform.position = home;
         label.transform.localPosition = new Vector3(0f, 0.75f, 0f);
         number.transform.localPosition = new Vector3(0f, -0.15f, 0f);
+
+        // "COMBO" at the biggest size that fits.
+        Free(labelSprite);
+        labelSprite = OffbeatPixelFont.Make(
+            "COMBO", White, Shadow, FitScale(5, new[] { 3, 2, 1 }));
+        label.sprite = labelSprite;
+
+        if (count >= 2)
+            Redraw(goldTimer > 0f ? Gold : White, false);
+    }
+
+    // Biggest scale from the list whose text (this many letters) fits.
+    private int FitScale(int letters, int[] scales)
+    {
+        foreach (int scale in scales)
+        {
+            float width = ((letters * 6 - 1) * scale + scale / 2) /
+                          OffbeatPixelFont.PixelsPerUnit;
+
+            if (width <= availableWidth)
+                return scale;
+        }
+
+        return scales[scales.Length - 1];
     }
 
     public void ResetAndHide()
@@ -137,8 +181,11 @@ public class OffbeatPianoCombo : MonoBehaviour
         gameObject.SetActive(true);
 
         Free(numberSprite);
+        string digits = shownNumber.ToString();
+
         numberSprite = OffbeatPixelFont.Make(
-            shownNumber.ToString(), colour, Shadow, 5);
+            digits, colour, Shadow,
+            FitScale(digits.Length, new[] { 5, 4, 3, 2, 1 }));
         number.sprite = numberSprite;
 
         label.color = new Color(1f, 1f, 1f, 1f);

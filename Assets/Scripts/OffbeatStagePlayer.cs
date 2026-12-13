@@ -85,7 +85,7 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     // The Piano Tiles board, created the first time a change asks for it.
     private OffbeatPianoBoard pianoBoard;
-    private OffbeatPianoCombo pianoCombo;
+    private OffbeatCombo combo;
     private bool pianoWarned;
 
     private readonly List<GameObject> activeAttacks =
@@ -104,8 +104,31 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     private void Start()
     {
+        // The combo counter is there for the whole battle.
+        combo = OffbeatCombo.Create();
+        combo.Place(arenaMin, arenaMax);
+
+        OffbeatScore.OnSuccess += OnScoreSuccess;
+
+        PlayerHealth health = GetPlayerHealth();
+
+        if (health != null)
+            health.StrikeTaken += OnStrikeTaken;
+
         if (playOnStart && stage != null)
             PlayStage();
+    }
+
+    private void OnScoreSuccess()
+    {
+        if (combo != null)
+            combo.Hit();
+    }
+
+    private void OnStrikeTaken()
+    {
+        if (combo != null)
+            combo.Miss();
     }
 
     private void OnDestroy()
@@ -116,8 +139,15 @@ public class OffbeatStagePlayer : MonoBehaviour
         if (pianoBoard != null)
             Destroy(pianoBoard.gameObject);
 
-        if (pianoCombo != null)
-            Destroy(pianoCombo.gameObject);
+        OffbeatScore.OnSuccess -= OnScoreSuccess;
+
+        PlayerHealth h = GetPlayerHealth();
+
+        if (h != null)
+            h.StrikeTaken -= OnStrikeTaken;
+
+        if (combo != null)
+            Destroy(combo.gameObject);
 
         if (arenaMask != null)
             Destroy(arenaMask.gameObject);
@@ -260,6 +290,9 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         arenaFrame.Apply(min, max);
 
+        if (combo != null)
+            combo.Place(min, max);
+
         if (receptorRow != null)
             receptorRow.Place(min, max);
 
@@ -335,8 +368,8 @@ public class OffbeatStagePlayer : MonoBehaviour
         if (pianoBoard != null)
             pianoBoard.Hide();
 
-        if (pianoCombo != null)
-            pianoCombo.ResetAndHide();
+        if (combo != null)
+            combo.ResetAndHide();
 
         // Rebuilt for the next stage, which may use different DDR sizes.
         if (receptorRow != null)
@@ -508,19 +541,10 @@ public class OffbeatStagePlayer : MonoBehaviour
             pianoBoard.Show(arenaMin, arenaMax,
                             change.pianoColumns, change.pianoRows);
 
-            if (pianoCombo == null)
-                pianoCombo = OffbeatPianoCombo.Create();
-
-            pianoCombo.ResetAndHide();
-            pianoCombo.Place(arenaMin, arenaMax);
         }
-        else
+        else if (pianoBoard != null)
         {
-            if (pianoBoard != null)
-                pianoBoard.Hide();
-
-            if (pianoCombo != null)
-                pianoCombo.ResetAndHide();
+            pianoBoard.Hide();
         }
     }
 
@@ -595,13 +619,14 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         if (on)
         {
-            if (pianoCombo != null)
-                pianoCombo.Hit();
+            OffbeatScore.Success();
         }
         else
         {
-            if (pianoCombo != null)
-                pianoCombo.Miss();
+            // (A strike also breaks the combo; this covers the case where
+            // the player was invulnerable and no strike was taken.)
+            if (combo != null)
+                combo.Miss();
 
             PlayerHealth health = GetPlayerHealth();
 
@@ -1117,6 +1142,9 @@ public class OffbeatStagePlayer : MonoBehaviour
 
             circleCaught = playerInside;
 
+            if (playerInside)
+                OffbeatScore.Success();
+
             if (!playerInside)
             {
                 PlayerHealth health = GetPlayerHealth();
@@ -1150,6 +1178,7 @@ public class OffbeatStagePlayer : MonoBehaviour
             receptorRow != null)
         {
             receptorRow.Flash(settings.ddrLaneNumber - 1);
+            OffbeatScore.Success();
         }
 
         if (instance != null)

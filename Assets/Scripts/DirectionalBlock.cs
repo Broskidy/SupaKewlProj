@@ -442,6 +442,8 @@ public class DirectionalBlock : MonoBehaviour
 
         Debug.Log("SLICED! Went all the way through.");
 
+        OffbeatScore.Success();
+
         StartCoroutine(FinishRoutine());
     }
 

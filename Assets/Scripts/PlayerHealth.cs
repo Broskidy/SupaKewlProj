@@ -59,6 +59,10 @@ public class PlayerHealth : MonoBehaviour
     [Header("Events")]
     public UnityEvent onDeath;
 
+    // Raised every time a strike is taken (and on defeat). The combo
+    // counter listens to this to break the combo.
+    public event System.Action StrikeTaken;
+
     // One slot per possible strike. A slot holds the seconds left on
     // its strike, or 0 when empty. Slots never move, so a strike keeps
     // its place on screen while the others come and go.
@@ -184,6 +188,10 @@ public class PlayerHealth : MonoBehaviour
 
                 Debug.Log("STRIKE! Strikes: " +
                           Strikes + " / " + strikeSlots);
+
+                if (StrikeTaken != null)
+                    StrikeTaken();
+
                 return;
             }
         }
@@ -242,6 +250,9 @@ public class PlayerHealth : MonoBehaviour
     void Die()
     {
         dead = true;
+
+        if (StrikeTaken != null)
+            StrikeTaken();
 
         Debug.Log("PLAYER DEFEATED");
 
