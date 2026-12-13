@@ -15,8 +15,11 @@ ROOT = m.ROOT
 OUT = os.path.join(ROOT, 'Assets/OffbeatEditor/BattleStages/Stage 05 - Piano Tiles Test.asset')
 REF = os.path.join(ROOT, 'Assets/OffbeatEditor/BattleStages/Stage 03 - DDR Test.asset')
 
-COLS, ROWS = 4, 5
-COL_W, ROW_H = 1.6, 1.8                      # board is 6.4 wide, 9 tall
+# The real game: 4 columns, 4 rows on screen, so every tile is a quarter of the
+# board wide and a quarter of its height tall. On a 9:16 phone that makes a tile
+# 1 : 1.78 (wide : tall). Our board is 9 tall, so it is 5.04 wide (4 x 1.26).
+COLS, ROWS = 4, 4
+COL_W, ROW_H = 1.26, 2.25                    # tile 1 : 1.79, board 5.04 wide, 9 tall
 BOARD = dict(cx=0.0, cy=1.0, w=COLS * COL_W, h=ROWS * ROW_H)
 FALL = 1.7                                   # seconds from appearing to reaching the bottom
 BLACKOUT = 1.0
@@ -34,13 +37,18 @@ def need(a, b):
     return max(0.0, (abs(a - b) - 0.8) * COL_W + 0.1)
 
 
+# Two tiles in the same column must not overlap (the original never has them
+# touching), so they need at least one tile-height of falling between them.
+MIN_SAME = ROW_H / (BOARD['h'] / FALL) + 0.02
+
+
 def reachable(a, b, dt):
     if a == b:
-        return True              # staying put is always fine
+        return dt >= MIN_SAME    # staying put is fine, once the last tile has cleared
     return need(a, b) / SPEED + REACT <= dt
 
 
-RHYTHMS = [([0], 30), ([0, 2], 40), ([2], 5), ([], 10), ([0, 2, 3], 5)]
+RHYTHMS = [([0], 32), ([0, 2], 48), ([2], 6), ([], 14)]
 
 
 def pick_rhythm():
@@ -69,6 +77,8 @@ def build():
             # don't sit in one column for ever
             if run >= 2 and len(cands) > 1 and prev[0] in cands:
                 cands.remove(prev[0])
+            if not cands:
+                continue          # no way to play it fairly: leave this tile out
             col = random.choice(cands)
         run = run + 1 if prev and col == prev[0] else 0
         tiles.append((s, t, col))
@@ -80,6 +90,8 @@ def check(tiles):
     worst = 9.0
     for (s0, t0, c0), (s1, t1, c1) in zip(tiles, tiles[1:]):
         if c0 == c1:
+            if t1 - t0 < MIN_SAME:
+                return False, t1 - t0 - MIN_SAME
             continue
         slack = (t1 - t0) - (need(c0, c1) / SPEED + REACT)
         worst = min(worst, slack)
