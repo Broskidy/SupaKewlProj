@@ -1,0 +1,300 @@
+"""Writes 'Stage 06 - Geometry Dash Test' and PROVES it can be cleared.
+
+The same physics as Assets/Scripts/OffbeatGdMode.cs is simulated here (gravity,
+jump, landing, block sides, spike hit masks from the real sprites, pads, orbs,
+pits). A search tries every way of holding / releasing W every 1/30 s and
+checks that at least one way gets through the whole stage without a strike.
+Hazard hits use the real PNG pixels in Assets/Resources/GD.
+
+Run:  python3 -I tools/make_gd_test_stage.py
+"""
+import os, sys, math, bisect, uuid
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+from PIL import Image
+import make_offbeat_stage as m              # beat map only (m.T)
+
+ROOT = m.ROOT
+OUT = os.path.join(ROOT, 'Assets/OffbeatEditor/BattleStages/Stage 06 - Geometry Dash Test.asset')
+REF = os.path.join(ROOT, 'Assets/OffbeatEditor/BattleStages/Stage 03 - DDR Test.asset')
+GD = os.path.join(ROOT, 'Assets/Resources/GD')
+
+# ---- constants: keep in step with OffbeatGdMode.cs
+PPU = 48.0
+TILE = 32 / 48
+PS = 0.3
+FLOOR_H = 0.5
+GRAV, JUMP, PAD, ORB = 40.0, 10.2, 14.0, 10.2
+LAND_TOL, HIT_INSET, MIN_PIX, ORB_BUF = 0.06, 0.04, 4, 0.08
+SPEED = 6.0
+ARENA = dict(cx=0.0, cy=0.0, w=12.0, h=4.5)
+MINX, MAXX = -6.0, 6.0
+MINY, MAXY = -2.25, 2.25
+FLOOR_TOP = MINY + FLOOR_H
+PX = MINX + 2.5
+BLACKOUT = 0.25
+H = 1 / 120.0
+DECIDE = 4                                  # substeps per decision (1/30 s)
+
+KIND = dict(Spike=0, TinySpike=1, LittleSpikes=2, MediumSpikes=3, Block=4, HalfBlock=5,
+            JumpPad=6, JumpOrb=7, Pylon=8, Gap=9)
+SPR = {0: ['spike'] * 3, 1: ['tinyspike'] * 3, 2: ['littlespike', 'littlespike1', 'littlespike2'],
+       3: ['mediumspike', 'mediumspike1', 'mediumspike2']}
+_masks = {}
+
+
+def mask(name):
+    if name not in _masks:
+        a = np.array(Image.open(os.path.join(GD, 'gd_%s.png' % name)).convert('RGBA'))
+        _masks[name] = a[:, :, 3] > 20
+    return _masks[name]
+
+
+class Ob:
+    pass
+
+
+OBS = []        # obstacles (dicts as objects)
+
+
+def add(kind, arrival_step, tiles_w=1, tiles_h=1, elev=0.0, ceiling=False, variant=0):
+    o = Ob()
+    o.kind = KIND[kind]
+    o.name = kind
+    o.arrival = m.T(arrival_step)
+    o.ceiling, o.variant, o.tw, o.th, o.elev = ceiling, variant, tiles_w, tiles_h, elev
+    if o.kind == 4: o.w, o.h = tiles_w * TILE, tiles_h * TILE
+    elif o.kind == 5: o.w, o.h = tiles_w * TILE, TILE / 2
+    elif o.kind == 9: o.w, o.h = tiles_w * TILE, FLOOR_H
+    else: o.w, o.h = TILE, TILE
+    e = elev * TILE
+    if o.kind == 9: o.bottom = FLOOR_TOP - FLOOR_H
+    elif ceiling: o.bottom = MAXY - e - o.h
+    elif o.kind == 7: o.bottom = FLOOR_TOP + e - o.h / 2
+    else: o.bottom = FLOOR_TOP + e
+    o.x0 = MAXX + o.w / 2 + 0.05
+    o.spawn = o.arrival - (o.x0 - PX) / SPEED           # time it appears
+    o.mask = mask(SPR[o.kind][min(variant, 2)]) if o.kind in SPR else None
+    o.id = len(OBS)
+    OBS.append(o)
+    return o
+
+
+def xof(o, t):
+    return o.x0 - SPEED * (t - o.spawn)
+
+
+def hazard_hit(o, x, bl, br, bb, bt):
+    left = x - TILE / 2
+    c0 = max(0, math.floor((bl - left) * PPU)); c1 = min(31, math.floor((br - left) * PPU))
+    if o.ceiling:
+        r0 = math.floor((bb - o.bottom) * PPU); r1 = math.floor((bt - o.bottom) * PPU)
+    else:
+        top = o.bottom + TILE
+        r0 = math.floor((top - bt) * PPU); r1 = math.floor((top - bb) * PPU)
+    r0 = max(0, r0); r1 = min(31, r1)
+    if c0 > c1 or r0 > r1:
+        return False
+    return int(o.mask[r0:r1 + 1, c0:c1 + 1].sum()) >= MIN_PIX
+
+
+def run_substeps(state, t, held, keydown, near):
+    """Advance one decision (DECIDE substeps). Returns (new_state, new_t) or None if a strike happens."""
+    bottom, vy, grounded, used, buf = state
+    used = set(used)
+    half = PS / 2
+    if keydown:
+        buf = ORB_BUF
+    for _ in range(DECIDE):
+        if grounded and held:
+            vy, grounded = JUMP, False
+        prev = bottom
+        vy -= GRAV * H
+        bottom += vy * H
+        buf = max(0.0, buf - H)
+        t += H
+        xs = [(o, xof(o, t)) for o in near if o.spawn <= t]
+        land = -1e9
+        over_gap = any(o.kind == 9 and x - o.w / 2 <= PX - half and x + o.w / 2 >= PX + half for o, x in xs)
+        if not over_gap:
+            land = FLOOR_TOP
+        for o, x in xs:
+            if o.kind in (4, 5) and not o.ceiling and o.id not in used:
+                if PX + half > x - o.w / 2 + 0.01 and PX - half < x + o.w / 2 - 0.01 and prev >= o.bottom + o.h - LAND_TOL:
+                    land = max(land, o.bottom + o.h)
+        landed = False
+        if vy <= 0 and bottom <= land and prev >= land - LAND_TOL:
+            bottom, vy, landed = land, 0.0, True
+        grounded = landed
+        if bottom + PS > MAXY:
+            bottom = MAXY - PS
+            if vy > 0: vy = 0.0
+        if bottom < FLOOR_TOP - FLOOR_H - 0.1:
+            return None                                   # fell in a hole: a strike
+        bl, br, bb, bt = PX - half + HIT_INSET, PX + half - HIT_INSET, bottom + HIT_INSET, bottom + PS - HIT_INSET
+        for o, x in xs:
+            if o.id in used:
+                continue
+            k = o.kind
+            if k in (4, 5):
+                if PX + half > x - o.w / 2 and PX - half < x + o.w / 2 and bottom < o.bottom + o.h - 0.01 and bottom + PS > o.bottom + 0.01:
+                    return None
+            elif k in (0, 1, 2, 3):
+                if abs(x - PX) < TILE / 2 + half and hazard_hit(o, x, bl, br, bb, bt):
+                    return None
+            elif k == 6:
+                if abs(x - PX) < TILE / 2 + half * 0.5 and bottom <= o.bottom + 6 / PPU + 0.02 and vy <= 0.5:
+                    used.add(o.id); vy, grounded = PAD, False
+            elif k in (7, 8):
+                if k == 7:
+                    cx, cy, r = x, o.bottom + o.h / 2, 0.30
+                else:
+                    cx, cy, r = x, o.bottom + o.h / 2 - o.h / 2 + 14 / PPU, 0.22
+                dx = max(abs(PX - cx) - half, 0.0); dy = max(abs(bottom + half - cy) - half, 0.0)
+                if dx * dx + dy * dy <= r * r:
+                    if k == 8:
+                        used.add(o.id); vy, grounded = PAD, False
+                    elif buf > 0:
+                        buf = 0.0; used.add(o.id); vy, grounded = ORB, False
+    return (bottom, vy, grounded, frozenset(used), buf), t
+
+
+def survivable(t_start, t_end):
+    obs = sorted(OBS, key=lambda o: o.arrival)
+    arr = [o.arrival for o in obs]
+    t = t_start
+    layer = {(FLOOR_TOP, 0.0, True, frozenset(), 0.0, False): None}
+    # state = (bottom, vy, grounded, used, buf, prevheld)
+    n_steps = int((t_end - t_start) * 30)
+    widest = 0
+    for step in range(n_steps):
+        tt = t_start + step / 30.0
+        lo = bisect.bisect_left(arr, tt - 0.6); hi = bisect.bisect_right(arr, tt + 1.0)
+        near = [o for o in obs[lo:hi]]
+        nxt = {}
+        for key in layer:
+            bottom, vy, grounded, used, buf, prevheld = key
+            for held in (False, True):
+                res = run_substeps((bottom, vy, grounded, used, buf), tt, held, held and not prevheld, near)
+                if res is None:
+                    continue
+                (b, v, g, u, bf), _ = res
+                k2 = (round(b, 2), round(v, 1), g, u, round(bf, 2), held)
+                nxt[k2] = None
+        layer = nxt
+        widest = max(widest, len(layer))
+        if not layer:
+            return False, tt, widest
+    return True, t_end, widest
+
+
+# ------------------------------------------------------------------ the stage
+def build():
+    """Obstacles on the beat. Step numbers are 16th notes; 4 steps = one beat (0.57 s)."""
+    s = 40
+    # A: single spikes, then pairs
+    add('Spike', s); s += 8
+    add('Spike', s); s += 8
+    add('TinySpike', s); s += 8
+    add('Spike', s); add('Spike', s + 4); s += 12
+    # B: spike clusters
+    add('LittleSpikes', s, variant=0); s += 8
+    add('MediumSpikes', s, variant=1); s += 12
+    add('LittleSpikes', s, variant=2); add('TinySpike', s + 6); s += 14
+    # C: blocks and half blocks to land on
+    add('Block', s); add('Spike', s + 4); s += 12
+    add('HalfBlock', s, tiles_w=2); add('Spike', s + 6); s += 12
+    add('Block', s, tiles_w=3); s += 12
+    # D: gaps
+    add('Gap', s, tiles_w=2); s += 10
+    add('Gap', s, tiles_w=3); s += 12
+    add('Gap', s, tiles_w=2); add('Spike', s + 7); s += 14
+    # E: pad and orb
+    add('JumpPad', s); add('MediumSpikes', s + 5, variant=0); s += 14
+    add('Pylon', s); add('Block', s + 6, tiles_w=2, tiles_h=1); s += 14
+    add('JumpOrb', s, elev=1.6); add('Spike', s); s += 12
+    # F: all together
+    add('Spike', s); add('Block', s + 5); add('Gap', s + 11, tiles_w=2); s += 18
+    add('LittleSpikes', s, variant=1); add('LittleSpikes', s + 4, variant=2); s += 12
+    add('Spike', s); add('Spike', s + 4); add('Spike', s + 8); s += 12
+    return s
+
+
+def write(stage_len, first_spawn):
+    ref = open(REF).read()
+    script = [l for l in ref.splitlines() if 'm_Script' in l][0].split('guid: ')[1].split(',')[0]
+    begin = m.T(16)
+    end_begin = stage_len
+    length = end_begin + BLACKOUT + 2.0
+    head = '''%%YAML 1.1
+%%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: %s, type: 3}
+  m_Name: Stage 06 - Geometry Dash Test
+  m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
+  stageName: Geometry Dash Test
+  stageLength: %.1f
+  playerColours: 0
+  musicResource: Music/OffbeatTheme
+  musicOffset: 0
+  arenaBlackoutSeconds: %g
+  ddrLanePitch: 1.2
+  ddrArrowSize: 1.0417
+  ddrTopInset: 0.75
+  arenaChanges:
+  - label: Geometry Dash strip
+    time: %.4f
+    blackout: 1
+    center: {x: %g, y: %g}
+    size: {x: %g, y: %g}
+    geometryDash: 1
+    gdSpeed: %g
+  - label: Back to the normal arena
+    time: %.4f
+    blackout: 1
+    center: {x: 0, y: 0}
+    size: {x: 12, y: 7}
+    geometryDash: 0
+  attacks:
+''' % (script, length, BLACKOUT, begin, ARENA['cx'], ARENA['cy'], ARENA['w'], ARENA['h'], SPEED, end_begin)
+    body = []
+    for o in sorted(OBS, key=lambda o: o.spawn):
+        body.append('\n'.join([
+            '  - attackName: %s' % o.name, '    attackType: 4', '    startTime: %.4f' % o.spawn,
+            '    duration: 1', '    movementStartDelay: 0',
+            '    position: {x: 0, y: %g}' % o.elev, '    size: {x: %d, y: %d}' % (o.tw, o.th),
+            '    visibleOutsideArena: 0', '    movementType: 0', '    movementSpeed: 3', '    path: []',
+            '    straightPath: []', '    bounceOffWalls: 0', '    maxBounces: 5', '    rotationType: 0',
+            '    rotationSpeed: 180', '    rotateDuringDelay: 1', '    rotateDuringMovement: 1',
+            '    safeSide: 0', '    anyDirection: 0', '    circleRadius: 1', '    colourSeconds: 0',
+            '    color: 0', '    arrowFacing: 0', '    ddrLaneNumber: 0', '    pianoColumn: 0',
+            '    gdKind: %d' % o.kind, '    gdVariant: %d' % o.variant,
+            '    gdCeiling: %d' % (1 if o.ceiling else 0)]))
+    open(OUT, 'w').write(head + '\n'.join(body) + '\n')
+    meta = OUT + '.meta'
+    if not os.path.exists(meta):
+        mm = open(REF + '.meta').read().splitlines()
+        mm = ['guid: ' + uuid.uuid4().hex if l.startswith('guid:') else l for l in mm]
+        open(meta, 'w').write('\n'.join(mm) + '\n')
+    print('wrote', OUT, len(OBS), 'obstacles')
+
+
+if __name__ == '__main__':
+    last_step = build()
+    t_begin = m.T(16) + BLACKOUT
+    first = min(o.spawn for o in OBS)
+    print('Geometry Dash starts at %.2fs, first obstacle appears %.2fs, %d obstacles' % (t_begin, first, len(OBS)))
+    assert first >= t_begin + 0.2, 'obstacles would spawn before Geometry Dash starts'
+    last = max(o.arrival for o in OBS)
+    ok, when, widest = survivable(t_begin, last + 0.8)
+    print('clearable without a strike:', ok, '| searched to %.2fs | most states alive at once: %d' % (when, widest))
+    if ok and '--write' in sys.argv:
+        write(last + 1.0, first)

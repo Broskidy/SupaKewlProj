@@ -7,7 +7,23 @@ public enum OffbeatAttackType
     DirectionalBlock,
     Circle,
     Arrow,
-    PianoTile
+    PianoTile,
+    GdObstacle
+}
+
+// The Geometry Dash obstacles (your sprites).
+public enum OffbeatGdKind
+{
+    Spike,          // one full-size spike
+    TinySpike,      // a wide, low spike
+    LittleSpikes,   // a row of small spikes (Variant 0-2)
+    MediumSpikes,   // a cluster of tall spikes (Variant 0-2)
+    Block,          // solid; Size is how many tiles wide and tall
+    HalfBlock,      // half-height solid; Size.x is how many tiles wide
+    JumpPad,        // touch it to be launched high
+    JumpOrb,        // press W while touching it to jump again in mid-air
+    Pylon,          // touch the ball on top to be launched
+    Gap             // a hole in the floor; Size.x is how many tiles wide
 }
 
 public enum OffbeatMovementType
@@ -137,6 +153,19 @@ public class OffbeatAttack
              "to reach the bottom: the player must be on it at that moment. " +
              "Needs a Piano Board arena change to be active.")]
     [Range(0, 8)] public int pianoColumn;
+
+    [Header("Geometry Dash Obstacle")]
+    [Tooltip("What it is. StartTime is when it appears at the right edge; " +
+             "Duration is not used (it scrolls until it's off the left edge). " +
+             "Size is in tiles (a tile is one sprite) for Block, Half Block " +
+             "and Gap. Position.y is how many tiles it sits above the floor " +
+             "(for a Jump Orb: the height of its middle).")]
+    public OffbeatGdKind gdKind;
+
+    [Range(0, 2)] public int gdVariant;
+
+    [Tooltip("Hangs from the ceiling instead of standing on the floor.")]
+    public bool gdCeiling;
 }
 
 // A change to the arena's size and position. It snaps into place at `time`
@@ -165,6 +194,16 @@ public class OffbeatArenaChange
 
     [Range(2, 8)] public int pianoColumns = 4;
     [Range(2, 12)] public int pianoRows = 5;
+
+    [Header("Geometry Dash")]
+    [Tooltip("Turns the arena into a Geometry Dash strip: the player is a " +
+             "cube that stays in one place and jumps with W while obstacles " +
+             "scroll in from the right. A later change without this ticked " +
+             "ends it.")]
+    public bool geometryDash = false;
+
+    [Tooltip("How fast obstacles scroll, in world units per second.")]
+    public float gdSpeed = 6f;
 }
 
 [CreateAssetMenu(

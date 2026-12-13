@@ -86,7 +86,11 @@ public class OffbeatStagePlayer : MonoBehaviour
     // The Piano Tiles board, created the first time a change asks for it.
     private OffbeatPianoBoard pianoBoard;
     private OffbeatCombo combo;
+
+    // The Geometry Dash mode, created the first time a change asks for it.
+    private OffbeatGdMode gd;
     private bool pianoWarned;
+    private bool gdWarned;
 
     private readonly List<GameObject> activeAttacks =
         new List<GameObject>();
@@ -140,6 +144,9 @@ public class OffbeatStagePlayer : MonoBehaviour
             Destroy(pianoBoard.gameObject);
 
         OffbeatScore.OnSuccess -= OnScoreSuccess;
+
+        if (gd != null)
+            Destroy(gd.gameObject);
 
         PlayerHealth h = GetPlayerHealth();
 
@@ -371,6 +378,9 @@ public class OffbeatStagePlayer : MonoBehaviour
         if (combo != null)
             combo.ResetAndHide();
 
+        if (gd != null)
+            gd.End();
+
         // Rebuilt for the next stage, which may use different DDR sizes.
         if (receptorRow != null)
         {
@@ -495,6 +505,7 @@ public class OffbeatStagePlayer : MonoBehaviour
                         step.change.center + half);
 
                     UpdatePianoBoard(step.change);
+                    UpdateGeometryDash(step.change);
 
                     // A change with no blackout still gets the sound.
                     if (!(step.change.blackout &&
@@ -508,7 +519,8 @@ public class OffbeatStagePlayer : MonoBehaviour
             while (nextAttack < ordered.Count &&
                    ordered[nextAttack].startTime <= elapsed)
             {
-                SpawnAttack(ordered[nextAttack]);
+                SpawnAttack(ordered[nextAttack],
+                            elapsed - ordered[nextAttack].startTime);
                 nextAttack++;
             }
 
@@ -526,6 +538,26 @@ public class OffbeatStagePlayer : MonoBehaviour
         }
 
         stageRoutine = null;
+    }
+
+    // ------------------------------------------------------ geometry dash
+
+    // Starts or ends Geometry Dash to match the arena change that just
+    // happened (the player turns into the cube, or goes back to normal).
+    private void UpdateGeometryDash(OffbeatArenaChange change)
+    {
+        if (change.geometryDash)
+        {
+            if (gd == null)
+                gd = OffbeatGdMode.Create();
+
+            gd.Begin(arenaMin, arenaMax, player, GetPlayerHealth(),
+                     change.gdSpeed);
+        }
+        else if (gd != null && gd.IsActive)
+        {
+            gd.End();
+        }
     }
 
     // ---------------------------------------------------------- piano tiles
@@ -848,8 +880,23 @@ public class OffbeatStagePlayer : MonoBehaviour
                 Destroy(ts[i].gameObject);
     }
 
-    private void SpawnAttack(OffbeatAttack settings)
+    private void SpawnAttack(OffbeatAttack settings, float lateSeconds)
     {
+        if (settings.attackType == OffbeatAttackType.GdObstacle)
+        {
+            if (gd != null && gd.IsActive)
+                gd.Spawn(settings, Mathf.Max(0f, lateSeconds));
+            else if (!gdWarned)
+            {
+                gdWarned = true;
+                Debug.LogWarning(
+                    "Offbeat: a Geometry Dash obstacle was spawned but " +
+                    "Geometry Dash isn't on. Tick Geometry Dash on an arena change.");
+            }
+
+            return;
+        }
+
         if (settings.attackType == OffbeatAttackType.PianoTile)
         {
             SpawnPianoTile(settings);

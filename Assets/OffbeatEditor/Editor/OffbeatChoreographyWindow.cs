@@ -913,6 +913,22 @@ public class OffbeatChoreographyWindow : EditorWindow
         }
 
         if (selectedAttack.attackType ==
+            OffbeatAttackType.GdObstacle)
+        {
+            selectedAttack.gdKind =
+                (OffbeatGdKind)EditorGUILayout.EnumPopup(
+                    "GD Obstacle", selectedAttack.gdKind);
+
+            selectedAttack.gdVariant =
+                EditorGUILayout.IntSlider(
+                    "Variant (spike clusters)",
+                    selectedAttack.gdVariant, 0, 2);
+
+            selectedAttack.gdCeiling =
+                EditorGUILayout.Toggle(
+                    "Hangs From Ceiling", selectedAttack.gdCeiling);
+        }
+        else if (selectedAttack.attackType ==
             OffbeatAttackType.PianoTile)
         {
             selectedAttack.pianoColumn =
