@@ -40,6 +40,7 @@ public class OffbeatGdMode : MonoBehaviour
         public bool ceiling;
         public bool done;        // hurt the player / was used up
         public bool scored;
+        public float emit;
         public bool[] mask;      // hazards: which pixels of the sprite are solid
         public int maskW, maskH;
         public Vector2 circleOffset;   // orb / pylon ball, from the box centre
@@ -82,6 +83,21 @@ public class OffbeatGdMode : MonoBehaviour
     private SpriteRenderer[] backTiles;
 
     public bool IsActive { get { return active; } }
+
+    // Sparkles on jump pads and orbs.
+    private class Spark
+    {
+        public Transform t;
+        public SpriteRenderer sr;
+        public Vector2 pos, vel;
+        public float life, maxLife, ringGrow;
+        public Color colour;
+    }
+
+    private readonly List<Spark> sparks = new List<Spark>();
+    private Sprite sparkSprite, ringSprite;
+    private static readonly Color Pink = new Color(1f, 0.1f, 0.72f);
+    private static readonly Color Magenta = new Color(0.86f, 0.05f, 0.9f);
 
     public static OffbeatGdMode Create()
     {
@@ -143,6 +159,11 @@ public class OffbeatGdMode : MonoBehaviour
             if (o.root != null) Destroy(o.root);
 
         obstacles.Clear();
+
+        foreach (Spark sp in sparks)
+            if (sp.t != null) Destroy(sp.t.gameObject);
+
+        sparks.Clear();
 
         if (sceneryRoot != null)
             Destroy(sceneryRoot);
@@ -329,6 +350,8 @@ public class OffbeatGdMode : MonoBehaviour
             rotation -= 360f * dt;
 
         ApplyVisuals();
+        EmitIdleSparks(dt);
+        UpdateSparks(dt);
     }
 
     private void Step(float h, bool held)
@@ -488,6 +511,175 @@ public class OffbeatGdMode : MonoBehaviour
         vy = speed;
         grounded = false;
         OffbeatScore.Success();
+        TouchBurst(o);
+    }
+
+    // ------------------------------------------------------------ sparkles
+
+    private void EnsureSparkSprites()
+    {
+        if (sparkSprite == null)
+        {
+            // 3x3 plus-shaped star.
+            sparkSprite = MakeSprite(3, 3, delegate (int x, int ty)
+            {
+                bool on = (x == 1) || (ty == 1);
+                return on ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 0);
+            });
+        }
+
+        if (ringSprite == null)
+        {
+            // Two pixel thick ring, 32 px across.
+            ringSprite = MakeSprite(32, 32, delegate (int x, int ty)
+            {
+                float dx = x - 15.5f, dy = ty - 15.5f;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                return (d <= 15.6f && d >= 13.4f) ? new Color32(255, 255, 255, 255)
+                                                   : new Color32(0, 0, 0, 0);
+            });
+        }
+    }
+
+    private Spark NewSpark(Sprite sprite, Vector2 pos, Vector2 vel, float life,
+                           Color colour, float scale)
+    {
+        EnsureSparkSprites();
+
+        GameObject g = new GameObject("GD Spark");
+        g.transform.localScale = new Vector3(scale, scale, 1f);
+
+        Spark sp = new Spark();
+        sp.t = g.transform;
+        sp.sr = AddSpriteOn(g, sprite, -4);
+        sp.pos = pos;
+        sp.vel = vel;
+        sp.life = sp.maxLife = life;
+        sp.colour = colour;
+        sp.sr.color = colour;
+        sp.t.position = Snap(pos);
+        sparks.Add(sp);
+        return sp;
+    }
+
+    private SpriteRenderer AddSpriteOn(GameObject g, Sprite sprite, int order)
+    {
+        SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.sortingOrder = order;
+        sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+        OffbeatAttackSkin.AssignMaterial(
+            sr, sprite.texture, "gd_" + sprite.texture.GetHashCode());
+        return sr;
+    }
+
+    private static Vector3 Snap(Vector2 p)
+    {
+        return new Vector3(Mathf.Round(p.x * 24f) / 24f, Mathf.Round(p.y * 24f) / 24f, 0f);
+    }
+
+    private void EmitIdleSparks(float dt)
+    {
+        foreach (Obstacle o in obstacles)
+        {
+            bool pad = o.kind == OffbeatGdKind.JumpPad;
+            bool orb = o.kind == OffbeatGdKind.JumpOrb;
+
+            if ((!pad && !orb) || o.done || o.root == null)
+                continue;
+
+            if (o.x < arenaMin.x - 0.5f || o.x > arenaMax.x + 0.5f)
+                continue;
+
+            o.emit += dt * (pad ? 16f : 22f);
+
+            while (o.emit >= 1f)
+            {
+                o.emit -= 1f;
+                Vector2 centre = new Vector2(o.x, o.bottom + o.h * 0.5f);
+                Color c = Random.value < 0.4f ? Color.white : (Random.value < 0.5f ? Pink : Magenta);
+                float scale = Random.value < 0.5f ? 1f : 2f;
+
+                if (pad)
+                {
+                    // Sparks float up off the pad.
+                    Vector2 start = new Vector2(o.x + Random.Range(-0.3f, 0.3f), o.bottom + 0.2f);
+                    Vector2 vel = new Vector2(-scrollSpeed + Random.Range(-0.4f, 0.4f),
+                                              Random.Range(1.4f, 2.6f));
+                    NewSpark(sparkSprite, start, vel, Random.Range(0.45f, 0.8f), c, scale);
+                }
+                else
+                {
+                    // Stars are drawn in towards the middle of the orb.
+                    float a = Random.value * Mathf.PI * 2f;
+                    float r = Random.Range(0.6f, 0.85f);
+                    Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    float speed = Random.Range(0.9f, 1.4f);
+                    float life = (r - 0.15f) / speed;
+                    Vector2 vel = new Vector2(-scrollSpeed, 0f) - dir * speed;
+                    NewSpark(sparkSprite, centre + dir * r, vel, life, c, scale);
+                }
+            }
+        }
+    }
+
+    private void TouchBurst(Obstacle o)
+    {
+        if (o.kind != OffbeatGdKind.JumpPad && o.kind != OffbeatGdKind.JumpOrb)
+            return;
+
+        bool pad = o.kind == OffbeatGdKind.JumpPad;
+        Vector2 centre = new Vector2(o.x, pad ? o.bottom + 0.15f : o.bottom + o.h * 0.5f);
+
+        // Ring that swells and fades.
+        Spark ring = NewSpark(ringSprite, centre, new Vector2(-scrollSpeed, 0f), 0.3f,
+                              Color.white, 0.3f);
+        ring.ringGrow = pad ? 1.6f : 2.0f;
+
+        // Burst of stars.
+        int n = pad ? 16 : 20;
+
+        for (int i = 0; i < n; i++)
+        {
+            float a = pad ? Random.Range(0.15f, 0.85f) * Mathf.PI : Random.value * Mathf.PI * 2f;
+            Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            float speed = Random.Range(2.2f, 4.5f);
+            Color c = i % 3 == 0 ? Color.white : (i % 3 == 1 ? Pink : Magenta);
+            NewSpark(sparkSprite, centre, dir * speed + new Vector2(-scrollSpeed * 0.5f, 0f),
+                     Random.Range(0.35f, 0.6f), c, i % 2 == 0 ? 2f : 3f);
+        }
+    }
+
+    private void UpdateSparks(float dt)
+    {
+        for (int i = sparks.Count - 1; i >= 0; i--)
+        {
+            Spark sp = sparks[i];
+            sp.life -= dt;
+
+            if (sp.life <= 0f || sp.t == null)
+            {
+                if (sp.t != null) Destroy(sp.t.gameObject);
+                sparks.RemoveAt(i);
+                continue;
+            }
+
+            float k = sp.life / sp.maxLife;          // 1 -> 0
+            sp.pos += sp.vel * dt;
+            sp.vel *= (1f - 2.2f * dt);              // slows down; keeps scrolling roughly
+            sp.vel.x += -scrollSpeed * 2.2f * dt;
+
+            sp.t.position = Snap(sp.pos);
+            Color c = sp.colour;
+            c.a = Mathf.Clamp01(k * 2.2f);
+            sp.sr.color = c;
+
+            if (sp.ringGrow > 0f)
+            {
+                float s2 = Mathf.Lerp(sp.ringGrow, 0.3f, k);
+                sp.t.localScale = new Vector3(s2, s2, 1f);
+            }
+        }
     }
 
     private void Hurt()
