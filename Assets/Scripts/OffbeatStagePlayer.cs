@@ -733,8 +733,9 @@ public class OffbeatStagePlayer : MonoBehaviour
     // upward in pink and white; a miss drops in red.
     private void SpawnPianoShards(Vector3 centre, bool on)
     {
-        int stars = on ? 7 : 4;
-        int dots = on ? 9 : 5;
+        // Stars only (no square dots).
+        int stars = on ? 12 : 6;
+        int dots = 0;
         int n = stars + dots;
 
         Transform[] ts = new Transform[n];
@@ -765,7 +766,7 @@ public class OffbeatStagePlayer : MonoBehaviour
                 ? Random.Range(20f, 160f) * Mathf.Deg2Rad
                 : Random.Range(180f, 360f) * Mathf.Deg2Rad;
 
-            float speed = dot ? Random.Range(4f, 7.5f) : Random.Range(2.5f, 5f);
+            float speed = Random.Range(4.5f, 9f);
 
             ts[i] = g.transform;
             srs[i] = sr;
@@ -784,7 +785,7 @@ public class OffbeatStagePlayer : MonoBehaviour
         Transform[] ts, SpriteRenderer[] srs, Vector2[] vel,
         bool[] isDot, bool on)
     {
-        const float life = 0.42f;
+        const float life = 0.5f;
 
         // The twinkle colours: a hit flickers pink and white, a miss red
         // and dark red.
@@ -815,7 +816,7 @@ public class OffbeatStagePlayer : MonoBehaviour
                     continue;
 
                 // Slow down as they go; a miss also falls.
-                vel[i] *= Mathf.Max(0f, 1f - 3.2f * dt);
+                vel[i] *= Mathf.Max(0f, 1f - 1.8f * dt);
 
                 if (!on)
                     vel[i].y -= 14f * dt;
