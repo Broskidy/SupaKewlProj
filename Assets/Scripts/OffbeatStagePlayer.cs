@@ -731,7 +731,7 @@ public class OffbeatStagePlayer : MonoBehaviour
     private void SpawnPianoShards(Vector3 centre, bool on)
     {
         Vector2 size = pianoBoard.TileWorldSize;
-        float step = 6f / 24f;
+        float step = 10f / 24f;     // a shard is 10 pixels: about 15 per tile
 
         int cols = Mathf.Max(1, Mathf.RoundToInt(size.x / step));
         int rows = Mathf.Max(1, Mathf.RoundToInt(size.y / step));
@@ -766,10 +766,10 @@ public class OffbeatStagePlayer : MonoBehaviour
                 ts[i] = g.transform;
                 srs[i] = sr;
 
-                float vx = fx * 9f + Random.Range(-0.9f, 0.9f);
+                float vx = fx * 6f + Random.Range(-0.6f, 0.6f);
                 float vy = on
-                    ? Random.Range(2.5f, 6f) + (fy + 0.5f) * 2f
-                    : Random.Range(-1.5f, 1.5f);
+                    ? Random.Range(2f, 4.5f) + (fy + 0.5f) * 1.5f
+                    : Random.Range(-1f, 1f);
 
                 vel[i] = new Vector2(vx, vy);
                 i++;
@@ -782,8 +782,8 @@ public class OffbeatStagePlayer : MonoBehaviour
     private IEnumerator PianoShards(
         Transform[] ts, SpriteRenderer[] srs, Vector2[] vel)
     {
-        const float life = 0.6f;
-        const float fade = 0.25f;
+        const float life = 0.42f;
+        const float fade = 0.2f;
         const float gravity = -18f;
 
         float t = 0f;

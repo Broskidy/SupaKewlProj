@@ -106,7 +106,7 @@ public class OffbeatPianoBoard : MonoBehaviour
         return s;
     }
 
-    // A small chunk of a broken tile (6 x 6 pixels).
+    // A chunk of a broken tile (10 x 10 pixels, so a tile breaks into about 15).
     public Sprite ShardSprite(TileLook look)
     {
         Sprite s;
@@ -131,7 +131,7 @@ public class OffbeatPianoBoard : MonoBehaviour
                 break;
         }
 
-        const int n = 6;
+        const int n = 10;
         Color32[] px = new Color32[n * n];
 
         for (int ty = 0; ty < n; ty++)
