@@ -145,7 +145,7 @@ def run_substeps(state, t, held, keydown, near):
             elif k == 6:
                 if abs(x - PX) < TILE / 2 + half * 0.5 and bottom <= o.bottom + 6 / PPU + 0.02 and vy <= 0.5:
                     used.add(o.id); vy, grounded = PAD, False
-            elif k in (7, 8):
+            elif k == 7:
                 if k == 7:
                     cx, cy, r = x, o.bottom + o.h / 2, 0.30
                 else:
@@ -211,7 +211,7 @@ def build():
     add('Gap', s, tiles_w=2); add('Spike', s + 7); s += 14
     # E: pad and orb
     add('JumpPad', s); add('MediumSpikes', s + 5, variant=0); s += 14
-    add('Pylon', s); add('Block', s + 6, tiles_w=2, tiles_h=1); s += 14
+    add('Pylon', s); add('Pylon', s + 3, variant=0); add('Block', s + 6, tiles_w=2, tiles_h=1); s += 14
     add('JumpOrb', s, elev=1.6); add('Spike', s); s += 12
     # F: all together
     add('Spike', s); add('Block', s + 5); add('Gap', s + 11, tiles_w=2); s += 18

@@ -451,11 +451,7 @@ public class OffbeatGdMode : MonoBehaviour
                     Launch(o, padSpeed);
                 }
             }
-            else if (o.kind == OffbeatGdKind.Pylon)
-            {
-                if (TouchesCircle(o, half))
-                    Launch(o, padSpeed);
-            }
+            // Pylons are decoration only: nothing to do.
             else if (o.kind == OffbeatGdKind.JumpOrb)
             {
                 if (orbBuffer > 0f && TouchesCircle(o, half))

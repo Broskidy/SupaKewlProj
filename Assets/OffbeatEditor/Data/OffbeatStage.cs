@@ -22,7 +22,7 @@ public enum OffbeatGdKind
     HalfBlock,      // half-height solid; Size.x is how many tiles wide
     JumpPad,        // touch it to be launched high
     JumpOrb,        // press W while touching it to jump again in mid-air
-    Pylon,          // touch the ball on top to be launched
+    Pylon,          // decoration only, harmless
     Gap             // a hole in the floor; Size.x is how many tiles wide
 }
 
