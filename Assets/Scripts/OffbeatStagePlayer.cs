@@ -728,63 +728,72 @@ public class OffbeatStagePlayer : MonoBehaviour
         Destroy(g);
     }
 
+    // The landing burst: pixel stars and dots that fly out from the tile,
+    // twinkle between pink and white, and shrink in steps. A hit bursts
+    // upward in pink and white; a miss drops in red.
     private void SpawnPianoShards(Vector3 centre, bool on)
     {
-        Vector2 size = pianoBoard.TileWorldSize;
-        float step = 10f / 24f;     // a shard is 10 pixels: about 15 per tile
+        int stars = on ? 7 : 4;
+        int dots = on ? 9 : 5;
+        int n = stars + dots;
 
-        int cols = Mathf.Max(1, Mathf.RoundToInt(size.x / step));
-        int rows = Mathf.Max(1, Mathf.RoundToInt(size.y / step));
-
-        Sprite sprite = pianoBoard.ShardSprite(on
-            ? OffbeatPianoBoard.TileLook.Landed
-            : OffbeatPianoBoard.TileLook.Missed);
-
-        int n = cols * rows;
         Transform[] ts = new Transform[n];
         SpriteRenderer[] srs = new SpriteRenderer[n];
         Vector2[] vel = new Vector2[n];
+        bool[] isDot = new bool[n];
 
-        int i = 0;
+        Vector2 size = pianoBoard.TileWorldSize;
 
-        for (int r = 0; r < rows; r++)
+        for (int i = 0; i < n; i++)
         {
-            for (int c = 0; c < cols; c++)
-            {
-                float fx = (c + 0.5f) / cols - 0.5f;       // -0.5 .. 0.5
-                float fy = 0.5f - (r + 0.5f) / rows;       // top .. bottom
+            bool dot = i >= stars;
+            isDot[i] = dot;
 
-                GameObject g = new GameObject("Piano Shard");
-                g.transform.position = centre +
-                    new Vector3(fx * size.x, fy * size.y, 0f);
+            GameObject g = new GameObject("Piano Spark");
 
-                SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
-                sr.sprite = sprite;
-                sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
-                sr.sortingOrder = -3;
+            // Start somewhere inside the tile.
+            g.transform.position = centre + new Vector3(
+                Random.Range(-0.4f, 0.4f) * size.x,
+                Random.Range(-0.4f, 0.4f) * size.y, 0f);
 
-                ts[i] = g.transform;
-                srs[i] = sr;
+            SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
+            sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+            sr.sortingOrder = -3;
 
-                float vx = fx * 6f + Random.Range(-0.6f, 0.6f);
-                float vy = on
-                    ? Random.Range(2f, 4.5f) + (fy + 0.5f) * 1.5f
-                    : Random.Range(-1f, 1f);
+            // Mostly upward for a hit, spread out sideways.
+            float angle = on
+                ? Random.Range(20f, 160f) * Mathf.Deg2Rad
+                : Random.Range(180f, 360f) * Mathf.Deg2Rad;
 
-                vel[i] = new Vector2(vx, vy);
-                i++;
-            }
+            float speed = dot ? Random.Range(4f, 7.5f) : Random.Range(2.5f, 5f);
+
+            ts[i] = g.transform;
+            srs[i] = sr;
+            vel[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed;
+            srs[i].sprite = pianoBoard.Spark(
+                dot ? 3 : 7,
+                on ? OffbeatPianoBoard.SparkColour.Pink
+                   : OffbeatPianoBoard.SparkColour.Red,
+                dot);
         }
 
-        StartCoroutine(PianoShards(ts, srs, vel));
+        StartCoroutine(PianoSparks(ts, srs, vel, isDot, on));
     }
 
-    private IEnumerator PianoShards(
-        Transform[] ts, SpriteRenderer[] srs, Vector2[] vel)
+    private IEnumerator PianoSparks(
+        Transform[] ts, SpriteRenderer[] srs, Vector2[] vel,
+        bool[] isDot, bool on)
     {
         const float life = 0.42f;
-        const float fade = 0.2f;
-        const float gravity = -18f;
+
+        // The twinkle colours: a hit flickers pink and white, a miss red
+        // and dark red.
+        OffbeatPianoBoard.SparkColour a = on
+            ? OffbeatPianoBoard.SparkColour.Pink
+            : OffbeatPianoBoard.SparkColour.Red;
+        OffbeatPianoBoard.SparkColour b = on
+            ? OffbeatPianoBoard.SparkColour.White
+            : OffbeatPianoBoard.SparkColour.Ember;
 
         float t = 0f;
 
@@ -793,16 +802,41 @@ public class OffbeatStagePlayer : MonoBehaviour
             float dt = Time.deltaTime;
             t += dt;
 
-            float alpha = Mathf.Clamp01((life - t) / fade);
+            float k = t / life;
+            bool flick = Mathf.FloorToInt(t / 0.06f) % 2 == 0;
+            OffbeatPianoBoard.SparkColour colour = flick ? a : b;
+
+            // Stars shrink 7 -> 5 -> 3 pixels; dots vanish near the end.
+            int starSize = k < 0.5f ? 7 : (k < 0.8f ? 5 : 3);
 
             for (int i = 0; i < ts.Length; i++)
             {
                 if (ts[i] == null)
                     continue;
 
-                vel[i].y += gravity * dt;
-                ts[i].position += new Vector3(vel[i].x * dt, vel[i].y * dt, 0f);
-                srs[i].color = new Color(1f, 1f, 1f, alpha);
+                // Slow down as they go; a miss also falls.
+                vel[i] *= Mathf.Max(0f, 1f - 3.2f * dt);
+
+                if (!on)
+                    vel[i].y -= 14f * dt;
+
+                Vector3 p = ts[i].position +
+                    new Vector3(vel[i].x * dt, vel[i].y * dt, 0f);
+
+                // Snap to the pixel grid so they move like pixel art.
+                p.x = Mathf.Round(p.x * 24f) / 24f;
+                p.y = Mathf.Round(p.y * 24f) / 24f;
+                ts[i].position = p;
+
+                if (isDot[i])
+                {
+                    srs[i].enabled = k < 0.75f;
+                    srs[i].sprite = pianoBoard.Spark(3, colour, true);
+                }
+                else
+                {
+                    srs[i].sprite = pianoBoard.Spark(starSize, colour, false);
+                }
             }
 
             yield return null;

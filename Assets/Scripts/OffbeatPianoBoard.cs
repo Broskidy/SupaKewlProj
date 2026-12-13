@@ -39,8 +39,8 @@ public class OffbeatPianoBoard : MonoBehaviour
     private readonly Dictionary<TileLook, Sprite> tileSprites =
         new Dictionary<TileLook, Sprite>();
     private readonly List<Object> owned = new List<Object>();
-    private readonly Dictionary<TileLook, Sprite> shardSprites =
-        new Dictionary<TileLook, Sprite>();
+    private readonly Dictionary<string, Sprite> sparkSprites =
+        new Dictionary<string, Sprite>();
     private Sprite beamSprite;
 
     private Vector2 min;
@@ -106,59 +106,95 @@ public class OffbeatPianoBoard : MonoBehaviour
         return s;
     }
 
-    // A chunk of a broken tile (10 x 10 pixels, so a tile breaks into about 15).
-    public Sprite ShardSprite(TileLook look)
+    public enum SparkColour
     {
+        Pink,
+        White,
+        Red,
+        Ember
+    }
+
+    // Pixel-art sparkles for the landing burst: plus-shaped stars (7, 5 and 3
+    // pixels across) and little square dots. Drawn with hard pixels, and
+    // they get smaller by swapping to the next size down, never by scaling.
+    public Sprite Spark(int size, SparkColour colour, bool dot)
+    {
+        string key = (dot ? "dot" : "star") + size + "_" + colour;
         Sprite s;
 
-        if (shardSprites.TryGetValue(look, out s) && s != null)
+        if (sparkSprites.TryGetValue(key, out s) && s != null)
             return s;
 
-        Color32 outline, fill, light;
+        Color32 main, core;
 
-        switch (look)
+        switch (colour)
         {
-            case TileLook.Missed:
-                outline = new Color32(70, 8, 8, 255);
-                fill = new Color32(214, 40, 40, 255);
-                light = new Color32(255, 130, 130, 255);
+            case SparkColour.White:
+                main = new Color32(255, 255, 255, 255);
+                core = new Color32(255, 190, 238, 255);
+                break;
+
+            case SparkColour.Red:
+                main = new Color32(240, 50, 50, 255);
+                core = new Color32(255, 200, 150, 255);
+                break;
+
+            case SparkColour.Ember:
+                main = new Color32(150, 20, 20, 255);
+                core = new Color32(240, 50, 50, 255);
                 break;
 
             default:
-                outline = new Color32(96, 96, 108, 255);
-                fill = new Color32(190, 190, 200, 255);
-                light = new Color32(250, 250, 255, 255);
+                main = new Color32(255, 26, 184, 255);
+                core = new Color32(255, 255, 255, 255);
                 break;
         }
 
-        const int n = 10;
-        Color32[] px = new Color32[n * n];
+        Color32[] px = new Color32[size * size];
+        int mid = size / 2;
 
-        for (int ty = 0; ty < n; ty++)
+        for (int ty = 0; ty < size; ty++)
         {
-            for (int x = 0; x < n; x++)
+            for (int x = 0; x < size; x++)
             {
-                Color32 c = fill;
+                int dx = Mathf.Abs(x - mid);
+                int dy = Mathf.Abs(ty - mid);
 
-                if (x == 0 || ty == 0 || x == n - 1 || ty == n - 1)
-                    c = outline;
-                else if (x == 1 || ty == 1)
-                    c = light;
+                bool on;
 
-                px[(n - 1 - ty) * n + x] = c;
+                if (dot)
+                {
+                    on = true;
+                }
+                else
+                {
+                    // A plus, thickened round the middle:
+                    // the arms are 1 pixel thick, the middle 3 x 3.
+                    on = (dx == 0 || dy == 0) || (dx <= 1 && dy <= 1 && size >= 5);
+                }
+
+                Color32 c = new Color32(0, 0, 0, 0);
+
+                if (on)
+                {
+                    bool centre = dot ? false : (size >= 7 ? (dx <= 1 && dy <= 1) : (dx == 0 && dy == 0));
+                    c = centre ? core : main;
+                }
+
+                px[(size - 1 - ty) * size + x] = c;
             }
         }
 
-        Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
         tex.filterMode = FilterMode.Point;
         tex.SetPixels32(px);
         tex.Apply();
         owned.Add(tex);
 
-        s = Sprite.Create(tex, new Rect(0, 0, n, n),
+        s = Sprite.Create(tex, new Rect(0, 0, size, size),
                           new Vector2(0.5f, 0.5f), PixelsPerUnit);
         owned.Add(s);
-        shardSprites[look] = s;
+        sparkSprites[key] = s;
         return s;
     }
 
@@ -203,7 +239,7 @@ public class OffbeatPianoBoard : MonoBehaviour
 
         // New board size means new tile sprites.
         tileSprites.Clear();
-        shardSprites.Clear();
+        sparkSprites.Clear();
         tileW = Mathf.Max(8, Mathf.RoundToInt(ColumnWidth * PixelsPerUnit) - 4);
         tileH = Mathf.Max(8, Mathf.RoundToInt(RowHeight * PixelsPerUnit) - 4);
 
