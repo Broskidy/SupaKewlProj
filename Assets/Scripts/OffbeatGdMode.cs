@@ -662,6 +662,13 @@ public class OffbeatGdMode : MonoBehaviour
         sr.flipY = flipY;
         sr.sortingOrder = order;
         sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+
+        // This project's sprites need their own material per texture,
+        // otherwise runtime-made sprites all show the wrong picture.
+        if (sprite != null && sprite.texture != null)
+            OffbeatAttackSkin.AssignMaterial(
+                sr, sprite.texture, "gd_" + sprite.texture.GetInstanceID());
+
         return sr;
     }
 
