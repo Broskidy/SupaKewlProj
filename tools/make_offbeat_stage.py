@@ -52,7 +52,7 @@ def arena_change(label, step, cx, cy, w, h):
 
 
 
-def arrow(name, tb, axis, lane, direction, speed):
+def arrow(name, tb, axis, lane, direction, speed, facing=0, ddr_lane=0):
     """axis 'h' = travels left/right along y=lane; 'v' = travels up/down along x=lane.
     direction +1 = towards +x / +y.  It crosses the arena middle exactly on tb."""
     ext = 7.2 if axis == 'h' else 4.4
@@ -62,7 +62,24 @@ def arrow(name, tb, axis, lane, direction, speed):
     p1 = (b, lane) if axis == 'h' else (lane, b)
     start = tb - ext / speed
     ATT.append(dict(kind='arrow', name=name, start=start, dur=2 * ext / speed, speed=speed,
-                    p0=p0, p1=p1, tb=tb))
+                    p0=p0, p1=p1, tb=tb, facing=facing, ddr=ddr_lane))
+
+
+# ---- DDR lanes: four tight lanes, arrows rise to the grey arrow row and vanish with a flash.
+# Same numbers as OffbeatReceptorRow.cs.  Lane 0..3 = left, down, up, right.
+REC_PITCH = 1.2
+REC_TOP_INSET = 0.75
+FACING = [2, 3, 1, 4]            # OffbeatArrowFacing: Up=1 Left=2 Down=3 Right=4
+
+
+def ddr(name, tb, lane, speed=5.5, cx=0.0, top=3.5, bottom=-3.5):
+    """A lane arrow that reaches its grey arrow exactly on tb."""
+    x = cx + (lane - 1.5) * REC_PITCH
+    y0 = bottom - 0.2
+    y1 = top - REC_TOP_INSET
+    L = y1 - y0
+    ATT.append(dict(kind='arrow', name=name, start=tb - L / speed, dur=L / speed, speed=speed,
+                    p0=(x, y0), p1=(x, y1), tb=tb, facing=FACING[lane], ddr=lane + 1))
 
 
 def orb(name, tb, x, y, lead=1.4, color=1, r=ORB_R):
@@ -216,6 +233,26 @@ ARENA_PLAN = [
     ('Back to normal', 16 + 64 * 10, 0.0, 0.0, 12.0, 7.0),
 ]
 
+def DDR_DEMO(base=16):
+    """Short DDR test: a slow lane walk, an 8th-note run with jumps, then a jump chain."""
+    # A: one arrow per beat, walking across the lanes
+    for k in range(16):
+        ddr('DDR A %d' % k, T(base + 4 * k), k % 4)
+    # B: 8th notes, there and back, with a two-lane jump at the end of each run
+    b = base + 64
+    for g in range(4):
+        for i, lane in enumerate([0, 1, 2, 3, 3, 2, 1]):
+            ddr('DDR B %d.%d' % (g, i), T(b + 16 * g + 2 * i), lane, 6.0)
+        ddr('DDR B %d.j1' % g, T(b + 16 * g + 14), 0, 6.0)
+        ddr('DDR B %d.j2' % g, T(b + 16 * g + 14), 3, 6.0)
+    # C: jump chain on the beat, outer pair then inner pair
+    c = base + 128
+    for k in range(8):
+        for lane in ((0, 3) if k % 2 == 0 else (1, 2)):
+            ddr('DDR C %d.%d' % (k, lane), T(c + 4 * k), lane, 6.0)
+    return T(c + 4 * 8)
+
+
 PHRASES = [P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14]
 PHRASE_START = lambda m: 16 + 64 * m
 
@@ -230,6 +267,18 @@ def build():
     for lab, step, cx, cy, w, h in ARENA_PLAN:
         arena_change(lab, step, cx, cy, w, h)
     ARENA.sort(key=lambda a: a['time'])
+
+
+def build_ddr():
+    global SONG_END
+    ATT.clear()
+    ARENA.clear()
+    end = DDR_DEMO(16)
+    SONG_END = end + 2.0
+    # the four tight lanes fill a 5.4-wide arena (so the sides are not a safe zone)
+    arena_change('DDR lanes fill the arena', 0, 0.0, 0.0, 5.4, 7.0)
+    ATT.sort(key=lambda a: a['start'])
+    return SONG_END
 
 
 # --------------------------------------------------------------- fairness
@@ -395,7 +444,8 @@ def entry(a):
         s.append('    safeSide: 0')
         s.append('    circleRadius: 1')
         s.append('    color: 0')
-        s.append('    arrowFacing: 0')
+        s.append('    arrowFacing: %d' % a.get('facing', 0))
+        s.append('    ddrLaneNumber: %d' % a.get('ddr', 0))
     else:
         s.append('  - attackName: %s' % a['name'])
         s.append('    attackType: 1')
@@ -419,10 +469,12 @@ def entry(a):
         s.append('    circleRadius: %s' % f(a['r']))
         s.append('    color: %d' % a['color'])
         s.append('    arrowFacing: 0')
+        s.append('    ddrLaneNumber: 0')
     return '\n'.join(s)
 
 
-def write():
+def write(out=None, name='Offbeat Theme', asset='Stage 02 - Offbeat Theme', length=140.9, music=True):
+    out = out or OUT
     # re-use the script guid already used by the existing stage assets
     ref = open(os.path.join(ROOT, 'Assets/OffbeatEditor/BattleStages/Stage 01 - Introduction.asset')).read()
     guid = [l for l in ref.splitlines() if 'm_Script' in l][0].split('guid: ')[1].split(',')[0]
@@ -438,11 +490,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: GUID, type: 3}
-  m_Name: Stage 02 - Offbeat Theme
+  m_Name: ASSET
   m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
-  stageName: Offbeat Theme
-  stageLength: 140.9
-  musicResource: Music/OffbeatTheme
+  stageName: NAME
+  stageLength: LENGTH
+  musicResource: MUSIC
   musicOffset: 0
 ARENA_BLOCK  attacks:
 '''.replace('GUID', guid)
@@ -452,13 +504,22 @@ ARENA_BLOCK  attacks:
             % (a['label'], f(a['time']), f(a['cx']), f(a['cy']), f(a['w']), f(a['h'])) for a in ARENA)
     else:
         ab = '  arenaChanges: []\n'
-    head = head.replace('ARENA_BLOCK', ab)
+    head = head.replace('ARENA_BLOCK', ab).replace('ASSET', asset).replace('NAME', name)
+    head = head.replace('LENGTH', '%.1f' % length).replace('MUSIC', 'Music/OffbeatTheme' if music else '')
     body = '\n'.join(entry(a) for a in ATT) + '\n'
-    open(OUT, 'w').write(head + body)
-    print('wrote', OUT, len(ATT), 'attacks')
+    open(out, 'w').write(head + body)
+    print('wrote', out, len(ATT), 'attacks')
 
 
 if __name__ == '__main__':
+    if '--ddr' in sys.argv:
+        length = build_ddr()
+        print('DDR demo: %d arrows, %.1f s' % (len(ATT), length))
+        check()
+        if '--write' in sys.argv:
+            write(os.path.join(ROOT, 'Assets/OffbeatEditor/BattleStages/Stage 03 - DDR Test.asset'),
+                  'DDR Test', 'Stage 03 - DDR Test', length)
+        sys.exit(0)
     build()
     nA = sum(a['kind'] == 'arrow' for a in ATT)
     print('attacks:', len(ATT), '(arrows %d, orbs %d)' % (nA, len(ATT) - nA))

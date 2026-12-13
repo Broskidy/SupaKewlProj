@@ -113,6 +113,12 @@ public class OffbeatAttack
     [Header("Sprite")]
     public OffbeatAttackColor color;
     public OffbeatArrowFacing arrowFacing;
+
+    [Header("DDR Lane Arrow")]
+    [Tooltip("0 = a normal arrow. 1-4 = a DDR lane arrow (1 left, 2 down, " +
+             "3 up, 4 right): the grey arrow row appears and the matching " +
+             "grey arrow flashes when this arrow reaches the end of its path.")]
+    [Range(0, 4)] public int ddrLaneNumber;
 }
 
 // A change to the arena's size and position. It snaps into place at `time`

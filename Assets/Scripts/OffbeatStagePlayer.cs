@@ -62,6 +62,10 @@ public class OffbeatStagePlayer : MonoBehaviour
     private Vector2 baseArenaMax;
     private OffbeatArenaFrame arenaFrame;
 
+    // The grey arrow row at the top, created the first time a DDR lane
+    // arrow is spawned.
+    private OffbeatReceptorRow receptorRow;
+
     private Coroutine stageRoutine;
 
     private readonly List<GameObject> activeAttacks =
@@ -86,6 +90,9 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (receptorRow != null)
+            Destroy(receptorRow.gameObject);
+
         if (arenaMask != null)
             Destroy(arenaMask.gameObject);
 
@@ -160,6 +167,9 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         arenaFrame.Apply(min, max);
 
+        if (receptorRow != null)
+            receptorRow.Place(min, max);
+
         if (player == null)
             return;
 
@@ -217,6 +227,9 @@ public class OffbeatStagePlayer : MonoBehaviour
             musicSource.Stop();
 
         ApplyArena(baseArenaMin, baseArenaMax);
+
+        if (receptorRow != null)
+            receptorRow.HideNow();
 
         foreach (GameObject attack in activeAttacks)
         {
@@ -359,7 +372,40 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         activeAttacks.Add(instance);
 
+        if (settings.attackType == OffbeatAttackType.Arrow &&
+            settings.ddrLaneNumber > 0)
+            PrepareReceptors(settings);
+
         StartCoroutine(RunAttack(instance, settings));
+    }
+
+    // DDR lane arrows: make sure the grey arrow row exists and stays on
+    // screen until the arrow has reached it.
+    private void PrepareReceptors(OffbeatAttack settings)
+    {
+        if (receptorRow == null)
+        {
+            receptorRow = OffbeatReceptorRow.Create();
+
+            if (receptorRow != null)
+                receptorRow.Place(arenaMin, arenaMax);
+        }
+
+        if (receptorRow == null)
+            return;
+
+        float travel = 0f;
+
+        if (settings.straightPath != null &&
+            settings.straightPath.Count >= 2 &&
+            settings.movementSpeed > 0f)
+        {
+            travel = Vector2.Distance(
+                settings.straightPath[0],
+                settings.straightPath[1]) / settings.movementSpeed;
+        }
+
+        receptorRow.KeepVisibleFor(travel + 1.2f);
     }
 
     // Hands control of the spawned attack to the stage player, so the
@@ -619,6 +665,16 @@ public class OffbeatStagePlayer : MonoBehaviour
                 if (health != null)
                     health.StartRecoveryBoost(greenCircleBoostSeconds);
             }
+        }
+
+        // A DDR lane arrow that made it to the end of its path: flash its
+        // grey arrow, like a perfect hit.
+        if (instance != null &&
+            settings.attackType == OffbeatAttackType.Arrow &&
+            settings.ddrLaneNumber > 0 &&
+            receptorRow != null)
+        {
+            receptorRow.Flash(settings.ddrLaneNumber - 1);
         }
 
         if (instance != null)
