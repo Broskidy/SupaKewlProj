@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.Events;
 
 // Three strikes, and the next hit defeats you. Every hit adds a strike. A strike
-// wears off by itself after strikeRecoverySeconds seconds, and green
-// Osu circles make strikes wear off faster for a while when you land them.
+// wears off by itself after strikeRecoverySeconds seconds. (The old green
+// circle recovery boost is no longer used.)
 public class PlayerHealth : MonoBehaviour
 {
     [Header("Strikes")]

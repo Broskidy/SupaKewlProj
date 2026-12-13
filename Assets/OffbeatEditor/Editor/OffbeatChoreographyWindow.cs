@@ -893,6 +893,10 @@ public class OffbeatChoreographyWindow : EditorWindow
             selectedAttack.safeSide =
                 (OffbeatBlockSide)EditorGUILayout.EnumPopup(
                     "Safe Side", selectedAttack.safeSide);
+
+            selectedAttack.anyDirection =
+                EditorGUILayout.Toggle(
+                    "Any Direction", selectedAttack.anyDirection);
         }
 
         if (selectedAttack.attackType ==
@@ -901,6 +905,11 @@ public class OffbeatChoreographyWindow : EditorWindow
             selectedAttack.circleRadius =
                 EditorGUILayout.FloatField(
                     "Circle Radius", selectedAttack.circleRadius);
+
+            selectedAttack.colourSeconds =
+                EditorGUILayout.FloatField(
+                    "Colour Seconds (red/blue, 0 = 6)",
+                    selectedAttack.colourSeconds);
         }
 
         if (selectedAttack.attackType ==

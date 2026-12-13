@@ -107,8 +107,18 @@ public class OffbeatAttack
     [Header("Directional Block")]
     public OffbeatBlockSide safeSide;
 
+    [Tooltip("The block can be cut from any side (the side the player " +
+             "first touches is the side they cut in from). Use with the " +
+             "no-direction block pictures.")]
+    public bool anyDirection;
+
     [Header("Circle")]
     public float circleRadius = 1f;
+
+    [Tooltip("Red and blue circles only (with Player Colours on): how many " +
+             "seconds the player keeps the colour after landing it. " +
+             "0 = the default (6 seconds).")]
+    [Min(0f)] public float colourSeconds;
 
     [Header("Sprite")]
     public OffbeatAttackColor color;
@@ -160,6 +170,12 @@ public class OffbeatStage : ScriptableObject
              "Positive = attacks come later, negative = earlier. " +
              "Use this if the attacks feel a hair early or late.")]
     public float musicOffset = 0f;
+
+    [Header("Colours")]
+    [Tooltip("Turns on the red/blue colour system: landing a red or blue " +
+             "circle turns the player that colour, and red/blue blocks " +
+             "give a strike unless the player is the same colour.")]
+    public bool playerColours = false;
 
     [Header("DDR Lanes")]
     [Tooltip("Distance between the four DDR lane centres.")]

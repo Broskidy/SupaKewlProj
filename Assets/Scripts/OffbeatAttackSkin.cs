@@ -278,6 +278,17 @@ public static class OffbeatAttackSkin
 
     // ------------------------------------------------------------ blocks
 
+    private static BlockSide ToBlockSide(OffbeatBlockSide side)
+    {
+        switch (side)
+        {
+            case OffbeatBlockSide.Bottom: return BlockSide.Bottom;
+            case OffbeatBlockSide.Left: return BlockSide.Left;
+            case OffbeatBlockSide.Right: return BlockSide.Right;
+            default: return BlockSide.Top;
+        }
+    }
+
     private static void SkinBlock(
         GameObject instance, OffbeatAttack s)
     {
@@ -285,7 +296,8 @@ public static class OffbeatAttackSkin
             (s.color == OffbeatAttackColor.Blue ||
              s.color == OffbeatAttackColor.Green) ? "blue" : "red";
 
-        Sprite sprite = Get("block_" + colour);
+        Sprite sprite = Get(
+            (s.anyDirection ? "block_any_" : "block_") + colour);
         if (sprite == null) return;
 
         // The block's own square is hidden. The side hitboxes keep
@@ -323,14 +335,11 @@ public static class OffbeatAttackSkin
         OffbeatBlockSplit split = skin.AddComponent<OffbeatBlockSplit>();
         split.Initialize(sprite);
 
-        float angle = 0f;
-
-        switch (s.safeSide)
-        {
-            case OffbeatBlockSide.Right: angle = -90f; break;
-            case OffbeatBlockSide.Bottom: angle = 180f; break;
-            case OffbeatBlockSide.Left: angle = 90f; break;
-        }
+        // A block that can be cut from any side is turned later, when the
+        // player first touches it.
+        float angle = s.anyDirection
+            ? 0f
+            : DirectionalBlock.SkinAngle(ToBlockSide(s.safeSide));
 
         skin.transform.localRotation = Quaternion.Euler(0, 0, angle);
     }

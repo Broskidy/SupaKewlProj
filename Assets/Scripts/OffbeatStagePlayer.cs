@@ -36,9 +36,6 @@ public class OffbeatStagePlayer : MonoBehaviour
     [Tooltip("Damage dealt when the player is outside a circle when it ends.")]
     public int circleFailureDamage = 1;
 
-    [Tooltip("How many seconds strikes wear off faster after a " +
-             "green circle is landed.")]
-    public float greenCircleBoostSeconds = 5f;
     public UnityEvent onCircleFailure;
 
     [Header("Music")]
@@ -310,6 +307,14 @@ public class OffbeatStagePlayer : MonoBehaviour
         if (blackout != null)
             blackout.HideNow();
 
+        if (player != null)
+        {
+            PlayerColour colour = player.GetComponent<PlayerColour>();
+
+            if (colour != null)
+                colour.Clear();
+        }
+
         // Rebuilt for the next stage, which may use different DDR sizes.
         if (receptorRow != null)
         {
@@ -558,6 +563,20 @@ public class OffbeatStagePlayer : MonoBehaviour
                 Mathf.Max(0.1f, settings.duration - 0.1f);
             block.moves = false;
             block.playerHealth = GetPlayerHealth();
+            block.anyDirection = settings.anyDirection;
+
+            // With colours on, the block can only be cut by a player of the
+            // block's colour (the same red/blue the picture uses).
+            if (stage != null && stage.playerColours)
+            {
+                block.requiredPaint =
+                    (settings.color == OffbeatAttackColor.Blue ||
+                     settings.color == OffbeatAttackColor.Green)
+                        ? PlayerPaint.Blue
+                        : PlayerPaint.Red;
+
+                GetPlayerColour();   // make sure it exists and is counting
+            }
         }
 
         // Arrows: the stage player moves them along the editor path,
@@ -788,13 +807,18 @@ public class OffbeatStagePlayer : MonoBehaviour
                 if (onCircleFailure != null)
                     onCircleFailure.Invoke();
             }
-            else if (IsGreen(settings))
+            else if (stage != null && stage.playerColours)
             {
-                // Landing a green circle speeds up strike recovery for a while.
-                PlayerHealth health = GetPlayerHealth();
+                // Landing a red or blue circle turns the player that colour.
+                PlayerPaint paint = PaintOf(settings.color);
 
-                if (health != null)
-                    health.StartRecoveryBoost(greenCircleBoostSeconds);
+                if (paint != PlayerPaint.Purple)
+                {
+                    PlayerColour colour = GetPlayerColour();
+
+                    if (colour != null)
+                        colour.Absorb(paint, settings.colourSeconds);
+                }
             }
         }
 
@@ -814,11 +838,27 @@ public class OffbeatStagePlayer : MonoBehaviour
         activeAttacks.Remove(instance);
     }
 
-    // Circles with no colour set count as green (the default look).
-    private bool IsGreen(OffbeatAttack settings)
+    // Red and blue circles give the player a colour. Green, yellow and
+    // circles with no colour set give nothing.
+    private static PlayerPaint PaintOf(OffbeatAttackColor c)
     {
-        return settings.color == OffbeatAttackColor.Green ||
-               settings.color == OffbeatAttackColor.Auto;
+        if (c == OffbeatAttackColor.Red) return PlayerPaint.Red;
+        if (c == OffbeatAttackColor.Blue) return PlayerPaint.Blue;
+        return PlayerPaint.Purple;
+    }
+
+    // The player's colour. Added the first time it's needed.
+    private PlayerColour GetPlayerColour()
+    {
+        if (player == null)
+            return null;
+
+        PlayerColour colour = player.GetComponent<PlayerColour>();
+
+        if (colour == null)
+            colour = player.gameObject.AddComponent<PlayerColour>();
+
+        return colour;
     }
 
     private float GetTravelTime(float length, float speed)

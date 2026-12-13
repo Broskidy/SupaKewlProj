@@ -25,6 +25,15 @@ public class DirectionalBlock : MonoBehaviour
     public float interactionDuration = 3f;
     public int damage = 1;
 
+    [Header("Colour")]
+    [Tooltip("The colour the player must be to cut this block. Purple " +
+             "means any colour works (the colour system is off).")]
+    public PlayerPaint requiredPaint = PlayerPaint.Purple;
+
+    [Tooltip("The block can be cut from any side. The side the player " +
+             "first touches becomes the side they cut in from.")]
+    public bool anyDirection = false;
+
     [Header("Player Reference")]
     public PlayerHealth playerHealth;
 
@@ -50,6 +59,7 @@ public class DirectionalBlock : MonoBehaviour
     private Rigidbody2D rb;
     private OffbeatBlockSplit split;
     private Transform playerTransform;
+    private PlayerColour playerColour;
     private float playerRadius = 0.15f;
 
     void Awake()
@@ -68,6 +78,7 @@ public class DirectionalBlock : MonoBehaviour
         if (player != null)
         {
             playerTransform = player.transform;
+            playerColour = player.GetComponent<PlayerColour>();
 
             CircleCollider2D circle = player.GetComponent<CircleCollider2D>();
 
@@ -188,6 +199,18 @@ public class DirectionalBlock : MonoBehaviour
         }
     }
 
+    // How far the block's picture is turned so the safe side is at the top.
+    public static float SkinAngle(BlockSide side)
+    {
+        switch (side)
+        {
+            case BlockSide.Right: return -90f;
+            case BlockSide.Bottom: return 180f;
+            case BlockSide.Left: return 90f;
+            default: return 0f;
+        }
+    }
+
     // The block's picture is turned so the safe side is at the top. This
     // turns a sideways position into the picture's own left/right.
     private float SkinSide(float lateral)
@@ -226,9 +249,40 @@ public class DirectionalBlock : MonoBehaviour
             if (!touching)
                 return;
 
+            // A coloured block can only be cut by a player of its colour.
+            if (requiredPaint != PlayerPaint.Purple)
+            {
+                PlayerPaint now = playerColour != null
+                    ? playerColour.Current
+                    : PlayerPaint.Purple;
+
+                if (now != requiredPaint)
+                {
+                    Fail("WRONG COLOUR! Needed " + requiredPaint +
+                         ", was " + now);
+                    return;
+                }
+            }
+
             // First contact. It has to be on the safe side, with the
             // whole body inside the width of the block.
             BlockSide contact = SideOf(local);
+
+            // A block that can be cut from any side: wherever the player
+            // touches first is the side they cut in from.
+            if (anyDirection)
+            {
+                safeSide = contact;
+
+                if (split != null)
+                    split.transform.localRotation =
+                        Quaternion.Euler(0f, 0f, SkinAngle(safeSide));
+
+                // The notch-side maths above was done for the old side.
+                Axes(local, out axial, out lateral, out length,
+                     out halfWidth);
+                corridor = halfWidth - playerRadius;
+            }
 
             if (contact != safeSide)
             {
