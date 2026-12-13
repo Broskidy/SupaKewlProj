@@ -14,7 +14,8 @@ public class OffbeatPianoBoard : MonoBehaviour
     {
         Black,
         Landed,
-        Missed
+        Missed,
+        Flash        // the white flash for the first instant after landing
     }
 
     // Pixels per world unit: the same as the sprites.
@@ -38,6 +39,9 @@ public class OffbeatPianoBoard : MonoBehaviour
     private readonly Dictionary<TileLook, Sprite> tileSprites =
         new Dictionary<TileLook, Sprite>();
     private readonly List<Object> owned = new List<Object>();
+    private readonly Dictionary<TileLook, Sprite> shardSprites =
+        new Dictionary<TileLook, Sprite>();
+    private Sprite beamSprite;
 
     private Vector2 min;
     private Vector2 max;
@@ -102,6 +106,89 @@ public class OffbeatPianoBoard : MonoBehaviour
         return s;
     }
 
+    // A small chunk of a broken tile (6 x 6 pixels).
+    public Sprite ShardSprite(TileLook look)
+    {
+        Sprite s;
+
+        if (shardSprites.TryGetValue(look, out s) && s != null)
+            return s;
+
+        Color32 outline, fill, light;
+
+        switch (look)
+        {
+            case TileLook.Missed:
+                outline = new Color32(70, 8, 8, 255);
+                fill = new Color32(214, 40, 40, 255);
+                light = new Color32(255, 130, 130, 255);
+                break;
+
+            default:
+                outline = new Color32(96, 96, 108, 255);
+                fill = new Color32(190, 190, 200, 255);
+                light = new Color32(250, 250, 255, 255);
+                break;
+        }
+
+        const int n = 6;
+        Color32[] px = new Color32[n * n];
+
+        for (int ty = 0; ty < n; ty++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+                Color32 c = fill;
+
+                if (x == 0 || ty == 0 || x == n - 1 || ty == n - 1)
+                    c = outline;
+                else if (x == 1 || ty == 1)
+                    c = light;
+
+                px[(n - 1 - ty) * n + x] = c;
+            }
+        }
+
+        Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Point;
+        tex.SetPixels32(px);
+        tex.Apply();
+        owned.Add(tex);
+
+        s = Sprite.Create(tex, new Rect(0, 0, n, n),
+                          new Vector2(0.5f, 0.5f), PixelsPerUnit);
+        owned.Add(s);
+        shardSprites[look] = s;
+        return s;
+    }
+
+    // A column of light that is brightest at the bottom and fades upwards in
+    // chunky steps (1 unit wide, 1 unit tall, pivot at the bottom).
+    public Sprite BeamSprite()
+    {
+        if (beamSprite != null)
+            return beamSprite;
+
+        float[] bands = { 0.62f, 0.5f, 0.4f, 0.31f, 0.23f, 0.16f, 0.1f, 0.05f };
+        Color32[] px = new Color32[bands.Length];
+
+        for (int i = 0; i < bands.Length; i++)
+            px[i] = new Color32(255, 255, 255, (byte)(bands[i] * 255f));
+
+        Texture2D tex = new Texture2D(1, bands.Length, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Point;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.SetPixels32(px);
+        tex.Apply();
+        owned.Add(tex);
+
+        // PPU of 8 on an 8 pixel tall sprite makes it exactly 1 unit tall.
+        beamSprite = Sprite.Create(
+            tex, new Rect(0, 0, 1, bands.Length), new Vector2(0.5f, 0f), bands.Length);
+        owned.Add(beamSprite);
+        return beamSprite;
+    }
+
     public void Show(Vector2 arenaMin, Vector2 arenaMax, int columnCount, int rowCount)
     {
         min = arenaMin;
@@ -113,6 +200,7 @@ public class OffbeatPianoBoard : MonoBehaviour
 
         // New board size means new tile sprites.
         tileSprites.Clear();
+        shardSprites.Clear();
         tileW = Mathf.Max(8, Mathf.RoundToInt(ColumnWidth * PixelsPerUnit) - 4);
         tileH = Mathf.Max(8, Mathf.RoundToInt(RowHeight * PixelsPerUnit) - 4);
 
@@ -238,6 +326,15 @@ public class OffbeatPianoBoard : MonoBehaviour
                 light = new Color32(214, 214, 222, 255);
                 dark = new Color32(128, 128, 140, 255);
                 glint = new Color32(236, 236, 242, 255);
+                break;
+
+            case TileLook.Flash:
+                outline = new Color32(210, 210, 224, 255);
+                fill = new Color32(255, 255, 255, 255);
+                fill2 = new Color32(246, 246, 252, 255);
+                light = new Color32(255, 255, 255, 255);
+                dark = new Color32(220, 220, 232, 255);
+                glint = new Color32(255, 255, 255, 255);
                 break;
 
             case TileLook.Missed:

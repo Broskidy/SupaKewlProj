@@ -85,6 +85,7 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     // The Piano Tiles board, created the first time a change asks for it.
     private OffbeatPianoBoard pianoBoard;
+    private OffbeatPianoCombo pianoCombo;
     private bool pianoWarned;
 
     private readonly List<GameObject> activeAttacks =
@@ -114,6 +115,9 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         if (pianoBoard != null)
             Destroy(pianoBoard.gameObject);
+
+        if (pianoCombo != null)
+            Destroy(pianoCombo.gameObject);
 
         if (arenaMask != null)
             Destroy(arenaMask.gameObject);
@@ -331,6 +335,9 @@ public class OffbeatStagePlayer : MonoBehaviour
         if (pianoBoard != null)
             pianoBoard.Hide();
 
+        if (pianoCombo != null)
+            pianoCombo.ResetAndHide();
+
         // Rebuilt for the next stage, which may use different DDR sizes.
         if (receptorRow != null)
         {
@@ -500,10 +507,20 @@ public class OffbeatStagePlayer : MonoBehaviour
 
             pianoBoard.Show(arenaMin, arenaMax,
                             change.pianoColumns, change.pianoRows);
+
+            if (pianoCombo == null)
+                pianoCombo = OffbeatPianoCombo.Create();
+
+            pianoCombo.ResetAndHide();
+            pianoCombo.Place(arenaMin, arenaMax);
         }
-        else if (pianoBoard != null)
+        else
         {
-            pianoBoard.Hide();
+            if (pianoBoard != null)
+                pianoBoard.Hide();
+
+            if (pianoCombo != null)
+                pianoCombo.ResetAndHide();
         }
     }
 
@@ -554,52 +571,45 @@ public class OffbeatStagePlayer : MonoBehaviour
         float speed = (startY - endY) / Mathf.Max(0.05f, duration);
 
         float elapsed = 0f;
-        bool judged = false;
 
-        while (tile != null)
+        while (tile != null && elapsed < duration)
         {
             elapsed += Time.deltaTime;
 
-            float y = startY - speed * elapsed;
+            float y = Mathf.Max(endY, startY - speed * elapsed);
             tile.transform.position = new Vector3(x, y, 0f);
-
-            if (!judged && elapsed >= duration)
-            {
-                judged = true;
-
-                bool on = player != null &&
-                    Mathf.Abs(player.position.x - x) <= colW * 0.5f &&
-                    player.position.y >= bottom &&
-                    player.position.y <= bottom + rowH;
-
-                if (on)
-                {
-                    sr.sprite = pianoBoard.TileSprite(
-                        OffbeatPianoBoard.TileLook.Landed);
-                    StartCoroutine(PianoPop(
-                        tile.transform.position, sr.sprite, Color.white));
-                }
-                else
-                {
-                    sr.sprite = pianoBoard.TileSprite(
-                        OffbeatPianoBoard.TileLook.Missed);
-                    StartCoroutine(PianoPop(
-                        tile.transform.position, sr.sprite,
-                        new Color(1f, 0.4f, 0.4f)));
-
-                    PlayerHealth health = GetPlayerHealth();
-
-                    if (health != null)
-                        health.TakeDamage(1);
-                }
-            }
-
-            // Gone once it has slid fully out of the bottom.
-            if (y < bottom - rowH * 0.5f)
-                break;
 
             yield return null;
         }
+
+        if (tile == null)
+            yield break;
+
+        // It has landed. Was the player on it?
+        tile.transform.position = new Vector3(x, endY, 0f);
+
+        bool on = player != null &&
+            Mathf.Abs(player.position.x - x) <= colW * 0.5f &&
+            player.position.y >= bottom &&
+            player.position.y <= bottom + rowH;
+
+        if (on)
+        {
+            if (pianoCombo != null)
+                pianoCombo.Hit();
+        }
+        else
+        {
+            if (pianoCombo != null)
+                pianoCombo.Miss();
+
+            PlayerHealth health = GetPlayerHealth();
+
+            if (health != null)
+                health.TakeDamage(1);
+        }
+
+        yield return StartCoroutine(PianoLanded(tile, sr, on, x, endY));
 
         if (tile != null)
             Destroy(tile);
@@ -607,33 +617,162 @@ public class OffbeatStagePlayer : MonoBehaviour
         activeAttacks.Remove(tile);
     }
 
-    // A quick flash when a tile lands: a copy of the tile swells and fades.
-    private IEnumerator PianoPop(
-        Vector3 position, Sprite sprite, Color colour)
+    // What a tile does when it lands. It stays where it landed: a white
+    // flash, a beam of light up its column, then it breaks into pixel shards
+    // (they fly up when you hit it, and fall red when you missed).
+    private IEnumerator PianoLanded(
+        GameObject tile, SpriteRenderer sr, bool on, float x, float y)
     {
-        GameObject ghost = new GameObject("Piano Tile Pop");
-        ghost.transform.position = position;
+        StartCoroutine(PianoBeam(x, on));
 
-        SpriteRenderer sr = ghost.AddComponent<SpriteRenderer>();
-        sr.sprite = sprite;
-        sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
-        sr.sortingOrder = -4;
+        sr.sprite = pianoBoard.TileSprite(OffbeatPianoBoard.TileLook.Flash);
+        yield return new WaitForSeconds(0.05f);
+
+        if (tile == null)
+            yield break;
+
+        sr.sprite = pianoBoard.TileSprite(on
+            ? OffbeatPianoBoard.TileLook.Landed
+            : OffbeatPianoBoard.TileLook.Missed);
+
+        // A hit is held for a blink, a miss shakes for longer.
+        float hold = on ? 0.07f : 0.22f;
+        float t = 0f;
+
+        while (t < hold && tile != null)
+        {
+            t += Time.deltaTime;
+
+            float shake = on ? 0f : Mathf.Sin(t * 90f) * 0.06f;
+            tile.transform.position = new Vector3(x + shake, y, 0f);
+
+            yield return null;
+        }
+
+        if (tile == null)
+            yield break;
+
+        SpawnPianoShards(new Vector3(x, y, 0f), on);
+        sr.enabled = false;
+    }
+
+    // A column of gold (or red) light that fades up from the bottom.
+    private IEnumerator PianoBeam(float x, bool on)
+    {
+        GameObject g = new GameObject("Piano Beam");
+        g.transform.position = new Vector3(x, pianoBoard.Min.y, 0f);
+
+        // The beam sprite is 1/8 unit wide and 1 unit tall.
+        g.transform.localScale = new Vector3(
+            pianoBoard.ColumnWidth * 8f, pianoBoard.RowHeight * 2.4f, 1f);
+
+        SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
+        sr.sprite = pianoBoard.BeamSprite();
+        sr.sortingOrder = -18;
+
+        Color colour = on
+            ? new Color(1f, 0.78f, 0.2f)
+            : new Color(1f, 0.25f, 0.25f);
 
         float t = 0f;
-        const float seconds = 0.22f;
+        const float seconds = 0.32f;
 
         while (t < seconds)
         {
             t += Time.deltaTime;
             float k = Mathf.Clamp01(t / seconds);
 
-            ghost.transform.localScale = Vector3.one * Mathf.Lerp(1f, 1.28f, k);
-            sr.color = new Color(colour.r, colour.g, colour.b, 0.85f * (1f - k));
+            sr.color = new Color(colour.r, colour.g, colour.b, 1f - k);
 
             yield return null;
         }
 
-        Destroy(ghost);
+        Destroy(g);
+    }
+
+    private void SpawnPianoShards(Vector3 centre, bool on)
+    {
+        Vector2 size = pianoBoard.TileWorldSize;
+        float step = 6f / 24f;
+
+        int cols = Mathf.Max(1, Mathf.RoundToInt(size.x / step));
+        int rows = Mathf.Max(1, Mathf.RoundToInt(size.y / step));
+
+        Sprite sprite = pianoBoard.ShardSprite(on
+            ? OffbeatPianoBoard.TileLook.Landed
+            : OffbeatPianoBoard.TileLook.Missed);
+
+        int n = cols * rows;
+        Transform[] ts = new Transform[n];
+        SpriteRenderer[] srs = new SpriteRenderer[n];
+        Vector2[] vel = new Vector2[n];
+
+        int i = 0;
+
+        for (int r = 0; r < rows; r++)
+        {
+            for (int c = 0; c < cols; c++)
+            {
+                float fx = (c + 0.5f) / cols - 0.5f;       // -0.5 .. 0.5
+                float fy = 0.5f - (r + 0.5f) / rows;       // top .. bottom
+
+                GameObject g = new GameObject("Piano Shard");
+                g.transform.position = centre +
+                    new Vector3(fx * size.x, fy * size.y, 0f);
+
+                SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
+                sr.sprite = sprite;
+                sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+                sr.sortingOrder = -3;
+
+                ts[i] = g.transform;
+                srs[i] = sr;
+
+                float vx = fx * 9f + Random.Range(-0.9f, 0.9f);
+                float vy = on
+                    ? Random.Range(2.5f, 6f) + (fy + 0.5f) * 2f
+                    : Random.Range(-1.5f, 1.5f);
+
+                vel[i] = new Vector2(vx, vy);
+                i++;
+            }
+        }
+
+        StartCoroutine(PianoShards(ts, srs, vel));
+    }
+
+    private IEnumerator PianoShards(
+        Transform[] ts, SpriteRenderer[] srs, Vector2[] vel)
+    {
+        const float life = 0.6f;
+        const float fade = 0.25f;
+        const float gravity = -18f;
+
+        float t = 0f;
+
+        while (t < life)
+        {
+            float dt = Time.deltaTime;
+            t += dt;
+
+            float alpha = Mathf.Clamp01((life - t) / fade);
+
+            for (int i = 0; i < ts.Length; i++)
+            {
+                if (ts[i] == null)
+                    continue;
+
+                vel[i].y += gravity * dt;
+                ts[i].position += new Vector3(vel[i].x * dt, vel[i].y * dt, 0f);
+                srs[i].color = new Color(1f, 1f, 1f, alpha);
+            }
+
+            yield return null;
+        }
+
+        for (int i = 0; i < ts.Length; i++)
+            if (ts[i] != null)
+                Destroy(ts[i].gameObject);
     }
 
     private void SpawnAttack(OffbeatAttack settings)
