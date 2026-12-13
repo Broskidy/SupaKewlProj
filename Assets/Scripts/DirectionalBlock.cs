@@ -34,6 +34,11 @@ public class DirectionalBlock : MonoBehaviour
              "first touches becomes the side they cut in from.")]
     public bool anyDirection = false;
 
+    [Tooltip("Any-direction blocks only: how far the player has to travel " +
+             "inside the block for it to count, as a fraction of the " +
+             "block's size. 0.6 on a 1.5 block is 0.9 units.")]
+    [Range(0.1f, 2f)] public float minCutFraction = 0.6f;
+
     [Header("Player Reference")]
     public PlayerHealth playerHealth;
 
@@ -61,6 +66,12 @@ public class DirectionalBlock : MonoBehaviour
     private Transform playerTransform;
     private PlayerColour playerColour;
     private float playerRadius = 0.15f;
+
+    // Any-direction blocks: where the player came in, how far they have
+    // travelled inside, and where they were last frame.
+    private BlockSide entrySide;
+    private float insideDistance;
+    private Vector2 lastLocal;
 
     void Awake()
     {
@@ -232,6 +243,12 @@ public class DirectionalBlock : MonoBehaviour
     {
         Vector2 local = ToLocal(playerTransform.position);
 
+        if (anyDirection)
+        {
+            TrackAnyDirection(local);
+            return;
+        }
+
         float axial, lateral, length, halfWidth;
         Axes(local, out axial, out lateral, out length, out halfWidth);
 
@@ -267,22 +284,6 @@ public class DirectionalBlock : MonoBehaviour
             // First contact. It has to be on the safe side, with the
             // whole body inside the width of the block.
             BlockSide contact = SideOf(local);
-
-            // A block that can be cut from any side: wherever the player
-            // touches first is the side they cut in from.
-            if (anyDirection)
-            {
-                safeSide = contact;
-
-                if (split != null)
-                    split.transform.localRotation =
-                        Quaternion.Euler(0f, 0f, SkinAngle(safeSide));
-
-                // The notch-side maths above was done for the old side.
-                Axes(local, out axial, out lateral, out length,
-                     out halfWidth);
-                corridor = halfWidth - playerRadius;
-            }
 
             if (contact != safeSide)
             {
@@ -334,6 +335,105 @@ public class DirectionalBlock : MonoBehaviour
                     Mathf.Clamp01(axial / length) * split.cuttingOpen);
             }
         }
+    }
+
+    // Any-direction blocks. The player's centre goes in through one side,
+    // travels at least minCutFraction of the block's size inside it, and
+    // comes out of a different side. Coming out too soon, or out of the
+    // same side, doesn't count (and isn't a strike): the block stays and
+    // can be tried again until its time runs out.
+    private void TrackAnyDirection(Vector2 local)
+    {
+        bool inside = IsInside(local);
+
+        if (state == CutState.NotEntered)
+        {
+            Vector2 h = HalfExtents();
+            bool touching =
+                Mathf.Abs(local.x) < h.x + playerRadius &&
+                Mathf.Abs(local.y) < h.y + playerRadius;
+
+            if (!touching)
+                return;
+
+            // A coloured block can only be touched by a player of its colour.
+            if (requiredPaint != PlayerPaint.Purple)
+            {
+                PlayerPaint now = playerColour != null
+                    ? playerColour.Current
+                    : PlayerPaint.Purple;
+
+                if (now != requiredPaint)
+                {
+                    Fail("WRONG COLOUR! Needed " + requiredPaint +
+                         ", was " + now);
+                    return;
+                }
+            }
+
+            if (!inside)
+                return;
+
+            // Centre is in: this is the way in.
+            entrySide = SideOf(local);
+            safeSide = entrySide;
+            insideDistance = 0f;
+            lastLocal = local;
+            state = CutState.Cutting;
+
+            if (split != null)
+                split.transform.localRotation =
+                    Quaternion.Euler(0f, 0f, SkinAngle(entrySide));
+
+            return;
+        }
+
+        if (inside)
+        {
+            insideDistance += Vector2.Distance(local, lastLocal);
+            lastLocal = local;
+
+            // Show the cut following the player along the way in.
+            if (split != null)
+            {
+                float axial, lateral, length, halfWidth;
+                Axes(local, out axial, out lateral, out length,
+                     out halfWidth);
+
+                split.SetCut(
+                    Mathf.Clamp01(axial / length),
+                    SkinSide(lateral) / (2f * halfWidth));
+
+                split.SetOpen(
+                    Mathf.Clamp01(axial / length) * split.cuttingOpen);
+            }
+
+            return;
+        }
+
+        // The player's centre has just come out.
+        float needed = minCutFraction *
+            Mathf.Max(HalfExtents().x, HalfExtents().y) * 2f;
+
+        BlockSide exitSide = SideOf(local);
+
+        if (insideDistance >= needed && exitSide != entrySide)
+        {
+            Succeed();
+            return;
+        }
+
+        Debug.Log("Cut didn't count (travelled " +
+                  insideDistance.ToString("0.00") + " of " +
+                  needed.ToString("0.00") + ", out of the " + exitSide +
+                  ", came in the " + entrySide + ")");
+
+        // Start again: the block is still there.
+        state = CutState.NotEntered;
+        insideDistance = 0f;
+
+        if (split != null)
+            split.SetOpen(0f);
     }
 
     private void Succeed()
