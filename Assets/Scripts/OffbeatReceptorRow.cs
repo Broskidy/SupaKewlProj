@@ -40,6 +40,7 @@ public class OffbeatReceptorRow : MonoBehaviour
 
     private float alpha;
     private float visibleUntil;
+    private float rowY;
     private float pixelScale = 1f;
 
     // Used only if a coloured arrow sprite is missing.
@@ -127,11 +128,25 @@ public class OffbeatReceptorRow : MonoBehaviour
         return arenaCentreX + (lane - (LaneCount - 1) * 0.5f) * lanePitch;
     }
 
+    // True while lane arrows are on their way (or just finished).
+    public bool IsActive
+    {
+        get { return Time.time < visibleUntil; }
+    }
+
+    // The player can't go above this while the row is active. Lane arrows
+    // vanish at the row, so anything above it would be a safe hiding place.
+    public float CeilingY
+    {
+        get { return rowY; }
+    }
+
     // Keeps the row at the top of the arena, wherever the arena is.
     public void Place(Vector2 arenaMin, Vector2 arenaMax)
     {
         float centreX = (arenaMin.x + arenaMax.x) * 0.5f;
         float y = arenaMax.y - topInset;
+        rowY = y;
 
         for (int i = 0; i < LaneCount; i++)
         {

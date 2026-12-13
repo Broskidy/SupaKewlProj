@@ -160,6 +160,31 @@ public class OffbeatStagePlayer : MonoBehaviour
         arenaMask.frontSortingOrder = 32767;
     }
 
+    // While DDR lane arrows are active the grey arrow row is a ceiling:
+    // lane arrows vanish at the row, so the player must not be able to
+    // sit above it. When the row goes away the normal limit comes back.
+    private void LateUpdate()
+    {
+        if (player == null)
+            return;
+
+        PlayerMovement movement = player.GetComponent<PlayerMovement>();
+
+        if (movement == null)
+            return;
+
+        float top = arenaMax.y - playerWallInset.y;
+
+        if (receptorRow != null && receptorRow.IsActive)
+            top = Mathf.Min(top, receptorRow.CeilingY);
+
+        if (!Mathf.Approximately(movement.maxBounds.y, top))
+        {
+            movement.maxBounds =
+                new Vector2(movement.maxBounds.x, top);
+        }
+    }
+
     // Cuts the screen to black and plays the arena sound. The player can't
     // be hurt while they can't see (plus a moment after, to get their bearings).
     private void BeginBlackout(float seconds)

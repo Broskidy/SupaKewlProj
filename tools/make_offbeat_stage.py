@@ -278,11 +278,13 @@ def build_ddr():
     ARENA.clear()
     # Tall arena (the dialogue box is moved out of the way during this phase), a bit wider,
     # bigger arrows so the four lanes still fill it and the sides are not a safe zone.
-    DDR.update(pitch=1.6, size=1.4, inset=1.0)
+    DDR.update(pitch=1.45, size=1.4, inset=0.85)       # row hugs the top wall
     DDR_ARENA.update(cx=0.0, top=5.5, bottom=-3.5)
+    global PLAYER_CEILING
+    PLAYER_CEILING = DDR_ARENA['top'] - DDR['inset']
     end = DDR_DEMO(16)
     SONG_END = end + 2.0
-    arena_change('Tall DDR arena', 0, 0.0, 1.0, 6.8, 9.0, blackout=False)
+    arena_change('Tall DDR arena', 0, 0.0, 1.0, 6.0, 9.0, blackout=False)
     ATT.sort(key=lambda a: a['start'])
     return SONG_END
 
@@ -314,9 +316,15 @@ def in_black(t):
     return any(a['blackout'] and a['time'] <= t < a['time'] + BLACKOUT for a in ARENA)
 
 
+PLAYER_CEILING = None     # while DDR lane arrows are active the grey row is a ceiling (y of the row)
+
+
 def player_rect(t):
     x0, x1, y0, y1 = arena_rect(t)
-    return x0 + WALL_INSET[0], x1 - WALL_INSET[0], y0 + WALL_INSET[1], y1 - WALL_INSET[1]
+    top = y1 - WALL_INSET[1]
+    if PLAYER_CEILING is not None:
+        top = min(top, PLAYER_CEILING)
+    return x0 + WALL_INSET[0], x1 - WALL_INSET[0], y0 + WALL_INSET[1], top
 
 
 def orb_candidates(o, t):
