@@ -138,7 +138,28 @@ public static class OffbeatAttackSkin
 
         BoxCollider2D box = instance.GetComponent<BoxCollider2D>();
 
-        // The hitbox is the exact outline of the arrow sprite.
+        // The hitbox is the arrow you see: a polygon traced from the sprite's
+        // pixels (OffbeatArrowShapes). Unity's own automatic shape for these
+        // small sprites turned out much bigger than the art.
+        Vector2[] traced = OffbeatArrowShapes.Get(dir);
+
+        if (traced != null)
+        {
+            PolygonCollider2D shape = skin.AddComponent<PolygonCollider2D>();
+            shape.isTrigger = true;
+            shape.pathCount = 1;
+            shape.SetPath(0, traced);
+
+            if (box != null)
+            {
+                box.enabled = false;
+                Object.Destroy(box);
+            }
+
+            return;
+        }
+
+        // Otherwise fall back to Unity's own outline of the sprite.
         if (AddShapeCollider(skin, sprite))
         {
             if (box != null)
