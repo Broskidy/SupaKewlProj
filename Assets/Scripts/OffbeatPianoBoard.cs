@@ -16,8 +16,7 @@ public class OffbeatPianoBoard : MonoBehaviour
         Landed,
         Missed,
         Flash,       // the white flash for the first instant after landing
-        Body,        // the pink body of a long (hold) tile, above its black head
-        BodyTop      // the rounded top end of a long tile
+        BlackHold    // the black head of a long (hold) tile: a yellow diamond in the middle
     }
 
     // Pixels per world unit: the same as the sprites.
@@ -354,44 +353,47 @@ public class OffbeatPianoBoard : MonoBehaviour
     // A chunky tile: stepped corners, a 1 pixel outline, a light edge on the
     // top and left, a dark edge on the bottom and right, scanline stripes
     // and a little glint.
-    // The body of a long tile, like Piano Tiles 2's: the black tile is the
-    // head, and the part you hold is a blue strip with a bright line
-    // down the middle (and a rounded end). One segment is one full row high so
-    // stacked segments join up.
-    private Sprite MakeBody(bool top)
+    // The body of a long tile, like Music Tiles 2's: the tile fades from pink at
+    // the top down to black where it meets the head, with a thin yellow line
+    // down the middle. `segment` counts up from the head (1 = just above it);
+    // `segments` is how many there are, so the fade runs smoothly across all
+    // of them. One segment is one full row high so they join up.
+    private readonly Dictionary<string, Sprite> holdBodies =
+        new Dictionary<string, Sprite>();
+
+    public Sprite HoldBodySprite(int segment, int segments)
     {
+        string key = segment + "/" + segments;
+        Sprite cached;
+
+        if (holdBodies.TryGetValue(key, out cached) && cached != null)
+            return cached;
+
         int w = tileW;
         int h = tileH + 4;
         Color32[] px = new Color32[w * h];
 
-        // Piano Tiles 2's long tile: a black head, and blue for the rest.
-        Color32 outline = new Color32(0, 8, 40, 255);
-        Color32 edge = new Color32(120, 190, 255, 255);
-        Color32 fill = new Color32(40, 120, 255, 255);
-        Color32 fill2 = new Color32(30, 105, 240, 255);
-        Color32 line = new Color32(200, 230, 255, 255);
+        Color32 outline = new Color32(0, 0, 0, 255);
+        Color32 black = new Color32(20, 20, 26, 255);
+        Color32 pink = new Color32(255, 95, 190, 255);
+        Color32 line = new Color32(255, 225, 0, 255);
 
-        for (int ty = 0; ty < h; ty++)
+        for (int y = 0; y < h; y++)               // y = 0 is the bottom
         {
+            // 0 at the head, 1 at the very top of the long tile.
+            float f = ((segment - 1) + (y + 0.5f) / h) / segments;
+            Color32 c = Color32.Lerp(black, pink, f);
+
             for (int x = 0; x < w; x++)
             {
-                int dx = Mathf.Min(x, w - 1 - x);
-                int dy = top ? ty : h;               // only the top end is rounded
+                Color32 pixel = c;
 
-                Color32 c;
+                if (x == 0 || x == w - 1)
+                    pixel = outline;
+                else if (x == w / 2)
+                    pixel = line;
 
-                if (dx + dy < 2)
-                    c = new Color32(0, 0, 0, 0);
-                else if (dx == 0 || (top && ty == 0))
-                    c = outline;
-                else if (dx == 1)
-                    c = edge;
-                else if (x == w / 2 - 1 || x == w / 2)
-                    c = line;
-                else
-                    c = ((ty / 3) % 2 == 0) ? fill : fill2;
-
-                px[(h - 1 - ty) * w + x] = c;
+                px[y * w + x] = pixel;
             }
         }
 
@@ -407,17 +409,12 @@ public class OffbeatPianoBoard : MonoBehaviour
             new Vector2(0.5f, 0.5f), PixelsPerUnit);
         owned.Add(sprite);
 
+        holdBodies[key] = sprite;
         return sprite;
     }
 
     private Sprite MakeTile(TileLook look)
     {
-        if (look == TileLook.Body)
-            return MakeBody(false);
-
-        if (look == TileLook.BodyTop)
-            return MakeBody(true);
-
         Color32 outline, fill, fill2, light, dark, glint;
 
         switch (look)
@@ -500,6 +497,30 @@ public class OffbeatPianoBoard : MonoBehaviour
                     c = glint;
 
                 px[(h - 1 - ty) * w + x] = c;
+            }
+        }
+
+        if (look == TileLook.BlackHold)
+        {
+            // A hold note's head: a bright yellow diamond in the middle, and
+            // the yellow line going up from it (it carries on up the body).
+            Color32 yellow = new Color32(255, 225, 0, 255);
+            int cx = w / 2;
+            int cy = h / 2;
+            int r = Mathf.Clamp(w / 4, 4, 8);
+
+            for (int ty = 0; ty < h; ty++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    int d = Mathf.Abs(x - cx) + Mathf.Abs(ty - cy);
+
+                    bool diamond = d == r || d == r - 1;
+                    bool lineUp = x == cx && ty < cy - r;
+
+                    if (diamond || lineUp)
+                        px[(h - 1 - ty) * w + x] = yellow;
+                }
             }
         }
 

@@ -748,11 +748,15 @@ public class OffbeatStagePlayer : MonoBehaviour
         float endY = bottom + rowH * 0.5f;
         float speed = (startY - endY) / Mathf.Max(0.05f, duration);
 
-        // A long (hold) tile: the black tile is the head, and a blue body
+        // A long (hold) tile: the black tile is the head, and a pink-to-black body
         // (one segment per extra row, rounded at the top) rides above it.
         int rows = 1 + Mathf.Max(0, extraRows);
         float lift = 0f;
         List<GameObject> bodyParts = new List<GameObject>();
+
+        if (rows > 1)
+            sr.sprite = pianoBoard.TileSprite(
+                OffbeatPianoBoard.TileLook.BlackHold);
 
         for (int k = 1; k < rows; k++)
         {
@@ -761,9 +765,7 @@ public class OffbeatStagePlayer : MonoBehaviour
             part.transform.localPosition = new Vector3(0f, k * rowH, 0f);
 
             SpriteRenderer psr = part.AddComponent<SpriteRenderer>();
-            psr.sprite = pianoBoard.TileSprite(k == rows - 1
-                ? OffbeatPianoBoard.TileLook.BodyTop
-                : OffbeatPianoBoard.TileLook.Body);
+            psr.sprite = pianoBoard.HoldBodySprite(k, rows - 1);
             psr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
             psr.sortingOrder = -6;
             bodyParts.Add(part);
@@ -1198,7 +1200,6 @@ public class OffbeatStagePlayer : MonoBehaviour
         if (settings.attackType == OffbeatAttackType.Arrow &&
             settings.ddrLaneNumber > 0 && settings.ddrHoldLength > 0f)
         {
-            MakeFreezeHead(instance);
             StartCoroutine(RunHoldTail(instance, settings));
         }
 
@@ -1214,7 +1215,8 @@ public class OffbeatStagePlayer : MonoBehaviour
         GameObject bar = new GameObject("Hold Tail");
         SpriteRenderer sr = bar.AddComponent<SpriteRenderer>();
         sr.sprite = HoldBarSprite(HoldColourFor(settings));
-        sr.drawMode = SpriteDrawMode.Sliced;
+        sr.drawMode = SpriteDrawMode.Tiled;
+        sr.tileMode = SpriteTileMode.Continuous;
         sr.sortingOrder = -2;
 
         BoxCollider2D box = bar.AddComponent<BoxCollider2D>();
@@ -1286,124 +1288,86 @@ public class OffbeatStagePlayer : MonoBehaviour
             Destroy(bar);
     }
 
-    // The bar behind a freeze arrow, drawn like DDR's: the arrow's own colour
-    // with a white outline, a bright stripe down the middle and a rounded end.
-    private const int HoldBarWidthPx = 17;
+    // The held part of a hold arrow, drawn like a DDR freeze body: a long
+    // strip the width of the arrow's shaft with chevrons repeating along it,
+    // in a LIGHTER shade of the arrow's own colour, with the same white
+    // outline as the arrows.
+    private const int HoldBarWidthPx = 19;
     private readonly Dictionary<Color32, Sprite> holdBarSprites =
         new Dictionary<Color32, Sprite>();
 
-    // DDR's freeze arrows are neon green whichever direction they face, in
-    // every arrow colour option. Both the arrow's head and its bar use it.
-    private static readonly Color32 FreezeGreen = new Color32(50, 255, 50, 255);
-
+    // The colour of the arrow picture it belongs to (left green, down blue,
+    // up red, right yellow).
     private static Color32 HoldColourFor(OffbeatAttack s)
     {
-        return FreezeGreen;
-    }
+        OffbeatArrowFacing f = s.arrowFacing;
 
-    private readonly Dictionary<string, Sprite> freezeHeads =
-        new Dictionary<string, Sprite>();
-
-    // Turns the arrow's coloured part green (the white outline stays). The
-    // arrow pictures can't be read directly, so they are copied through the
-    // graphics card first.
-    private void MakeFreezeHead(GameObject instance)
-    {
-        Transform skin = instance.transform.Find("Skin");
-
-        if (skin == null)
-            return;
-
-        SpriteRenderer sr = skin.GetComponent<SpriteRenderer>();
-
-        if (sr == null || sr.sprite == null)
-            return;
-
-        Sprite src = sr.sprite;
-        string key = "freeze_" + src.name;
-        Sprite green;
-
-        if (!freezeHeads.TryGetValue(key, out green) || green == null)
+        if (f == OffbeatArrowFacing.Auto)
         {
-            Texture2D tex = src.texture;
-            int w = tex.width, h = tex.height;
-
-            RenderTexture rt = RenderTexture.GetTemporary(
-                w, h, 0, RenderTextureFormat.ARGB32);
-            rt.filterMode = FilterMode.Point;
-            Graphics.Blit(tex, rt);
-
-            RenderTexture previous = RenderTexture.active;
-            RenderTexture.active = rt;
-
-            Texture2D copy = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            copy.filterMode = FilterMode.Point;
-            copy.wrapMode = TextureWrapMode.Clamp;
-            copy.ReadPixels(new Rect(0, 0, w, h), 0, 0);
-
-            RenderTexture.active = previous;
-            RenderTexture.ReleaseTemporary(rt);
-
-            Color32[] px = copy.GetPixels32();
-
-            for (int i = 0; i < px.Length; i++)
+            // DDR lane arrows: 1 left, 2 down, 3 up, 4 right.
+            switch (s.ddrLaneNumber)
             {
-                Color32 c = px[i];
-
-                if (c.a > 128 && !(c.r > 235 && c.g > 235 && c.b > 235))
-                    px[i] = FreezeGreen;
+                case 1: f = OffbeatArrowFacing.Left; break;
+                case 2: f = OffbeatArrowFacing.Down; break;
+                case 3: f = OffbeatArrowFacing.Up; break;
+                default: f = OffbeatArrowFacing.Right; break;
             }
-
-            copy.SetPixels32(px);
-            copy.Apply();
-
-            green = Sprite.Create(copy, src.rect, new Vector2(0.5f, 0.5f),
-                                  src.pixelsPerUnit);
-            green.name = key;
-            freezeHeads[key] = green;
         }
 
-        sr.sprite = green;
-        OffbeatAttackSkin.AssignMaterial(sr, green.texture, key);
+        switch (f)
+        {
+            case OffbeatArrowFacing.Left: return new Color32(89, 253, 11, 255);
+            case OffbeatArrowFacing.Down: return new Color32(11, 18, 253, 255);
+            case OffbeatArrowFacing.Up: return new Color32(247, 24, 24, 255);
+            default: return new Color32(246, 249, 7, 255);
+        }
     }
 
-    private Sprite HoldBarSprite(Color32 fill)
+    private Sprite HoldBarSprite(Color32 baseColour)
     {
         Sprite s;
 
-        if (holdBarSprites.TryGetValue(fill, out s) && s != null)
+        if (holdBarSprites.TryGetValue(baseColour, out s) && s != null)
             return s;
 
+        const int capRows = 4;      // the flat end with its outline
+        const int period = 8;       // one chevron
+        const int topRows = 1;
         int w = HoldBarWidthPx;
-        int h = 20;
-        Color32[] px = new Color32[w * h];
-        Color32 white = new Color32(255, 255, 255, 255);
-        Color32 shade = new Color32(
-            (byte)(fill.r * 0.7f), (byte)(fill.g * 0.7f),
-            (byte)(fill.b * 0.7f), 255);
-        Color32 shine = new Color32(
-            (byte)((fill.r + 255) / 2), (byte)((fill.g + 255) / 2),
-            (byte)((fill.b + 255) / 2), 255);
+        int h = capRows + period + topRows;
 
-        for (int y = 0; y < h; y++)          // y = 0 is the rounded end
+        Color32 white = new Color32(255, 255, 255, 255);
+        Color32 light = Color32.Lerp(baseColour, white, 0.6f);
+        Color32 clear = new Color32(0, 0, 0, 0);
+        Color32[] px = new Color32[w * h];
+
+        int centre = w / 2;
+
+        for (int y = 0; y < h; y++)          // y = 0 is the tail end
         {
             for (int x = 0; x < w; x++)
             {
                 int dx = Mathf.Min(x, w - 1 - x);
-                int dyEnd = y;               // distance from the rounded end
-
                 Color32 c;
 
-                if (dx + dyEnd < 3 && dyEnd < 3)
-                    c = new Color32(0, 0, 0, 0);     // stepped corners
-                else if (dx == 0 || dyEnd == 0)
-                    c = white;
-                else if (dx == 1)
-                    c = shade;
-                else if (x >= w / 2 - 1 && x <= w / 2 + 1)
-                    c = shine;
+                if (y < capRows && dx + y < 2)
+                    c = clear;                           // stepped corners
+                else if (dx == 0 || y == 0)
+                    c = white;                           // outline
                 else
-                    c = fill;
+                {
+                    c = light;
+
+                    // Chevrons pointing up the lane, one per `period` rows.
+                    if (y >= capRows)
+                    {
+                        int i = (period - 1) - ((y - capRows) % period);
+                        int arm = Mathf.Abs(x - centre);
+
+                        if (arm == i || arm == i + 1)
+                            c = baseColour;
+                    }
+                }
 
                 px[y * w + x] = c;
             }
@@ -1415,13 +1379,12 @@ public class OffbeatStagePlayer : MonoBehaviour
         tex.SetPixels32(px);
         tex.Apply();
 
-        // The rounded end (bottom 5 pixels) and the two edges keep their
-        // size; only the middle stretches to the bar's length.
+        // The tail end and the two edges stay fixed; the middle repeats.
         s = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f),
                           24f, 0, SpriteMeshType.FullRect,
-                          new Vector4(5, 5, 5, 2));
+                          new Vector4(1, capRows, 1, topRows));
 
-        holdBarSprites[fill] = s;
+        holdBarSprites[baseColour] = s;
         return s;
     }
 
