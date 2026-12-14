@@ -136,12 +136,12 @@ public class OffbeatJudgement : MonoBehaviour
         // From the top: COMBO (OffbeatCombo), MULT, SCORE, BEST.
         float c = cam != null ? cam.transform.position.y : centreY;
 
-        multLabel.transform.position = new Vector3(centreX, c + 0.2f, 0f);
-        multValue.transform.position = new Vector3(centreX, c - 0.6f, 0f);
-        scoreLabel.transform.position = new Vector3(centreX, c - 1.5f, 0f);
-        scoreNumber.transform.position = new Vector3(centreX, c - 2.4f, 0f);
-        bestLabel.transform.position = new Vector3(centreX, c - 3.3f, 0f);
-        bestNumber.transform.position = new Vector3(centreX, c - 3.95f, 0f);
+        multLabel.transform.position = new Vector3(centreX, c - 0.05f, 0f);
+        multValue.transform.position = new Vector3(centreX, c - 0.85f, 0f);
+        scoreLabel.transform.position = new Vector3(centreX, c - 1.75f, 0f);
+        scoreNumber.transform.position = new Vector3(centreX, c - 2.6f, 0f);
+        bestLabel.transform.position = new Vector3(centreX, c - 3.5f, 0f);
+        bestNumber.transform.position = new Vector3(centreX, c - 4.1f, 0f);
 
         Free(multLabelSprite);
         multLabelSprite = OffbeatPixelFont.Make(

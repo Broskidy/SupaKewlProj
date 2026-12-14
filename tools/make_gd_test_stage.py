@@ -25,8 +25,13 @@ TILE = 32 / 48
 PS = 0.3
 FLOOR_H = 0.5
 GRAV, JUMP, PAD, ORB = 40.0, 10.2, 14.0, 10.2
-SHIP_LIFT, SHIP_GRAV, SHIP_RISE, SHIP_FALL, SHIP_PAD = 26.0, 18.0, 5.4, 5.8, 0.12
-SHIP_RECOVER, SHIP_INSET = 1.5, 0.06
+# Ship: Geometry Dash's own numbers in blocks (see OffbeatGdMode.cs), scaled to the stage speed.
+GD_BPS = 10.386
+_K = 6.0 / GD_BPS                    # SPEED / GD_BPS  (SPEED is set below; 6.0 for every test stage)
+SHIP_RISE, SHIP_FALL = 16.0 * _K, 12.8 * _K
+SHIP_REL, SHIP_HOLD = 25.0 * _K * _K / (32 / 48), 50.0 * _K * _K / (32 / 48)
+SHIP_PAD = 13 / 48 - 0.15
+SHIP_HALF_W = 16 / 48
 PORTAL_W, PORTAL_H = 23 / 48, 76 / 48
 LAND_TOL, HIT_INSET, MIN_PIX, ORB_BUF = 0.06, 0.04, 4, 0.08
 SPEED = 6.0
@@ -109,6 +114,67 @@ def hazard_hit(o, x, bl, br, bb, bt):
     return total >= MIN_PIX
 
 
+_SHIP = None
+
+
+def ship_shape():
+    """Every opaque pixel of the ship picture as a point, per tilt bucket (-12..12 steps of 5 degrees);
+    'inner' leaves out the outermost ring of pixels."""
+    global _SHIP
+    if _SHIP is None:
+        a = np.array(Image.open(os.path.join(GD, 'gd_ship.png')).convert('RGBA'))[:, :, 3] > 20
+        h, w = a.shape
+        pad = np.pad(a, 1, constant_values=False)
+        inner = a.copy()
+        for dr in (-1, 0, 1):
+            for dc in (-1, 0, 1):
+                inner &= pad[1 + dr:1 + dr + h, 1 + dc:1 + dc + w]
+        rr, cc = np.nonzero(a)
+        lx = (cc + 0.5 - w / 2) / PPU
+        ly = (h / 2 - (rr + 0.5)) / PPU
+        im = inner[rr, cc]
+        out = {}
+        for b in range(-12, 13):
+            rad = math.radians(b * 5)
+            c, s_ = math.cos(rad), math.sin(rad)
+            px = lx * c - ly * s_
+            py = lx * s_ + ly * c
+            out[b] = (px, py, px[im], py[im])
+        _SHIP = out
+    return _SHIP
+
+
+def ship_bucket(vy):
+    ang = max(-60.0, min(60.0, math.degrees(math.atan2(vy, SPEED))))
+    return math.floor(ang / 5 + 0.5)
+
+
+def ship_hits_solid(o, x, cy, bucket):
+    px, py, _, _ = ship_shape()[bucket]
+    X = PX + px
+    Y = cy + py
+    return bool(np.any((X > x - o.w / 2) & (X < x + o.w / 2) & (Y > o.bottom + 0.005) & (Y < o.bottom + o.h - 0.005)))
+
+
+def ship_hits_hazard(o, x, cy, bucket):
+    _, _, px, py = ship_shape()[bucket]
+    X = PX + px - (x - o.w / 2)
+    Y = cy + py
+    tile = np.floor(X / TILE).astype(int)
+    ok = (tile >= 0) & (tile < len(o.masks))
+    col = np.floor((X - tile * TILE) * PPU).astype(int)
+    if o.ceiling:
+        row = np.floor((Y - o.bottom) * PPU).astype(int)
+    else:
+        row = np.floor((o.bottom + TILE - Y) * PPU).astype(int)
+    ok &= (col >= 0) & (col < 32) & (row >= 0) & (row < 32)
+    if not ok.any():
+        return False
+    stack = np.stack(o.masks)
+    hit = stack[tile[ok], row[ok], col[ok]]
+    return int(hit.sum()) >= MIN_PIX
+
+
 def run_substeps(state, t, held, keydown, near):
     """Advance one decision (DECIDE substeps). Returns (new_state, new_t) or None if a strike happens."""
     bottom, vy, grounded, used, buf, ship = state
@@ -119,8 +185,7 @@ def run_substeps(state, t, held, keydown, near):
     for _ in range(DECIDE):
         pad = SHIP_PAD if ship else 0.0
         if ship:
-            acc = SHIP_LIFT * (SHIP_RECOVER if vy < 0 else 1.0) if held else -SHIP_GRAV
-            vy = min(SHIP_RISE, max(-SHIP_FALL, vy + acc * H))
+            vy = min(SHIP_RISE, max(-SHIP_FALL, vy + (SHIP_HOLD if held else -SHIP_REL) * H))
         elif grounded and held:
             vy, grounded = JUMP, False
         prev = bottom
@@ -136,7 +201,8 @@ def run_substeps(state, t, held, keydown, near):
             land = FLOOR_TOP
         for o, x in xs:
             if o.kind in (4, 5) and not o.ceiling and o.id not in used:
-                if PX + half > x - o.w / 2 + 0.01 and PX - half < x + o.w / 2 - 0.01 and prev >= o.bottom + o.h - LAND_TOL:
+                lw = SHIP_HALF_W if ship else half
+                if PX + lw > x - o.w / 2 + 0.01 and PX - lw < x + o.w / 2 - 0.01 and prev >= o.bottom + o.h - LAND_TOL:
                     land = max(land, o.bottom + o.h)
         if land > -1e8:
             land += pad
@@ -153,17 +219,25 @@ def run_substeps(state, t, held, keydown, near):
             if vy > 0: vy = 0.0
         if not ship and bottom < FLOOR_TOP - FLOOR_H - 0.1:
             return None                                   # fell in a hole: a strike
-        ins = SHIP_INSET if ship else HIT_INSET
-        bl, br, bb, bt = PX - half + ins, PX + half - ins, bottom + ins, bottom + PS - ins
+        bl, br, bb, bt = PX - half + HIT_INSET, PX + half - HIT_INSET, bottom + HIT_INSET, bottom + PS - HIT_INSET
+        if ship:
+            bucket = ship_bucket(vy)
+            cy = bottom + PS / 2
         for o, x in xs:
             if o.id in used:
                 continue
             k = o.kind
             if k in (4, 5):
-                if PX + half > x - o.w / 2 and PX - half < x + o.w / 2 and bottom < o.bottom + o.h - 0.01 and bottom + PS > o.bottom + 0.01:
+                if ship:
+                    if ship_hits_solid(o, x, cy, bucket):
+                        return None
+                elif PX + half > x - o.w / 2 and PX - half < x + o.w / 2 and bottom < o.bottom + o.h - 0.01 and bottom + PS > o.bottom + 0.01:
                     return None
             elif k in (0, 1, 2, 3):
-                if abs(x - PX) < o.w / 2 + half and hazard_hit(o, x, bl, br, bb, bt):
+                if ship:
+                    if abs(x - PX) < o.w / 2 + SHIP_HALF_W + 0.1 and ship_hits_hazard(o, x, cy, bucket):
+                        return None
+                elif abs(x - PX) < o.w / 2 + half and hazard_hit(o, x, bl, br, bb, bt):
                     return None
             elif k in (10, 11):
                 if x <= PX:
