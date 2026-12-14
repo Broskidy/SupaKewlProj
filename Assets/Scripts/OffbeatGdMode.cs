@@ -549,9 +549,9 @@ public class OffbeatGdMode : MonoBehaviour
         o.scored = true;
         vy = speed;
         grounded = false;
-        // An orb press always counts. A pad only counts if it carries
-        // the cube over an obstacle (checked in CheckPadJump).
-        if (o.kind == OffbeatGdKind.JumpPad)
+        // A pad or orb jump only counts if it carries the cube over an
+        // obstacle (checked in CheckPadJump).
+        if (o.kind == OffbeatGdKind.JumpPad || o.kind == OffbeatGdKind.JumpOrb)
             padArmed = true;
         else
             OffbeatScore.Success();
