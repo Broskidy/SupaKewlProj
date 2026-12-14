@@ -20,10 +20,16 @@ public class OffbeatGdMode : MonoBehaviour
     public float orbSpeed = 10.2f;
 
     [Header("Spaceship (hold W to rise, let go to fall)")]
-    public float shipLift = 34f;
-    public float shipGravity = 26f;
-    public float shipMaxRise = 6.5f;
-    public float shipMaxFall = 7f;
+    [Tooltip("Upward acceleration while W is held.")]
+    public float shipLift = 26f;
+    [Tooltip("Downward acceleration while W is released.")]
+    public float shipGravity = 18f;
+    [Tooltip("Extra push when W is pressed while already sinking (like Geometry Dash).")]
+    public float shipRecover = 1.5f;
+    public float shipMaxRise = 5.4f;
+    public float shipMaxFall = 5.8f;
+    [Tooltip("How fast the ship's nose follows its direction.")]
+    public float shipTurnSpeed = 14f;
 
     public const float PPU = 48f;
     public const float Tile = 32f / 48f;
@@ -33,6 +39,11 @@ public class OffbeatGdMode : MonoBehaviour
     // The ship picture is taller than the player's hitbox, so the ship
     // stops this far from the floor and ceiling to keep the picture inside.
     public const float ShipPad = 0.12f;
+
+    // Like Geometry Dash, the ship has a smaller inner box for hazards:
+    // the whole player box still stops against blocks, but a spike has to
+    // reach this smaller middle part to hurt.
+    public const float ShipHitInset = 0.06f;
     public const float PortalW = 23f / 48f;
     public const float PortalH = 76f / 48f;
 
@@ -100,6 +111,9 @@ public class OffbeatGdMode : MonoBehaviour
 
     // The spaceship.
     private bool ship;
+    private float shipAngle;
+    private float shipTrailAcc;
+    private bool shipHeld;
     private GameObject shipVisual;
     private SpriteRenderer playerRenderer;
 
@@ -408,6 +422,7 @@ public class OffbeatGdMode : MonoBehaviour
             orbBuffer = OrbBuffer;
 
         bool held = Input.GetKey(KeyCode.W);
+        shipHeld = held;
 
         int steps = Mathf.Max(1, Mathf.CeilToInt(dt / (1f / 120f)));
         float h = dt / steps;
@@ -425,6 +440,7 @@ public class OffbeatGdMode : MonoBehaviour
 
         CheckPadJump();
         UpdateGhost();
+        UpdateShipLook(dt);
         ApplyVisuals();
         EmitIdleSparks(dt);
         UpdateSparks(dt);
@@ -439,8 +455,9 @@ public class OffbeatGdMode : MonoBehaviour
         if (ship)
         {
             // Spaceship: W pushes up, letting go lets it sink.
-            vy = Mathf.Clamp(vy + (held ? shipLift : -shipGravity) * h,
-                             -shipMaxFall, shipMaxRise);
+            float accel = held ? shipLift * (vy < 0f ? shipRecover : 1f)
+                               : -shipGravity;
+            vy = Mathf.Clamp(vy + accel * h, -shipMaxFall, shipMaxRise);
         }
         else if (grounded && held)
         {
@@ -533,10 +550,11 @@ public class OffbeatGdMode : MonoBehaviour
             grounded = false;
         }
 
-        float boxL = playerX - half + HitInset;
-        float boxR = playerX + half - HitInset;
-        float boxB = bottom + HitInset;
-        float boxT = bottom + PlayerSize - HitInset;
+        float inset = ship ? ShipHitInset : HitInset;
+        float boxL = playerX - half + inset;
+        float boxR = playerX + half - inset;
+        float boxB = bottom + inset;
+        float boxT = bottom + PlayerSize - inset;
 
         foreach (Obstacle o in obstacles)
         {
@@ -926,6 +944,44 @@ public class OffbeatGdMode : MonoBehaviour
         }
     }
 
+    // Nose follows the direction of travel (like Geometry Dash), flat when
+    // resting on something. Snapped to 5 degrees so the pixels stay tidy.
+    // Also puffs exhaust out of the tail.
+    private void UpdateShipLook(float dt)
+    {
+        if (!ship || shipVisual == null)
+            return;
+
+        float target = grounded ? 0f
+            : Mathf.Clamp(Mathf.Atan2(vy, scrollSpeed) * Mathf.Rad2Deg, -45f, 45f);
+
+        shipAngle = Mathf.Lerp(shipAngle, target, Mathf.Clamp01(shipTurnSpeed * dt));
+        float shown = Mathf.Round(shipAngle / 5f) * 5f;
+        shipVisual.transform.localRotation = Quaternion.Euler(0f, 0f, shown);
+
+        // Exhaust: more when W is held, a little dust when sliding along.
+        EnsureSparkSprites();
+        shipTrailAcc += dt * (shipHeld ? 46f : (grounded ? 20f : 12f));
+
+        Vector2 centre = new Vector2(playerX, bottom + PlayerSize * 0.5f);
+        float rad = shown * Mathf.Deg2Rad;
+        Vector2 back = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));          // nose direction
+        Vector2 up = new Vector2(-back.y, back.x);
+        Vector2 tail = centre - back * 0.34f - up * 0.14f;
+
+        while (shipTrailAcc >= 1f)
+        {
+            shipTrailAcc -= 1f;
+            float r = Random.value;
+            Color c = r < 0.35f ? Color.white
+                    : (r < 0.7f ? new Color(1f, 0.93f, 0.05f) : new Color(1f, 0.6f, 0.05f));
+            Vector2 vel = -back * Random.Range(0.8f, 2.2f) + up * Random.Range(-0.5f, 0.5f) +
+                          new Vector2(-scrollSpeed * 0.3f, shipHeld ? -0.6f : 0f);
+            NewSpark(squareSprite, tail + up * Random.Range(-0.05f, 0.05f), vel,
+                     Random.Range(0.25f, 0.55f), c, Random.value < 0.6f ? 1f : 1.5f);
+        }
+    }
+
     // Turns the player into the ship (picture on top of the player, which is
     // hidden) or back into the cube. 'portal' is the portal just used (null
     // when switching without one).
@@ -945,7 +1001,10 @@ public class OffbeatGdMode : MonoBehaviour
         padArmed = false;
 
         if (on)
+        {
             vy = Mathf.Clamp(vy, -shipMaxFall, shipMaxRise);
+            shipAngle = 0f;
+        }
 
         if (player == null)
             return;

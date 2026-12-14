@@ -25,7 +25,8 @@ TILE = 32 / 48
 PS = 0.3
 FLOOR_H = 0.5
 GRAV, JUMP, PAD, ORB = 40.0, 10.2, 14.0, 10.2
-SHIP_LIFT, SHIP_GRAV, SHIP_RISE, SHIP_FALL, SHIP_PAD = 34.0, 26.0, 6.5, 7.0, 0.12
+SHIP_LIFT, SHIP_GRAV, SHIP_RISE, SHIP_FALL, SHIP_PAD = 26.0, 18.0, 5.4, 5.8, 0.12
+SHIP_RECOVER, SHIP_INSET = 1.5, 0.06
 PORTAL_W, PORTAL_H = 23 / 48, 76 / 48
 LAND_TOL, HIT_INSET, MIN_PIX, ORB_BUF = 0.06, 0.04, 4, 0.08
 SPEED = 6.0
@@ -118,7 +119,8 @@ def run_substeps(state, t, held, keydown, near):
     for _ in range(DECIDE):
         pad = SHIP_PAD if ship else 0.0
         if ship:
-            vy = min(SHIP_RISE, max(-SHIP_FALL, vy + (SHIP_LIFT if held else -SHIP_GRAV) * H))
+            acc = SHIP_LIFT * (SHIP_RECOVER if vy < 0 else 1.0) if held else -SHIP_GRAV
+            vy = min(SHIP_RISE, max(-SHIP_FALL, vy + acc * H))
         elif grounded and held:
             vy, grounded = JUMP, False
         prev = bottom
@@ -151,7 +153,8 @@ def run_substeps(state, t, held, keydown, near):
             if vy > 0: vy = 0.0
         if not ship and bottom < FLOOR_TOP - FLOOR_H - 0.1:
             return None                                   # fell in a hole: a strike
-        bl, br, bb, bt = PX - half + HIT_INSET, PX + half - HIT_INSET, bottom + HIT_INSET, bottom + PS - HIT_INSET
+        ins = SHIP_INSET if ship else HIT_INSET
+        bl, br, bb, bt = PX - half + ins, PX + half - ins, bottom + ins, bottom + PS - ins
         for o, x in xs:
             if o.id in used:
                 continue
