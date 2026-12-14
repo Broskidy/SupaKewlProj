@@ -9,7 +9,8 @@ using UnityEngine;
 //     normal orb), or it is a strike.
 //  2. A ball then slides along the track (straight, arc, bezier or
 //     catmull, with repeats and ticks like osu). The player must keep the
-//     purple pixel inside the follow circle around the ball.
+//     purple pixel inside the white edge of the track (anywhere on it, not
+//     only on the ball).
 //  3. Leave the follow circle for too long and the slider breaks (one
 //     strike). Ride it to the end and it adds one to the combo.
 //
@@ -676,7 +677,6 @@ public class OffbeatSlider : MonoBehaviour
             ringPopping = true;
             ringPopT = 0f;
             ballSr.enabled = true;
-            followSr.enabled = true;
             state = State.Sliding;
         }
         else
@@ -719,7 +719,7 @@ public class OffbeatSlider : MonoBehaviour
         if (broken || player == null)
             return;
 
-        bool inside = Vector2.Distance(player.position, ball) <= followRadius;
+        bool inside = InsideTrack(player.position, local);
 
         if (inside)
             offTime = 0f;
@@ -761,12 +761,13 @@ public class OffbeatSlider : MonoBehaviour
             }
         }
 
-        bool inside = player != null &&
-                      Vector2.Distance(player.position, ball) <= followRadius;
+        bool inside = player != null && InsideTrack(player.position, local);
 
-        followSr.color = inside
-            ? new Color(1f, 1f, 1f, 0.75f)
-            : new Color(1f, 0.15f, 0.15f, 0.5f + 0.4f * Mathf.Abs(Mathf.Sin(Time.time * 18f)));
+        // The ball flashes red while the player is off the track.
+        if (!broken)
+            ballSr.color = inside
+                ? Color.white
+                : new Color(1f, 0.25f, 0.25f, 0.6f + 0.4f * Mathf.Abs(Mathf.Sin(Time.time * 18f)));
 
         // New span: all the ticks come back.
         if (span != lastSpan)
@@ -856,6 +857,26 @@ public class OffbeatSlider : MonoBehaviour
 
         bodyTex.SetPixels32(bodyPx);
         bodyTex.Apply();
+    }
+
+    // The player is safe anywhere inside the white edge of the track that
+    // is still drawn (not only near the ball). With no repeats the part
+    // behind the ball is gone, so it no longer counts.
+    private bool InsideTrack(Vector2 p, float local)
+    {
+        int from = 0;
+
+        if (spans == 1)
+            from = Mathf.Clamp(
+                Mathf.FloorToInt(local / length * (track.Count - 1)), 0, track.Count - 1);
+
+        float limit = (ballRadius + 0.03f) * (ballRadius + 0.03f);
+
+        for (int i = from; i < track.Count; i++)
+            if ((track[i] - p).sqrMagnitude <= limit)
+                return true;
+
+        return false;
     }
 
     private int lastSpan = -1;
