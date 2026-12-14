@@ -10,6 +10,9 @@ using UnityEngine;
 public class OffbeatOrbShrink : MonoBehaviour
 {
     public float duration = 1.8f;
+
+    [Tooltip("The ring starts this many times wider than the orb and " +
+             "closes in on its outline.")]
     public float startMultiplier = 2.2f;
 
     [Tooltip("The orb blinks during its last this many seconds.")]
@@ -26,6 +29,11 @@ public class OffbeatOrbShrink : MonoBehaviour
     private SpriteRenderer sr;
     private Color baseColour;
     private bool popping;
+    private Transform ring;
+    private SpriteRenderer ringSr;
+    private float ringNatural = 2f;
+    private float orbNatural = 2f;
+    private static Sprite ringSprite;
 
     void Awake()
     {
@@ -34,6 +42,70 @@ public class OffbeatOrbShrink : MonoBehaviour
 
         if (sr != null)
             baseColour = sr.color;
+    }
+
+    void Start()
+    {
+        BuildRing();
+    }
+
+    // A thin white ring that starts outside the orb and closes in on it.
+    private void BuildRing()
+    {
+        if (sr == null || sr.sprite == null)
+            return;
+
+        if (ringSprite == null)
+        {
+            Texture2D tex = new Texture2D(48, 48, TextureFormat.RGBA32, false);
+            tex.filterMode = FilterMode.Point;
+            Color32[] px = new Color32[48 * 48];
+
+            for (int y = 0; y < 48; y++)
+                for (int x = 0; x < 48; x++)
+                {
+                    float dx = x - 23.5f, dy = y - 23.5f;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    px[y * 48 + x] = (d <= 23.6f && d >= 21.0f)
+                        ? new Color32(255, 255, 255, 255)
+                        : new Color32(0, 0, 0, 0);
+                }
+
+            tex.SetPixels32(px);
+            tex.Apply();
+
+            ringSprite = Sprite.Create(
+                tex, new Rect(0, 0, 48, 48), new Vector2(0.5f, 0.5f), 24f);
+            ringSprite.name = "approachring";
+        }
+
+        GameObject g = new GameObject("Approach Ring");
+        g.transform.SetParent(transform, false);
+
+        ring = g.transform;
+        ringNatural = ringSprite.bounds.size.x;
+        orbNatural = sr.sprite.bounds.size.x;
+
+        ringSr = g.AddComponent<SpriteRenderer>();
+        ringSr.sprite = ringSprite;
+        ringSr.color = Color.white;
+        ringSr.sortingLayerID = sr.sortingLayerID;
+        ringSr.sortingOrder = sr.sortingOrder + 1;
+        ringSr.maskInteraction = sr.maskInteraction;
+        OffbeatAttackSkin.AssignMaterial(ringSr, ringSprite.texture, "approachring");
+
+        SetRingScale(startMultiplier);
+    }
+
+    // The ring's width = mult x the orb's width (the parent's scale
+    // already carries the orb's own size).
+    private void SetRingScale(float mult)
+    {
+        if (ring == null)
+            return;
+
+        float k = mult * orbNatural / ringNatural;
+        ring.localScale = new Vector3(k, k, 1f);
     }
 
     void Update()
@@ -46,7 +118,15 @@ public class OffbeatOrbShrink : MonoBehaviour
         float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, duration));
         float m = Mathf.Lerp(startMultiplier, 1f, t);
 
-        transform.localScale = finalScale * m;
+        // The orb stays put; only the ring closes in.
+        SetRingScale(m);
+
+        // Keep the ring on top of whatever sorting the stage gave the orb.
+        if (ringSr != null && sr != null)
+        {
+            ringSr.sortingOrder = sr.sortingOrder + 1;
+            ringSr.maskInteraction = sr.maskInteraction;
+        }
 
         // Blink near the end: full brightness, then dim, and so on.
         if (sr != null)
@@ -71,7 +151,48 @@ public class OffbeatOrbShrink : MonoBehaviour
             return;
 
         popping = true;
+        StartCoroutine(RingPop());
         StartCoroutine(PopRoutine(caught));
+    }
+
+    // The ring reaches the orb's outline and pops: it flashes, swells a little
+    // and fades.
+    private System.Collections.IEnumerator RingPop()
+    {
+        if (ring == null)
+            yield break;
+
+        ring.SetParent(null, true);
+
+        Vector3 from = ring.localScale;
+        float t = 0f;
+        const float life = 0.2f;
+
+        while (t < life && ring != null)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / life);
+
+            ring.localScale = from * Mathf.Lerp(1f, 1.35f, k);
+
+            if (ringSr != null)
+            {
+                Color c = Color.white;
+                c.a = 1f - k;
+                ringSr.color = c;
+            }
+
+            yield return null;
+        }
+
+        if (ring != null)
+            Destroy(ring.gameObject);
+    }
+
+    void OnDestroy()
+    {
+        if (ring != null)
+            Destroy(ring.gameObject);
     }
 
     private System.Collections.IEnumerator PopRoutine(bool caught)

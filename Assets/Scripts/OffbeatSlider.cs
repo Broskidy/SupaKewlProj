@@ -598,7 +598,7 @@ public class OffbeatSlider : MonoBehaviour
                              new Color(1f, 1f, 1f, 0.9f), true);
 
         ringSr = AddRenderer("Approach Ring", ringSprite, -1, start,
-                             diameter * 2.6f / ringNatural, Color.white, true);
+                             diameter * 2.6f / ringNatural, Color.white, false);
 
         ballSr = AddRenderer("Ball", orb, -2, start, orbScale * 0.9f,
                              new Color(1f, 1f, 1f, 1f), true);
@@ -617,6 +617,24 @@ public class OffbeatSlider : MonoBehaviour
         t += dt;
 
         UpdateSparks(dt);
+
+        // The ring reached the circle: it flashes, swells and fades.
+        if (ringPopping && ringSr != null)
+        {
+            ringPopT += dt;
+            float k = Mathf.Clamp01(ringPopT / 0.2f);
+            float natural = ringSprite.bounds.size.x;
+            float w = diameter * Mathf.Lerp(1f, 1.35f, k);
+
+            ringSr.transform.localScale = Vector3.one * (w / natural);
+            ringSr.color = new Color(1f, 1f, 1f, 1f - k);
+
+            if (k >= 1f)
+            {
+                ringSr.enabled = false;
+                ringPopping = false;
+            }
+        }
 
         if (state == State.Fading)
         {
@@ -675,7 +693,8 @@ public class OffbeatSlider : MonoBehaviour
 
             Burst(track[0], 12, 3f);
             headSr.color = new Color(1f, 1f, 1f, 0.45f);
-            ringSr.enabled = false;
+            ringPopping = true;
+            ringPopT = 0f;
             ballSr.enabled = true;
             followSr.enabled = true;
             state = State.Sliding;
@@ -684,6 +703,8 @@ public class OffbeatSlider : MonoBehaviour
         {
             Strike();
             Burst(track[0], 5, 2f);
+            ringPopping = true;
+            ringPopT = 0f;
             broken = true;
             BeginFade();
         }
@@ -795,6 +816,8 @@ public class OffbeatSlider : MonoBehaviour
     }
 
     private int lastSpan = -1;
+    private bool ringPopping;
+    private float ringPopT;
 
     private void Strike()
     {
@@ -806,7 +829,6 @@ public class OffbeatSlider : MonoBehaviour
     {
         state = State.Fading;
         fadeT = 0f;
-        ringSr.enabled = false;
         followSr.enabled = false;
     }
 
