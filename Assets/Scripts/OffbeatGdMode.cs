@@ -79,6 +79,7 @@ public class OffbeatGdMode : MonoBehaviour
     private float bottom, vy, rotation, distance, orbBuffer;
     private bool grounded;
     private bool padArmed;
+    private bool jumpCredited;     // this airtime already scored (pad/orb over an obstacle)
     private bool ghost;
 
     // Scenery.
@@ -147,6 +148,7 @@ public class OffbeatGdMode : MonoBehaviour
         distance = 0f;
         orbBuffer = 0f;
         padArmed = false;
+        jumpCredited = false;
         ghost = false;
 
         BuildScenery();
@@ -540,7 +542,9 @@ public class OffbeatGdMode : MonoBehaviour
                               o.kind == OffbeatGdKind.TinySpike ||
                               o.kind == OffbeatGdKind.Gap;
 
-                if (counts)
+                // If a pad or orb jump already scored for clearing it,
+                // the obstacle doesn't score a second time.
+                if (counts && !jumpCredited)
                     OffbeatScore.ComboHit();
             }
 
@@ -740,6 +744,9 @@ public class OffbeatGdMode : MonoBehaviour
     // over a spike, a hole or a block. Landing first cancels it.
     private void CheckPadJump()
     {
+        if (grounded)
+            jumpCredited = false;
+
         if (!padArmed)
             return;
 
@@ -761,6 +768,7 @@ public class OffbeatGdMode : MonoBehaviour
             if (Mathf.Abs(o.x - playerX) < o.w * 0.5f + half)
             {
                 padArmed = false;
+                jumpCredited = true;
                 OffbeatScore.ComboHit();
                 return;
             }

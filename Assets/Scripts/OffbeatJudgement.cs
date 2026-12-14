@@ -273,19 +273,20 @@ public class OffbeatJudgement : MonoBehaviour
 
         scoreNumber.transform.localScale = Vector3.one * (1f + 0.25f * scorePop);
 
-        // Multiplier: x1, x2 ... grows every 10 hits in a row.
-        int mult = OffbeatScore.ComboMultiplier;
-
-        if (mult != multDrawn)
+        // Multiplier of the latest hit: its grade's (x25 PERFECT ... x0 MISS),
+        // in the grade's colour. Geometry Dash shows its combo multiplier.
+        if (OffbeatScore.MultVersion != multDrawn)
         {
-            if (mult > multDrawn && multDrawn > 0)
+            if (multDrawn >= 0 && OffbeatScore.LastMultiplier > 0)
                 multPop = 1f;
 
-            multDrawn = mult;
+            multDrawn = OffbeatScore.MultVersion;
             Free(multValueSprite);
-            string text = "X" + mult;
+            string text = "X" + OffbeatScore.LastMultiplier;
+            int g = OffbeatScore.LastGrade;
+            Color32 col = g >= 0 ? GradeColours[g] : White;
             multValueSprite = OffbeatPixelFont.Make(
-                text, mult > 1 ? Pink : White, Shadow,
+                text, col, Shadow,
                 FitScale(text.Length, new[] { 3, 2, 1 }));
             multValue.sprite = multValueSprite;
         }

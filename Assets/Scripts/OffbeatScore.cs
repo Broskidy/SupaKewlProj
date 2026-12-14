@@ -33,9 +33,17 @@ public static class OffbeatScore
     private const int BasePoints = 10;
     private static readonly int[] GradeMultiplier = { 25, 15, 10, 5, 2, 0 };
 
-    // The combo multiplier: x1, then +1 for every 10 clean hits in a row.
-    // Every point earned is multiplied by it. A strike drops it back to x1.
+    // Geometry Dash has no grades, so its hits use a combo multiplier:
+    // x1, then +1 for every 10 clean hits in a row (a strike resets it).
     public static int ComboMultiplier { get { return 1 + Streak / 10; } }
+
+    // What the HUD's MULT shows: the multiplier of the latest hit. For a
+    // graded hit that is its grade's multiplier (x25 Perfect ... x0 Miss);
+    // LastGrade is the grade (-1 for a Geometry Dash combo hit). MultVersion
+    // goes up on every hit so the HUD knows to pop even if the number repeats.
+    public static int LastMultiplier { get; private set; }
+    public static int LastGrade { get; private set; }
+    public static int MultVersion { get; private set; }
 
     // Best score on the current stage (saved on the device), and what it was
     // when this run started, so the HUD can tell when it is being beaten.
@@ -75,6 +83,9 @@ public static class OffbeatScore
     {
         Total = 0;
         Streak = 0;
+        LastMultiplier = 0;
+        LastGrade = -1;
+        MultVersion++;
     }
 
     public static void BreakStreak()
@@ -86,14 +97,17 @@ public static class OffbeatScore
     // through the combo: 50 x a multiplier that grows by 1 every 10 in a row.
     public static void ComboHit()
     {
-        AddPoints(50);      // uses the multiplier from before this hit
+        int m = ComboMultiplier;    // from before this hit
+        AddPoints(50 * m);
+        LastMultiplier = m;
+        LastGrade = -1;
+        MultVersion++;
         Success();
     }
 
-    // Adds points times the combo multiplier. Returns what was really added.
+    // Adds points straight to the score.
     public static int AddPoints(int points)
     {
-        points *= ComboMultiplier;
         Total += points;
 
         if (Total > High)
@@ -108,8 +122,12 @@ public static class OffbeatScore
     // position = where it happened (the grade pops up there).
     public static void Judge(OffbeatGrade grade, Vector2 position)
     {
-        int points = BasePoints * GradeMultiplier[(int)grade] * ComboMultiplier;
+        int mult = GradeMultiplier[(int)grade];
+        int points = BasePoints * mult;
         Total += points;
+        LastMultiplier = mult;
+        LastGrade = (int)grade;
+        MultVersion++;
 
         if (Total > High)
             High = Total;
