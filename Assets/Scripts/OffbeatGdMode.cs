@@ -78,6 +78,7 @@ public class OffbeatGdMode : MonoBehaviour
     // The cube.
     private float bottom, vy, rotation, distance, orbBuffer;
     private bool grounded;
+    private bool padArmed;
 
     // Scenery.
     private GameObject sceneryRoot;
@@ -144,6 +145,7 @@ public class OffbeatGdMode : MonoBehaviour
         rotation = 0f;
         distance = 0f;
         orbBuffer = 0f;
+        padArmed = false;
 
         BuildScenery();
         active = true;
@@ -378,6 +380,7 @@ public class OffbeatGdMode : MonoBehaviour
         else
             rotation -= 360f * dt;
 
+        CheckPadJump();
         ApplyVisuals();
         EmitIdleSparks(dt);
         UpdateSparks(dt);
@@ -546,7 +549,13 @@ public class OffbeatGdMode : MonoBehaviour
         o.scored = true;
         vy = speed;
         grounded = false;
-        OffbeatScore.Success();
+        // An orb press always counts. A pad only counts if it carries
+        // the cube over an obstacle (checked in CheckPadJump).
+        if (o.kind == OffbeatGdKind.JumpPad)
+            padArmed = true;
+        else
+            OffbeatScore.Success();
+
         TouchBurst(o);
     }
 
@@ -714,6 +723,37 @@ public class OffbeatGdMode : MonoBehaviour
             {
                 float s2 = Mathf.Lerp(sp.ringGrow, 0.3f, k);
                 sp.t.localScale = new Vector3(s2, s2, 1f);
+            }
+        }
+    }
+
+    // After a pad launch, the jump scores once if the cube is carried
+    // over a spike, a hole or a block. Landing first cancels it.
+    private void CheckPadJump()
+    {
+        if (!padArmed)
+            return;
+
+        if (grounded)
+        {
+            padArmed = false;
+            return;
+        }
+
+        float half = PlayerSize * 0.5f;
+
+        foreach (Obstacle o in obstacles)
+        {
+            bool obstacle = o.Hazard || o.Solid || o.kind == OffbeatGdKind.Gap;
+
+            if (!obstacle || o.done)
+                continue;
+
+            if (Mathf.Abs(o.x - playerX) < o.w * 0.5f + half)
+            {
+                padArmed = false;
+                OffbeatScore.Success();
+                return;
             }
         }
     }
