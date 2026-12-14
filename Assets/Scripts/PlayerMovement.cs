@@ -7,7 +7,7 @@ public class PlayerMovement : MonoBehaviour
     [Header("Movement")]
     public float moveSpeed = 5f;
 
-    [Tooltip("Holding Space multiplies the speed by this (a slower, " +
+    [Tooltip("Holding C multiplies the speed by this (a slower, " +
              "more careful move).")]
     [Range(0.1f, 1f)] public float slowMultiplier = 0.5f;
 
@@ -34,7 +34,7 @@ public class PlayerMovement : MonoBehaviour
         // Prevent diagonal movement being faster
         movementInput = movementInput.normalized;
 
-        slow = Input.GetKey(KeyCode.Space);
+        slow = Input.GetKey(KeyCode.C);
     }
 
     void FixedUpdate()
