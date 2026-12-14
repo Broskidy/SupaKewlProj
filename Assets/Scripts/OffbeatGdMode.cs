@@ -19,10 +19,22 @@ public class OffbeatGdMode : MonoBehaviour
     public float padSpeed = 14f;
     public float orbSpeed = 10.2f;
 
+    [Header("Spaceship (hold W to rise, let go to fall)")]
+    public float shipLift = 34f;
+    public float shipGravity = 26f;
+    public float shipMaxRise = 6.5f;
+    public float shipMaxFall = 7f;
+
     public const float PPU = 48f;
     public const float Tile = 32f / 48f;
     public const float PlayerSize = 0.3f;
     public const float FloorHeight = 0.5f;
+
+    // The ship picture is taller than the player's hitbox, so the ship
+    // stops this far from the floor and ceiling to keep the picture inside.
+    public const float ShipPad = 0.12f;
+    public const float PortalW = 23f / 48f;
+    public const float PortalH = 76f / 48f;
 
     private const float PlayerFromLeft = 2.5f;
     private const float LandTolerance = 0.06f;
@@ -59,6 +71,10 @@ public class OffbeatGdMode : MonoBehaviour
                        kind == OffbeatGdKind.LittleSpikes || kind == OffbeatGdKind.MediumSpikes;
             }
         }
+        public bool Portal
+        {
+            get { return kind == OffbeatGdKind.PortalShip || kind == OffbeatGdKind.PortalCube; }
+        }
         public float Top { get { return bottom + h; } }
     }
 
@@ -82,6 +98,11 @@ public class OffbeatGdMode : MonoBehaviour
     private bool jumpCredited;     // this airtime already scored (pad/orb over an obstacle)
     private bool ghost;
 
+    // The spaceship.
+    private bool ship;
+    private GameObject shipVisual;
+    private SpriteRenderer playerRenderer;
+
     // Scenery.
     private GameObject sceneryRoot;
     private SpriteRenderer[] floorTiles;
@@ -100,7 +121,7 @@ public class OffbeatGdMode : MonoBehaviour
     }
 
     private readonly List<Spark> sparks = new List<Spark>();
-    private Sprite sparkSprite, ringSprite;
+    private Sprite sparkSprite, ringSprite, squareSprite;
     private static readonly Color Pink = new Color(1f, 0.1f, 0.72f);
     private static readonly Color Magenta = new Color(0.86f, 0.05f, 0.9f);
 
@@ -150,6 +171,7 @@ public class OffbeatGdMode : MonoBehaviour
         padArmed = false;
         jumpCredited = false;
         ghost = false;
+        SetShip(false, null);
 
         BuildScenery();
         active = true;
@@ -163,6 +185,7 @@ public class OffbeatGdMode : MonoBehaviour
 
         active = false;
         ghost = false;
+        SetShip(false, null);
 
         if (health != null)
             health.ExtraFlashing = false;
@@ -220,6 +243,9 @@ public class OffbeatGdMode : MonoBehaviour
             case OffbeatGdKind.MediumSpikes:
                 // A stretch of spikes, like a carpet along the floor.
                 o.w = tilesW * Tile; o.h = Tile; break;
+            case OffbeatGdKind.PortalShip:
+            case OffbeatGdKind.PortalCube:
+                o.w = PortalW; o.h = PortalH; break;
             default:
                 o.w = Tile; o.h = Tile; break;
         }
@@ -283,6 +309,8 @@ public class OffbeatGdMode : MonoBehaviour
             case OffbeatGdKind.JumpPad: return "jumppad";
             case OffbeatGdKind.JumpOrb: return "jumppadmidair";
             case OffbeatGdKind.Pylon: return "pylon";
+            case OffbeatGdKind.PortalShip:
+            case OffbeatGdKind.PortalCube: return "portal";
             default: return null;
         }
     }
@@ -313,7 +341,12 @@ public class OffbeatGdMode : MonoBehaviour
             return;
         }
 
-        if (o.Solid)
+        if (o.Portal)
+        {
+            // Taller than a tile: centred on the obstacle's box.
+            AddSprite(root.transform, sprite, Vector2.zero, false, -5);
+        }
+        else if (o.Solid)
         {
             int rows = o.kind == OffbeatGdKind.HalfBlock ? 1 : tilesH;
 
@@ -383,7 +416,9 @@ public class OffbeatGdMode : MonoBehaviour
             Step(h, held);
 
         // Cube spins while it is in the air, and snaps flat when it lands.
-        if (grounded)
+        if (ship)
+            rotation = 0f;
+        else if (grounded)
             rotation = Mathf.Round(rotation / 90f) * 90f;
         else
             rotation -= 360f * dt;
@@ -399,16 +434,26 @@ public class OffbeatGdMode : MonoBehaviour
     {
         float half = PlayerSize * 0.5f;
 
-        // Jump (hold W to keep jumping).
-        if (grounded && held)
+        float pad = ship ? ShipPad : 0f;
+
+        if (ship)
         {
+            // Spaceship: W pushes up, letting go lets it sink.
+            vy = Mathf.Clamp(vy + (held ? shipLift : -shipGravity) * h,
+                             -shipMaxFall, shipMaxRise);
+        }
+        else if (grounded && held)
+        {
+            // Jump (hold W to keep jumping).
             vy = jumpSpeed;
             grounded = false;
         }
 
         float prevBottom = bottom;
 
-        vy -= gravity * h;
+        if (!ship)
+            vy -= gravity * h;
+
         bottom += vy * h;
 
         orbBuffer = Mathf.Max(0f, orbBuffer - h);
@@ -422,7 +467,7 @@ public class OffbeatGdMode : MonoBehaviour
         // What is under the cube?
         float landTop = float.NegativeInfinity;
 
-        if (!OverGap(half))
+        if (ship || !OverGap(half))
             landTop = floorTop;
 
         foreach (Obstacle o in obstacles)
@@ -437,6 +482,9 @@ public class OffbeatGdMode : MonoBehaviour
                 landTop = Mathf.Max(landTop, o.Top);
         }
 
+        if (landTop > float.NegativeInfinity)
+            landTop += pad;
+
         bool landed = false;
 
         if (vy <= 0f && bottom <= landTop && prevBottom >= landTop - LandTolerance)
@@ -448,17 +496,29 @@ public class OffbeatGdMode : MonoBehaviour
 
         grounded = landed;
 
-        // The ceiling.
-        if (bottom + PlayerSize > ceilingY)
+        // The ship never goes through the floor (e.g. when a portal turns
+        // the cube into the ship while it is standing on the ground).
+        if (ship && bottom < floorTop + pad)
         {
-            bottom = ceilingY - PlayerSize;
+            bottom = floorTop + pad;
+
+            if (vy < 0f)
+                vy = 0f;
+
+            grounded = true;
+        }
+
+        // The ceiling.
+        if (bottom + PlayerSize + pad > ceilingY)
+        {
+            bottom = ceilingY - PlayerSize - pad;
 
             if (vy > 0f)
                 vy = 0f;
         }
 
         // Falling into a hole in the floor: a strike, and a bounce back out.
-        if (bottom < floorTop - FloorHeight - 0.1f)
+        if (!ship && bottom < floorTop - FloorHeight - 0.1f)
         {
             foreach (Obstacle o in obstacles)
             {
@@ -504,6 +564,20 @@ public class OffbeatGdMode : MonoBehaviour
                     o.done = true;
                     Hurt();
                 }
+            }
+            else if (o.Portal)
+            {
+                // Passing through switches between the cube and the ship.
+                if (o.x <= playerX)
+                {
+                    o.done = true;
+                    o.scored = true;
+                    SetShip(o.kind == OffbeatGdKind.PortalShip, o);
+                }
+            }
+            else if (ship)
+            {
+                // Pads and orbs don't work in the ship.
             }
             else if (o.kind == OffbeatGdKind.JumpPad)
             {
@@ -586,6 +660,15 @@ public class OffbeatGdMode : MonoBehaviour
             });
         }
 
+        if (squareSprite == null)
+        {
+            // 2x2 square for the portal's drifting pixels.
+            squareSprite = MakeSprite(2, 2, delegate (int x, int ty)
+            {
+                return new Color32(255, 255, 255, 255);
+            });
+        }
+
         if (ringSprite == null)
         {
             // Two pixel thick ring, 32 px across.
@@ -643,6 +726,12 @@ public class OffbeatGdMode : MonoBehaviour
             bool pad = o.kind == OffbeatGdKind.JumpPad;
             bool orb = o.kind == OffbeatGdKind.JumpOrb;
 
+            if (o.Portal)
+            {
+                EmitPortalPixels(o, dt);
+                continue;
+            }
+
             if ((!pad && !orb) || o.done || o.root == null)
                 continue;
 
@@ -681,8 +770,70 @@ public class OffbeatGdMode : MonoBehaviour
         }
     }
 
+    // Little square pixels peel off the rim of a portal and drift away,
+    // and some are pulled in towards its middle.
+    private void EmitPortalPixels(Obstacle o, float dt)
+    {
+        if (o.root == null || o.x < arenaMin.x - 0.5f || o.x > arenaMax.x + 0.5f)
+            return;
+
+        o.emit += dt * 34f;
+
+        while (o.emit >= 1f)
+        {
+            o.emit -= 1f;
+            EnsureSparkSprites();
+
+            Vector2 centre = new Vector2(o.x, o.bottom + o.h * 0.5f);
+            float a = Random.value * Mathf.PI * 2f;
+            Vector2 rim = new Vector2(Mathf.Cos(a) * PortalW * 0.5f, Mathf.Sin(a) * o.h * 0.5f);
+            Color c = Random.value < 0.55f ? Color.white : (Random.value < 0.5f ? Pink : Magenta);
+            float scale = Random.value < 0.6f ? 1f : 1.5f;
+
+            if (Random.value < 0.6f)
+            {
+                // Drifts off the rim, a little behind the portal.
+                Vector2 outward = new Vector2(Mathf.Cos(a) * 0.35f, Mathf.Sin(a) * 0.15f);
+                Vector2 vel = new Vector2(-scrollSpeed * 0.15f + Random.Range(-0.5f, 0.1f), 0f) +
+                              outward + new Vector2(0f, Random.Range(-0.35f, 0.35f));
+                NewSpark(squareSprite, centre + rim, vel, Random.Range(0.35f, 0.75f), c, scale);
+            }
+            else
+            {
+                // Starts a little way out and is sucked into the portal.
+                Vector2 start = centre + new Vector2(rim.x * 2.2f + Random.Range(-0.1f, 0.1f),
+                                                     rim.y * 0.9f);
+                Vector2 dir = (centre - start).normalized;
+                float speed = Random.Range(0.8f, 1.4f);
+                float life = Mathf.Max(0.2f, (centre - start).magnitude / speed);
+                NewSpark(squareSprite, start, new Vector2(-scrollSpeed, 0f) + dir * speed,
+                         life, c, scale);
+            }
+        }
+    }
+
     private void TouchBurst(Obstacle o)
     {
+        if (o.Portal)
+        {
+            // A ring and a burst of pixels at the portal when it is used.
+            Vector2 mid = new Vector2(o.x, bottom + PlayerSize * 0.5f);
+            Spark pr = NewSpark(ringSprite, mid, new Vector2(-scrollSpeed, 0f), 0.35f,
+                                Color.white, 0.3f);
+            pr.ringGrow = 2.4f;
+
+            for (int i = 0; i < 22; i++)
+            {
+                float ang = Random.value * Mathf.PI * 2f;
+                Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                Color pc = i % 3 == 0 ? Color.white : (i % 3 == 1 ? Pink : Magenta);
+                NewSpark(squareSprite, mid, dir * Random.Range(2f, 4.5f),
+                         Random.Range(0.3f, 0.6f), pc, i % 2 == 0 ? 1f : 1.5f);
+            }
+
+            return;
+        }
+
         if (o.kind != OffbeatGdKind.JumpPad && o.kind != OffbeatGdKind.JumpOrb)
             return;
 
@@ -775,6 +926,73 @@ public class OffbeatGdMode : MonoBehaviour
         }
     }
 
+    // Turns the player into the ship (picture on top of the player, which is
+    // hidden) or back into the cube. 'portal' is the portal just used (null
+    // when switching without one).
+    private void SetShip(bool on, Obstacle portal)
+    {
+        if (portal != null)
+        {
+            EnsureSparkSprites();
+            TouchBurst(portal);
+        }
+
+        if (on == ship && (!on || shipVisual != null))
+            return;
+
+        ship = on;
+        grounded = false;
+        padArmed = false;
+
+        if (on)
+            vy = Mathf.Clamp(vy, -shipMaxFall, shipMaxRise);
+
+        if (player == null)
+            return;
+
+        if (playerRenderer == null)
+            playerRenderer = player.GetComponent<SpriteRenderer>();
+
+        if (on)
+        {
+            Sprite shipSprite = GetSprite("ship");
+
+            if (shipSprite != null && shipVisual == null)
+            {
+                shipVisual = new GameObject("GD Ship");
+                shipVisual.transform.SetParent(player, false);
+
+                // The player is scaled down; undo that so the picture is the
+                // size it was drawn.
+                float s = player.lossyScale.x > 0.0001f ? 1f / player.lossyScale.x : 1f;
+                shipVisual.transform.localScale = new Vector3(s, s, 1f);
+                shipVisual.transform.localPosition = Vector3.zero;
+
+                SpriteRenderer sr = shipVisual.AddComponent<SpriteRenderer>();
+                sr.sprite = shipSprite;
+                sr.sortingOrder = playerRenderer != null ? playerRenderer.sortingOrder + 1 : 1;
+                OffbeatAttackSkin.AssignMaterial(
+                    sr, shipSprite.texture, "gd_" + shipSprite.texture.GetHashCode());
+            }
+
+            if (playerRenderer != null && shipVisual != null)
+                playerRenderer.enabled = false;
+        }
+        else
+        {
+            if (shipVisual != null)
+                Destroy(shipVisual);
+
+            shipVisual = null;
+
+            if (playerRenderer != null)
+                playerRenderer.enabled = true;
+        }
+
+        if (health != null)
+            health.RefreshRenderers();
+    }
+
     private void Hurt()
     {
         if (health != null && !health.IsDead)
@@ -793,7 +1011,7 @@ public class OffbeatGdMode : MonoBehaviour
         health.MakeSafeFor(0.25f);
         health.ExtraFlashing = true;
 
-        if (!grounded)
+        if (!ship && !grounded)
             return;
 
         float half = PlayerSize * 0.5f + 0.15f;

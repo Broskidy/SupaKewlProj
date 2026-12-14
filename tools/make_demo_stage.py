@@ -78,7 +78,7 @@ t = t + 5 * 1.7 + 2.5
 
 # ------------------------------------------------------------------- 2. sliders
 sl = load('Stage 07 - Slider Test')
-keep = [a for a in sl['attacks'] if a['startTime'] < 21.0]
+keep = [a for a in sl['attacks'] if a['startTime'] < 17.0]
 delta = t - 2.0
 for a in keep:
     attacks.append(shifted(a, delta, 'Demo: '))
@@ -134,6 +134,29 @@ for kind, w, hh, v in [('LittleSpikes', 3, 1, 0), ('Block', 2, 1, 0), ('MediumSp
                        ('Block', 2, 1, 0)]:
     g.add(kind, 0, tiles_w=w, tiles_h=hh, variant=v, at=arr + cum + (w / 2) * T)
     cum += w * T
+# ---- spaceship: portal in, a few gates and spike rows, portal out, a couple of cube spikes
+tp = arr + cum + 1.4
+g.add('PortalShip', 0, at=tp)
+SP = tp + 2.0                                # first gate
+
+
+def gate(off, floor_t, ceil_t, w=2):
+    g.add('Block', 0, tiles_w=w, tiles_h=floor_t, at=SP + off)
+    g.add('Block', 0, tiles_w=w, tiles_h=ceil_t, ceiling=True, at=SP + off)
+
+
+gate(0.0, 1, 3)
+gate(1.8, 3, 1)
+gate(3.6, 2, 2)
+g.add('Spike', 0, tiles_w=4, at=SP + 5.4)
+g.add('Spike', 0, tiles_w=4, ceiling=True, at=SP + 5.4)
+gate(7.2, 2, 3)
+gate(9.0, 1, 1)
+gate(10.8, 4, 1)
+tq = SP + 12.6
+g.add('PortalCube', 0, elev=1.4, at=tq)
+g.add('Spike', 0, at=tq + 2.2)
+g.add('Spike', 0, at=tq + 3.4)
 last = max(o.arrival for o in g.OBS)
 ok, when, widest = g.survivable(begin, last + 0.8)
 print('Geometry Dash section clearable without a strike:', ok)

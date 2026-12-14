@@ -34,7 +34,9 @@ public enum OffbeatGdKind
     JumpPad,        // touch it to be launched high
     JumpOrb,        // press W while touching it to jump again in mid-air
     Pylon,          // decoration only, harmless
-    Gap             // a hole in the floor; Size.x is how many tiles wide
+    Gap,            // a hole in the floor; Size.x is how many tiles wide
+    PortalShip,     // passing through turns the cube into the spaceship
+    PortalCube      // passing through turns the spaceship back into the cube
 }
 
 public enum OffbeatMovementType

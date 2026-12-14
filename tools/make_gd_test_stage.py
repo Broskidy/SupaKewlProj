@@ -25,6 +25,8 @@ TILE = 32 / 48
 PS = 0.3
 FLOOR_H = 0.5
 GRAV, JUMP, PAD, ORB = 40.0, 10.2, 14.0, 10.2
+SHIP_LIFT, SHIP_GRAV, SHIP_RISE, SHIP_FALL, SHIP_PAD = 34.0, 26.0, 6.5, 7.0, 0.12
+PORTAL_W, PORTAL_H = 23 / 48, 76 / 48
 LAND_TOL, HIT_INSET, MIN_PIX, ORB_BUF = 0.06, 0.04, 4, 0.08
 SPEED = 6.0
 ARENA = dict(cx=0.0, cy=0.0, w=12.0, h=4.5)
@@ -37,7 +39,7 @@ H = 1 / 120.0
 DECIDE = 4                                  # substeps per decision (1/30 s)
 
 KIND = dict(Spike=0, TinySpike=1, LittleSpikes=2, MediumSpikes=3, Block=4, HalfBlock=5,
-            JumpPad=6, JumpOrb=7, Pylon=8, Gap=9)
+            JumpPad=6, JumpOrb=7, Pylon=8, Gap=9, PortalShip=10, PortalCube=11)
 SPR = {0: ['spike'] * 3, 1: ['tinyspike'] * 3, 2: ['littlespike', 'littlespike1', 'littlespike2'],
        3: ['mediumspike', 'mediumspike1', 'mediumspike2']}
 _masks = {}
@@ -67,6 +69,7 @@ def add(kind, arrival_step, tiles_w=1, tiles_h=1, elev=0.0, ceiling=False, varia
     elif o.kind == 5: o.w, o.h = tiles_w * TILE, TILE / 2
     elif o.kind == 9: o.w, o.h = tiles_w * TILE, FLOOR_H
     elif o.kind in (0, 1, 2, 3): o.w, o.h = tiles_w * TILE, TILE   # a carpet of spikes
+    elif o.kind in (10, 11): o.w, o.h = PORTAL_W, PORTAL_H
     else: o.w, o.h = TILE, TILE
     e = elev * TILE
     if o.kind == 9: o.bottom = FLOOR_TOP - FLOOR_H
@@ -107,36 +110,46 @@ def hazard_hit(o, x, bl, br, bb, bt):
 
 def run_substeps(state, t, held, keydown, near):
     """Advance one decision (DECIDE substeps). Returns (new_state, new_t) or None if a strike happens."""
-    bottom, vy, grounded, used, buf = state
+    bottom, vy, grounded, used, buf, ship = state
     used = set(used)
     half = PS / 2
     if keydown:
         buf = ORB_BUF
     for _ in range(DECIDE):
-        if grounded and held:
+        pad = SHIP_PAD if ship else 0.0
+        if ship:
+            vy = min(SHIP_RISE, max(-SHIP_FALL, vy + (SHIP_LIFT if held else -SHIP_GRAV) * H))
+        elif grounded and held:
             vy, grounded = JUMP, False
         prev = bottom
-        vy -= GRAV * H
+        if not ship:
+            vy -= GRAV * H
         bottom += vy * H
         buf = max(0.0, buf - H)
         t += H
         xs = [(o, xof(o, t)) for o in near if o.spawn <= t]
         land = -1e9
         over_gap = any(o.kind == 9 and x - o.w / 2 <= PX - half and x + o.w / 2 >= PX + half for o, x in xs)
-        if not over_gap:
+        if ship or not over_gap:
             land = FLOOR_TOP
         for o, x in xs:
             if o.kind in (4, 5) and not o.ceiling and o.id not in used:
                 if PX + half > x - o.w / 2 + 0.01 and PX - half < x + o.w / 2 - 0.01 and prev >= o.bottom + o.h - LAND_TOL:
                     land = max(land, o.bottom + o.h)
+        if land > -1e8:
+            land += pad
         landed = False
         if vy <= 0 and bottom <= land and prev >= land - LAND_TOL:
             bottom, vy, landed = land, 0.0, True
         grounded = landed
-        if bottom + PS > MAXY:
-            bottom = MAXY - PS
+        if ship and bottom < FLOOR_TOP + pad:
+            bottom = FLOOR_TOP + pad
+            if vy < 0: vy = 0.0
+            grounded = True
+        if bottom + PS + pad > MAXY:
+            bottom = MAXY - PS - pad
             if vy > 0: vy = 0.0
-        if bottom < FLOOR_TOP - FLOOR_H - 0.1:
+        if not ship and bottom < FLOOR_TOP - FLOOR_H - 0.1:
             return None                                   # fell in a hole: a strike
         bl, br, bb, bt = PX - half + HIT_INSET, PX + half - HIT_INSET, bottom + HIT_INSET, bottom + PS - HIT_INSET
         for o, x in xs:
@@ -149,49 +162,91 @@ def run_substeps(state, t, held, keydown, near):
             elif k in (0, 1, 2, 3):
                 if abs(x - PX) < o.w / 2 + half and hazard_hit(o, x, bl, br, bb, bt):
                     return None
+            elif k in (10, 11):
+                if x <= PX:
+                    used.add(o.id)
+                    want = (k == 10)
+                    if want != ship or (want and not ship):
+                        ship = want
+                        grounded = False
+                        if ship:
+                            vy = min(SHIP_RISE, max(-SHIP_FALL, vy))
+                    # (a portal that changes nothing leaves the state alone)
+            elif ship:
+                pass                                       # pads and orbs don't work in the ship
             elif k == 6:
                 if abs(x - PX) < TILE / 2 + half * 0.5 and bottom <= o.bottom + 6 / PPU + 0.02 and vy <= 0.5:
                     used.add(o.id); vy, grounded = PAD, False
             elif k == 7:
-                if k == 7:
-                    cx, cy, r = x, o.bottom + o.h / 2, 0.30
-                else:
-                    cx, cy, r = x, o.bottom + o.h / 2 - o.h / 2 + 14 / PPU, 0.22
+                cx, cy, r = x, o.bottom + o.h / 2, 0.30
                 dx = max(abs(PX - cx) - half, 0.0); dy = max(abs(bottom + half - cy) - half, 0.0)
-                if dx * dx + dy * dy <= r * r:
-                    if k == 8:
-                        used.add(o.id); vy, grounded = PAD, False
-                    elif buf > 0:
-                        buf = 0.0; used.add(o.id); vy, grounded = ORB, False
-    return (bottom, vy, grounded, frozenset(used), buf), t
+                if dx * dx + dy * dy <= r * r and buf > 0:
+                    buf = 0.0; used.add(o.id); vy, grounded = ORB, False
+    return (bottom, vy, grounded, frozenset(used), buf, ship), t
 
 
-def survivable(t_start, t_end):
+LAST_ROUTE = []
+
+
+def survivable(t_start, t_end, beam=700):
+    """Searches every hold / release pattern (a decision every 1/30 s). When ship sections make
+    the search wide, only a spread of `beam` states is kept per step; any route found is then
+    replayed exactly (no rounding) so a True answer is always a real, strike-free run."""
     obs = sorted(OBS, key=lambda o: o.arrival)
     arr = [o.arrival for o in obs]
-    t = t_start
-    layer = {(FLOOR_TOP, 0.0, True, frozenset(), 0.0, False): None}
-    # state = (bottom, vy, grounded, used, buf, prevheld)
+    start = (FLOOR_TOP, 0.0, True, frozenset(), 0.0, False)
+    layer = {('s',): (start, False, None)}      # key -> (exact state, held, parent key)
+    history = []
     n_steps = int((t_end - t_start) * 30)
     widest = 0
+
+    def near_for(tt):
+        lo = bisect.bisect_left(arr, tt - 0.6); hi = bisect.bisect_right(arr, tt + 1.0)
+        return obs[lo:hi]
+
     for step in range(n_steps):
         tt = t_start + step / 30.0
-        lo = bisect.bisect_left(arr, tt - 0.6); hi = bisect.bisect_right(arr, tt + 1.0)
-        near = [o for o in obs[lo:hi]]
+        near = near_for(tt)
         nxt = {}
-        for key in layer:
-            bottom, vy, grounded, used, buf, prevheld = key
+        for key, (st, prevheld, _) in layer.items():
             for held in (False, True):
-                res = run_substeps((bottom, vy, grounded, used, buf), tt, held, held and not prevheld, near)
+                res = run_substeps(st, tt, held, held and not prevheld, near)
                 if res is None:
                     continue
-                (b, v, g, u, bf), _ = res
-                k2 = (round(b, 2), round(v, 1), g, u, round(bf, 2), held)
-                nxt[k2] = None
+                st2, _t = res
+                b, v, g, u, bf, sh = st2
+                if sh:
+                    k2 = (round(b / 0.06), round(v / 0.6), g, u, round(bf, 2), held, sh)
+                else:
+                    k2 = (round(b, 2), round(v, 1), g, u, round(bf, 2), held, sh)
+                if k2 not in nxt:
+                    nxt[k2] = (st2, held, key)
+        if len(nxt) > beam:
+            keys = sorted(nxt)
+            stride = len(keys) / beam
+            nxt = {keys[int(i * stride)]: nxt[keys[int(i * stride)]] for i in range(beam)}
+        history.append(layer)
         layer = nxt
         widest = max(widest, len(layer))
         if not layer:
             return False, tt, widest
+    # replay one surviving route exactly
+    key = next(iter(layer))
+    holds = []
+    for lay_i in range(len(history) - 1, -1, -1):
+        st, held, parent = layer[key]
+        holds.append(held)
+        layer, key = history[lay_i], parent
+    holds.reverse()
+    global LAST_ROUTE
+    LAST_ROUTE = holds
+    st, prevheld = start, False
+    for step, held in enumerate(holds):
+        tt = t_start + step / 30.0
+        res = run_substeps(st, tt, held, held and not prevheld, near_for(tt))
+        if res is None:
+            return False, tt, widest
+        st, prevheld = res[0], held
     return True, t_end, widest
 
 

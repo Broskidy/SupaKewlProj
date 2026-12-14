@@ -109,6 +109,12 @@ public class PlayerHealth : MonoBehaviour
         slotStamp = new int[slotTimers.Length];
     }
 
+    // Call after adding or removing a sprite on the player so it flashes too.
+    public void RefreshRenderers()
+    {
+        renderers = GetComponentsInChildren<SpriteRenderer>();
+    }
+
     void Start()
     {
         renderers = GetComponentsInChildren<SpriteRenderer>();

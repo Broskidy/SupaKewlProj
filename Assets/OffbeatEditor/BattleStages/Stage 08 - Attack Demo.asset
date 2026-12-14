@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Stage 08 - Attack Demo
   m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
   stageName: Attack Demo
-  stageLength: 123.4
+  stageLength: 140.3
   musicResource: Music/OffbeatTheme
   musicOffset: 0
   arenaBlackoutSeconds: 0.25
@@ -23,7 +23,7 @@ MonoBehaviour:
   playerColours: 0
   arenaChanges:
   - label: DDR arena
-    time: 64.4143
+    time: 61.7668
     blackout: 1
     center: {x: 0, y: 1}
     size: {x: 6, y: 9}
@@ -33,7 +33,7 @@ MonoBehaviour:
     geometryDash: 0
     gdSpeed: 6
   - label: Piano board
-    time: 81.2039
+    time: 78.5564
     blackout: 1
     center: {x: 0, y: 1}
     size: {x: 5.04, y: 9}
@@ -41,7 +41,7 @@ MonoBehaviour:
     pianoColumns: 4
     pianoRows: 4
   - label: Geometry Dash strip
-    time: 95.8718
+    time: 93.2243
     blackout: 1
     center: {x: 0, y: 0}
     size: {x: 12, y: 4.5}
@@ -51,7 +51,7 @@ MonoBehaviour:
     geometryDash: 1
     gdSpeed: 6
   - label: Back to the normal arena
-    time: 120.144
+    time: 137.0076
     blackout: 1
     center: {x: 0.0, y: 0.0}
     size: {x: 12.0, y: 7.0}
@@ -633,40 +633,9 @@ MonoBehaviour:
     gdCeiling: 0
     sliderShape: 2
     sliderRepeats: 0
-  - attackName: 'Demo: Sharp corner orb 1'
-    attackType: 1
-    startTime: 57.4143
-    duration: 1.5
-    movementStartDelay: 0
-    position: {x: 4.0, y: -2.0}
-    size: {x: 2, y: 2}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 3
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
   - attackName: 'Demo: DDR A 0'
     attackType: 2
-    startTime: 65.5289
+    startTime: 62.8814
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -691,7 +660,7 @@ MonoBehaviour:
     ddrLaneNumber: 1
   - attackName: 'Demo: DDR A 1'
     attackType: 2
-    startTime: 66.0997
+    startTime: 63.4522
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -716,7 +685,7 @@ MonoBehaviour:
     ddrLaneNumber: 2
   - attackName: 'Demo: DDR A 2'
     attackType: 2
-    startTime: 66.6726
+    startTime: 64.0251
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -741,7 +710,7 @@ MonoBehaviour:
     ddrLaneNumber: 3
   - attackName: 'Demo: DDR A 3'
     attackType: 2
-    startTime: 67.245
+    startTime: 64.5975
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -766,7 +735,7 @@ MonoBehaviour:
     ddrLaneNumber: 4
   - attackName: 'Demo: DDR A 4'
     attackType: 2
-    startTime: 67.8175
+    startTime: 65.17
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -791,7 +760,7 @@ MonoBehaviour:
     ddrLaneNumber: 1
   - attackName: 'Demo: DDR A 5'
     attackType: 2
-    startTime: 68.3905
+    startTime: 65.743
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -816,7 +785,7 @@ MonoBehaviour:
     ddrLaneNumber: 2
   - attackName: 'Demo: DDR A 6'
     attackType: 2
-    startTime: 68.9625
+    startTime: 66.315
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -841,7 +810,7 @@ MonoBehaviour:
     ddrLaneNumber: 3
   - attackName: 'Demo: DDR A 7'
     attackType: 2
-    startTime: 69.5343
+    startTime: 66.8868
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -866,7 +835,7 @@ MonoBehaviour:
     ddrLaneNumber: 4
   - attackName: 'Demo: DDR A 8'
     attackType: 2
-    startTime: 70.1062
+    startTime: 67.4587
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -891,7 +860,7 @@ MonoBehaviour:
     ddrLaneNumber: 1
   - attackName: 'Demo: DDR A 9'
     attackType: 2
-    startTime: 70.6797
+    startTime: 68.0322
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -916,7 +885,7 @@ MonoBehaviour:
     ddrLaneNumber: 2
   - attackName: 'Demo: DDR A 10'
     attackType: 2
-    startTime: 71.2522
+    startTime: 68.6047
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -941,7 +910,7 @@ MonoBehaviour:
     ddrLaneNumber: 3
   - attackName: 'Demo: DDR A 11'
     attackType: 2
-    startTime: 71.8252
+    startTime: 69.1777
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -966,7 +935,7 @@ MonoBehaviour:
     ddrLaneNumber: 4
   - attackName: 'Demo: DDR A 12'
     attackType: 2
-    startTime: 72.3992
+    startTime: 69.7517
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -991,7 +960,7 @@ MonoBehaviour:
     ddrLaneNumber: 1
   - attackName: 'Demo: DDR A 13'
     attackType: 2
-    startTime: 72.972
+    startTime: 70.3245
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1016,7 +985,7 @@ MonoBehaviour:
     ddrLaneNumber: 2
   - attackName: 'Demo: DDR A 14'
     attackType: 2
-    startTime: 73.5446
+    startTime: 70.8971
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1041,7 +1010,7 @@ MonoBehaviour:
     ddrLaneNumber: 3
   - attackName: 'Demo: DDR A 15'
     attackType: 2
-    startTime: 74.1168
+    startTime: 71.4693
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1066,7 +1035,7 @@ MonoBehaviour:
     ddrLaneNumber: 4
   - attackName: 'Demo: DDR B 0.0'
     attackType: 2
-    startTime: 74.7685
+    startTime: 72.121
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1091,7 +1060,7 @@ MonoBehaviour:
     ddrLaneNumber: 1
   - attackName: 'Demo: DDR B 0.1'
     attackType: 2
-    startTime: 75.0544
+    startTime: 72.4069
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1116,7 +1085,7 @@ MonoBehaviour:
     ddrLaneNumber: 2
   - attackName: 'Demo: DDR B 0.2'
     attackType: 2
-    startTime: 75.3406
+    startTime: 72.6931
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1141,7 +1110,7 @@ MonoBehaviour:
     ddrLaneNumber: 3
   - attackName: 'Demo: DDR B 0.3'
     attackType: 2
-    startTime: 75.6268
+    startTime: 72.9793
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1166,7 +1135,7 @@ MonoBehaviour:
     ddrLaneNumber: 4
   - attackName: 'Demo: DDR B 0.4'
     attackType: 2
-    startTime: 75.9131
+    startTime: 73.2656
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1191,7 +1160,7 @@ MonoBehaviour:
     ddrLaneNumber: 4
   - attackName: 'Demo: DDR B 0.5'
     attackType: 2
-    startTime: 76.1989
+    startTime: 73.5514
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1216,7 +1185,7 @@ MonoBehaviour:
     ddrLaneNumber: 3
   - attackName: 'Demo: DDR B 0.6'
     attackType: 2
-    startTime: 76.4848
+    startTime: 73.8373
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1241,7 +1210,7 @@ MonoBehaviour:
     ddrLaneNumber: 2
   - attackName: 'Demo: DDR B 0.j1'
     attackType: 2
-    startTime: 76.773
+    startTime: 74.1255
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1266,7 +1235,7 @@ MonoBehaviour:
     ddrLaneNumber: 1
   - attackName: 'Demo: DDR B 0.j2'
     attackType: 2
-    startTime: 76.773
+    startTime: 74.1255
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1291,7 +1260,7 @@ MonoBehaviour:
     ddrLaneNumber: 4
   - attackName: 'Demo: DDR B 1.0'
     attackType: 2
-    startTime: 77.0595
+    startTime: 74.412
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1316,7 +1285,7 @@ MonoBehaviour:
     ddrLaneNumber: 1
   - attackName: 'Demo: DDR B 1.1'
     attackType: 2
-    startTime: 77.3455
+    startTime: 74.698
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1341,7 +1310,7 @@ MonoBehaviour:
     ddrLaneNumber: 2
   - attackName: 'Demo: DDR B 1.2'
     attackType: 2
-    startTime: 77.6314
+    startTime: 74.9839
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1366,7 +1335,7 @@ MonoBehaviour:
     ddrLaneNumber: 3
   - attackName: 'Demo: DDR B 1.3'
     attackType: 2
-    startTime: 77.9172
+    startTime: 75.2697
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1391,7 +1360,7 @@ MonoBehaviour:
     ddrLaneNumber: 4
   - attackName: 'Demo: DDR B 1.4'
     attackType: 2
-    startTime: 78.2039
+    startTime: 75.5564
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1416,7 +1385,7 @@ MonoBehaviour:
     ddrLaneNumber: 4
   - attackName: 'Demo: Tile 0'
     attackType: 3
-    startTime: 84.0812
+    startTime: 81.4337
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1442,7 +1411,7 @@ MonoBehaviour:
     pianoColumn: 4
   - attackName: 'Demo: Tile 1'
     attackType: 3
-    startTime: 84.3676
+    startTime: 81.7201
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1468,7 +1437,7 @@ MonoBehaviour:
     pianoColumn: 3
   - attackName: 'Demo: Tile 2'
     attackType: 3
-    startTime: 84.6547
+    startTime: 82.0072
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1494,7 +1463,7 @@ MonoBehaviour:
     pianoColumn: 2
   - attackName: 'Demo: Tile 3'
     attackType: 3
-    startTime: 85.2272
+    startTime: 82.5797
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1520,7 +1489,7 @@ MonoBehaviour:
     pianoColumn: 1
   - attackName: 'Demo: Tile 4'
     attackType: 3
-    startTime: 85.5134
+    startTime: 82.8659
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1546,7 +1515,7 @@ MonoBehaviour:
     pianoColumn: 2
   - attackName: 'Demo: Tile 5'
     attackType: 3
-    startTime: 85.8002
+    startTime: 83.1527
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1572,7 +1541,7 @@ MonoBehaviour:
     pianoColumn: 1
   - attackName: 'Demo: Tile 6'
     attackType: 3
-    startTime: 86.3742
+    startTime: 83.7267
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1598,7 +1567,7 @@ MonoBehaviour:
     pianoColumn: 2
   - attackName: 'Demo: Tile 7'
     attackType: 3
-    startTime: 86.6611
+    startTime: 84.0136
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1624,7 +1593,7 @@ MonoBehaviour:
     pianoColumn: 1
   - attackName: 'Demo: Tile 8'
     attackType: 3
-    startTime: 86.947
+    startTime: 84.2995
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1650,7 +1619,7 @@ MonoBehaviour:
     pianoColumn: 2
   - attackName: 'Demo: Tile 9'
     attackType: 3
-    startTime: 87.2332
+    startTime: 84.5857
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1676,7 +1645,7 @@ MonoBehaviour:
     pianoColumn: 3
   - attackName: 'Demo: Tile 10'
     attackType: 3
-    startTime: 87.5196
+    startTime: 84.8721
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1702,7 +1671,7 @@ MonoBehaviour:
     pianoColumn: 2
   - attackName: 'Demo: Tile 11'
     attackType: 3
-    startTime: 88.0918
+    startTime: 85.4443
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1728,7 +1697,7 @@ MonoBehaviour:
     pianoColumn: 1
   - attackName: 'Demo: Tile 12'
     attackType: 3
-    startTime: 88.378
+    startTime: 85.7305
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1754,7 +1723,7 @@ MonoBehaviour:
     pianoColumn: 2
   - attackName: 'Demo: Tile 13'
     attackType: 3
-    startTime: 88.6639
+    startTime: 86.0164
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1780,7 +1749,7 @@ MonoBehaviour:
     pianoColumn: 3
   - attackName: 'Demo: Tile 14'
     attackType: 3
-    startTime: 89.236
+    startTime: 86.5885
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1806,7 +1775,7 @@ MonoBehaviour:
     pianoColumn: 3
   - attackName: 'Demo: Tile 15'
     attackType: 3
-    startTime: 89.5222
+    startTime: 86.8747
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1832,7 +1801,7 @@ MonoBehaviour:
     pianoColumn: 4
   - attackName: 'Demo: Tile 16'
     attackType: 3
-    startTime: 89.8085
+    startTime: 87.161
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1858,7 +1827,7 @@ MonoBehaviour:
     pianoColumn: 3
   - attackName: 'Demo: Tile 17'
     attackType: 3
-    startTime: 90.3802
+    startTime: 87.7327
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1884,7 +1853,7 @@ MonoBehaviour:
     pianoColumn: 1
   - attackName: 'Demo: Tile 18'
     attackType: 3
-    startTime: 90.9549
+    startTime: 88.3074
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1910,7 +1879,7 @@ MonoBehaviour:
     pianoColumn: 1
   - attackName: 'Demo: Tile 19'
     attackType: 3
-    startTime: 91.2409
+    startTime: 88.5934
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1936,7 +1905,7 @@ MonoBehaviour:
     pianoColumn: 2
   - attackName: 'Demo: Tile 20'
     attackType: 3
-    startTime: 91.8126
+    startTime: 89.1651
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1962,7 +1931,7 @@ MonoBehaviour:
     pianoColumn: 4
   - attackName: 'Demo: Tile 21'
     attackType: 3
-    startTime: 92.0993
+    startTime: 89.4518
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1988,7 +1957,7 @@ MonoBehaviour:
     pianoColumn: 3
   - attackName: 'Demo: Tile 22'
     attackType: 3
-    startTime: 92.6718
+    startTime: 90.0243
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2014,7 +1983,7 @@ MonoBehaviour:
     pianoColumn: 1
   - attackName: 'Demo: GD Spike'
     attackType: 4
-    startTime: 96.4746
+    startTime: 93.8271
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2045,7 +2014,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Spike'
     attackType: 4
-    startTime: 97.6746
+    startTime: 95.0271
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2076,7 +2045,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD TinySpike'
     attackType: 4
-    startTime: 98.8635
+    startTime: 96.216
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2107,7 +2076,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD LittleSpikes'
     attackType: 4
-    startTime: 100.3635
+    startTime: 97.716
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2138,7 +2107,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD MediumSpikes'
     attackType: 4
-    startTime: 101.919
+    startTime: 99.2715
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2169,7 +2138,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 103.4746
+    startTime: 100.8271
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2200,7 +2169,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Spike'
     attackType: 4
-    startTime: 104.3746
+    startTime: 101.7271
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2231,7 +2200,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD HalfBlock'
     attackType: 4
-    startTime: 105.819
+    startTime: 103.1715
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2262,7 +2231,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Gap'
     attackType: 4
-    startTime: 107.619
+    startTime: 104.9715
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2293,7 +2262,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD JumpPad'
     attackType: 4
-    startTime: 109.4746
+    startTime: 106.8271
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2324,7 +2293,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD LittleSpikes'
     attackType: 4
-    startTime: 110.2635
+    startTime: 107.616
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2355,7 +2324,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Pylon'
     attackType: 4
-    startTime: 111.6746
+    startTime: 109.0271
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2386,7 +2355,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Pylon'
     attackType: 4
-    startTime: 112.0246
+    startTime: 109.3771
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2417,7 +2386,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD JumpOrb'
     attackType: 4
-    startTime: 113.0746
+    startTime: 110.4271
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 1.6}
@@ -2448,7 +2417,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Spike'
     attackType: 4
-    startTime: 113.0746
+    startTime: 110.4271
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2479,7 +2448,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD LittleSpikes'
     attackType: 4
-    startTime: 115.1301
+    startTime: 112.4826
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2510,7 +2479,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 115.4635
+    startTime: 112.816
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2541,7 +2510,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD MediumSpikes'
     attackType: 4
-    startTime: 115.6857
+    startTime: 113.0382
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2572,7 +2541,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 115.9079
+    startTime: 113.2604
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2603,7 +2572,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD LittleSpikes'
     attackType: 4
-    startTime: 116.1301
+    startTime: 113.4826
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2634,7 +2603,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 116.3524
+    startTime: 113.7049
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2665,7 +2634,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD LittleSpikes'
     attackType: 4
-    startTime: 116.5746
+    startTime: 113.9271
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2696,7 +2665,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 116.7968
+    startTime: 114.1493
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2727,7 +2696,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD MediumSpikes'
     attackType: 4
-    startTime: 117.019
+    startTime: 114.3715
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2758,7 +2727,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 117.2412
+    startTime: 114.5937
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2783,6 +2752,564 @@ MonoBehaviour:
     ddrLaneNumber: 0
     pianoColumn: 0
     gdKind: 4
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD PortalShip'
+    attackType: 4
+    startTime: 116.176
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 1, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 10
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Block'
+    attackType: 4
+    startTime: 118.1049
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Block'
+    attackType: 4
+    startTime: 118.1049
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 3}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 1
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Block'
+    attackType: 4
+    startTime: 119.9049
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 3}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Block'
+    attackType: 4
+    startTime: 119.9049
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 1
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Block'
+    attackType: 4
+    startTime: 121.7049
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Block'
+    attackType: 4
+    startTime: 121.7049
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 1
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Spike'
+    attackType: 4
+    startTime: 123.3937
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 4, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Spike'
+    attackType: 4
+    startTime: 123.3937
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 4, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 1
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Block'
+    attackType: 4
+    startTime: 125.3049
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Block'
+    attackType: 4
+    startTime: 125.3049
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 3}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 1
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Block'
+    attackType: 4
+    startTime: 127.1049
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Block'
+    attackType: 4
+    startTime: 127.1049
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 1
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Block'
+    attackType: 4
+    startTime: 128.9049
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 4}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Block'
+    attackType: 4
+    startTime: 128.9049
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 1
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD PortalCube'
+    attackType: 4
+    startTime: 130.776
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 1.4}
+    size: {x: 1, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 11
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Spike'
+    attackType: 4
+    startTime: 132.9604
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 1, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: 'Demo: GD Spike'
+    attackType: 4
+    startTime: 134.1604
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 1, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 0
     gdVariant: 0
     gdCeiling: 0
     sliderShape: 0
