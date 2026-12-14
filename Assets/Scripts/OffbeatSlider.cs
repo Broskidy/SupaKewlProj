@@ -506,7 +506,7 @@ public class OffbeatSlider : MonoBehaviour
         tex.wrapMode = TextureWrapMode.Clamp;
         bodyTex = tex;
         assets.Add(tex);
-        StampBody(0);
+        StampBody(0, track.Count - 1);
 
         Sprite body = Sprite.Create(tex, new Rect(0, 0, w, h), Vector2.zero, PPU);
         assets.Add(body);
@@ -747,17 +747,36 @@ public class OffbeatSlider : MonoBehaviour
         ballSr.transform.position = Snap(ball);
         followSr.transform.position = Snap(ball);
 
-        // No repeats: the track behind the ball disappears as it goes.
-        if (spans == 1 && Time.time - lastBodyRedraw > 0.04f)
+        // On the last run along the track, the part behind the ball
+        // disappears as it goes. Earlier runs keep the whole track.
+        if (span == spans - 1)
         {
+            bool forward = span % 2 == 0;
             int idx = Mathf.Clamp(
                 Mathf.FloorToInt(local / length * (track.Count - 1)), 0, track.Count - 1);
 
-            if (idx > bodyFrom + 1)
+            // The circle the ball has just left goes too.
+            if (forward && local > 0.05f && headSr != null)
+                headSr.enabled = false;
+
+            if (!forward && local < length - 0.05f && endCapSr != null)
+                endCapSr.enabled = false;
+
+            if (Time.time - lastBodyRedraw > 0.04f)
             {
-                lastBodyRedraw = Time.time;
-                StampBody(idx);
+                int from = forward ? idx : 0;
+                int to = forward ? track.Count - 1 : idx;
+
+                if (from != bodyFrom || to != bodyTo)
+                {
+                    lastBodyRedraw = Time.time;
+                    StampBody(from, to);
+                }
             }
+        }
+        else if (bodyFrom != 0 || bodyTo != track.Count - 1)
+        {
+            StampBody(0, track.Count - 1);
         }
 
         bool inside = player != null &&
@@ -813,17 +832,18 @@ public class OffbeatSlider : MonoBehaviour
     // erases the part behind the ball as it goes (StampBody from a later point).
     private Color32[] bodyPx;
     private Texture2D bodyTex;
-    private int bodyW, bodyH, bodyROut, bodyRIn, bodyFrom = -1;
+    private int bodyW, bodyH, bodyROut, bodyRIn, bodyFrom = -1, bodyTo = -1;
     private float bodyOx, bodyOy;
     private Color32 bodyEdge, bodyFill;
     private float lastBodyRedraw;
 
-    private void StampBody(int from)
+    private void StampBody(int from, int to)
     {
         if (bodyPx == null || bodyTex == null)
             return;
 
         bodyFrom = from;
+        bodyTo = to;
         System.Array.Clear(bodyPx, 0, bodyPx.Length);
 
         // Two passes so the edge never covers the middle of a crossing.
@@ -832,7 +852,7 @@ public class OffbeatSlider : MonoBehaviour
             int r = pass == 0 ? bodyROut : bodyRIn;
             Color32 c = pass == 0 ? bodyEdge : bodyFill;
 
-            for (int i = from; i < track.Count; i++)
+            for (int i = from; i <= to && i < track.Count; i++)
             {
                 Vector2 p = track[i];
                 int cx = Mathf.RoundToInt((p.x - bodyOx) * PPU);
