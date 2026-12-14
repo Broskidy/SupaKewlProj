@@ -83,6 +83,9 @@ public class OffbeatStagePlayer : MonoBehaviour
         public OffbeatArenaChange change;
     }
 
+    private OffbeatDialogue dialogue;
+    private Coroutine glideRoutine;
+
     // The grey arrow row at the top, created the first time a DDR lane
     // arrow is spawned.
     private OffbeatReceptorRow receptorRow;
@@ -384,6 +387,18 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         stageRoutine = null;
 
+        if (glideRoutine != null)
+            StopCoroutine(glideRoutine);
+
+        glideRoutine = null;
+        Time.timeScale = 1f;
+
+        if (dialogue != null)
+        {
+            Destroy(dialogue.gameObject);
+            dialogue = null;
+        }
+
         if (musicSource != null)
             musicSource.Stop();
 
@@ -477,7 +492,8 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         foreach (OffbeatArenaChange c in stage.arenaChanges)
         {
-            bool black = c.blackout && stage.arenaBlackoutSeconds > 0f;
+            bool black = c.blackout && stage.arenaBlackoutSeconds > 0f &&
+                         c.glideSeconds <= 0f;
 
             if (black)
             {
@@ -508,12 +524,29 @@ public class OffbeatStagePlayer : MonoBehaviour
             return b.beginBlackout.CompareTo(a.beginBlackout);
         });
 
+        List<OffbeatBreak> breaks = new List<OffbeatBreak>(stage.breaks);
+        breaks.Sort((a, b) => a.time.CompareTo(b.time));
+
         float elapsed = 0f;
         int nextAttack = 0;
         int nextArena = 0;
+        int nextBreak = 0;
 
         while (elapsed < stage.stageLength)
         {
+            // A pause: freeze the music and everything else, show the
+            // dialogue, then carry on from exactly the same moment.
+            if (nextBreak < breaks.Count && breaks[nextBreak].time <= elapsed)
+            {
+                double pausedAt = AudioSettings.dspTime;
+
+                yield return RunBreak(breaks[nextBreak]);
+
+                // The audio clock kept running while we were paused.
+                startDsp += AudioSettings.dspTime - pausedAt;
+                nextBreak++;
+            }
+
             // The arena timeline: blackouts begin, arenas snap to their shape.
             while (nextArena < arenaSteps.Count &&
                    arenaSteps[nextArena].time <= elapsed)
@@ -523,6 +556,17 @@ public class OffbeatStagePlayer : MonoBehaviour
                 if (step.beginBlackout)
                 {
                     BeginBlackout(stage.arenaBlackoutSeconds);
+                }
+                else if (step.change.glideSeconds > 0f)
+                {
+                    // A smooth slide: no blackout, no sound.
+                    if (glideRoutine != null)
+                        StopCoroutine(glideRoutine);
+
+                    glideRoutine = StartCoroutine(GlideArena(
+                        step.change.center - step.change.size * 0.5f,
+                        step.change.center + step.change.size * 0.5f,
+                        step.change.glideSeconds));
                 }
                 else
                 {
@@ -567,6 +611,53 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         stageRoutine = null;
         OffbeatScore.SaveHigh();
+    }
+
+    // ------------------------------------------------- pauses and arena glide
+
+    private IEnumerator RunBreak(OffbeatBreak pause)
+    {
+        if (musicSource != null && musicSource.isPlaying)
+            musicSource.Pause();
+
+        float oldScale = Time.timeScale;
+        Time.timeScale = 0f;
+
+        if (dialogue == null)
+            dialogue = OffbeatDialogue.Create();
+
+        List<string> pages = pause.lines != null && pause.lines.Count > 0
+            ? pause.lines : new List<string> { "..." };
+
+        yield return dialogue.Run(pages);
+
+        Time.timeScale = oldScale <= 0f ? 1f : oldScale;
+
+        if (musicSource != null)
+            musicSource.UnPause();
+    }
+
+    // Slides the arena from where it is now to a new rectangle. The player
+    // is kept inside as the walls move.
+    private IEnumerator GlideArena(Vector2 toMin, Vector2 toMax, float seconds)
+    {
+        Vector2 fromMin = arenaMin;
+        Vector2 fromMax = arenaMax;
+        float t = 0f;
+
+        while (t < seconds)
+        {
+            t += Time.deltaTime;
+            float f = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / seconds));
+
+            ApplyArena(Vector2.Lerp(fromMin, toMin, f),
+                       Vector2.Lerp(fromMax, toMax, f));
+
+            yield return null;
+        }
+
+        ApplyArena(toMin, toMax);
+        glideRoutine = null;
     }
 
     // ------------------------------------------------------ geometry dash

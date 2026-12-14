@@ -1,0 +1,1628 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fe4e38b8c9726b4584960c16c9313a3, type: 3}
+  m_Name: Stage 09 - Pause And Glide Test
+  m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
+  stageName: Pause And Glide Test
+  stageLength: 23.6
+  musicResource: Music/OffbeatTheme
+  musicOffset: 0
+  arenaBlackoutSeconds: 0.25
+  ddrLanePitch: 1.2
+  ddrArrowSize: 1.0417
+  ddrTopInset: 0.75
+  arenaChanges:
+  - label: Glide 0
+    time: 12.6121
+    blackout: 0
+    center: {x: 2.0, y: 0.0}
+    size: {x: 8.0, y: 5.0}
+    pianoBoard: 0
+    pianoColumns: 4
+    pianoRows: 5
+    geometryDash: 0
+    gdSpeed: 6
+    glideSeconds: 1.5
+  - label: Glide 1
+    time: 14.9029
+    blackout: 0
+    center: {x: -2.0, y: 0.5}
+    size: {x: 8.0, y: 5.0}
+    pianoBoard: 0
+    pianoColumns: 4
+    pianoRows: 5
+    geometryDash: 0
+    gdSpeed: 6
+    glideSeconds: 1.5
+  - label: Glide 2
+    time: 17.194
+    blackout: 0
+    center: {x: 0.0, y: 0.0}
+    size: {x: 12.0, y: 7.0}
+    pianoBoard: 0
+    pianoColumns: 4
+    pianoRows: 5
+    geometryDash: 0
+    gdSpeed: 6
+    glideSeconds: 1.5
+  attacks:
+  - attackName: pre row 0 h0
+    attackType: 2
+    startTime: 1.1075
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: -3}
+    - {x: 7.2, y: -3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 0 h1
+    attackType: 2
+    startTime: 1.1075
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: -1.5}
+    - {x: 7.2, y: -1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 0 h3
+    attackType: 2
+    startTime: 1.1075
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: 1.5}
+    - {x: 7.2, y: 1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 0 h4
+    attackType: 2
+    startTime: 1.1075
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: 3}
+    - {x: 7.2, y: 3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre orb 0
+    attackType: 1
+    startTime: 1.1783
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: 0.6234, y: 1.9756}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 4
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 1 h0
+    attackType: 2
+    startTime: 2.2512
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: -3}
+    - {x: 7.2, y: -3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 1 h1
+    attackType: 2
+    startTime: 2.2512
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: -1.5}
+    - {x: 7.2, y: -1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 1 h2
+    attackType: 2
+    startTime: 2.2512
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: 0}
+    - {x: 7.2, y: 0}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 1 h4
+    attackType: 2
+    startTime: 2.2512
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: 3}
+    - {x: 7.2, y: 3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre orb 1
+    attackType: 1
+    startTime: 2.3236
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: -2.4, y: 1.6}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 2 h0
+    attackType: 2
+    startTime: 3.3961
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: -3}
+    - {x: 7.2, y: -3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 2 h1
+    attackType: 2
+    startTime: 3.3961
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: -1.5}
+    - {x: 7.2, y: -1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 2 h2
+    attackType: 2
+    startTime: 3.3961
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: 0}
+    - {x: 7.2, y: 0}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 2 h4
+    attackType: 2
+    startTime: 3.3961
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: 3}
+    - {x: 7.2, y: 3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre orb 2
+    attackType: 1
+    startTime: 3.4691
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: -3.9676, y: 0.2539}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 3 h0
+    attackType: 2
+    startTime: 4.5411
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: -3}
+    - {x: 7.2, y: -3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 3 h1
+    attackType: 2
+    startTime: 4.5411
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: -1.5}
+    - {x: 7.2, y: -1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 3 h2
+    attackType: 2
+    startTime: 4.5411
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: 0}
+    - {x: 7.2, y: 0}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 3 h3
+    attackType: 2
+    startTime: 4.5411
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: -7.2, y: 1.5}
+    - {x: 7.2, y: 1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre orb 3
+    attackType: 1
+    startTime: 4.6129
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: -3.1285, y: -1.2462}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 4 h0
+    attackType: 2
+    startTime: 5.6848
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: -3}
+    - {x: -7.2, y: -3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 4 h1
+    attackType: 2
+    startTime: 5.6848
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: -1.5}
+    - {x: -7.2, y: -1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 4 h2
+    attackType: 2
+    startTime: 5.6848
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: 0}
+    - {x: -7.2, y: 0}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 4 h3
+    attackType: 2
+    startTime: 5.6848
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: 1.5}
+    - {x: -7.2, y: 1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre orb 4
+    attackType: 1
+    startTime: 5.7583
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: -0.3917, y: -1.9904}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 4
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 5 h0
+    attackType: 2
+    startTime: 6.8308
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: -3}
+    - {x: -7.2, y: -3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 5 h1
+    attackType: 2
+    startTime: 6.8308
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: -1.5}
+    - {x: -7.2, y: -1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 5 h2
+    attackType: 2
+    startTime: 6.8308
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: 0}
+    - {x: -7.2, y: 0}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 5 h3
+    attackType: 2
+    startTime: 6.8308
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: 1.5}
+    - {x: -7.2, y: 1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre orb 5
+    attackType: 1
+    startTime: 6.9038
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: 2.5827, y: -1.5272}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 6 h0
+    attackType: 2
+    startTime: 7.9778
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: -3}
+    - {x: -7.2, y: -3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 6 h1
+    attackType: 2
+    startTime: 7.9778
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: -1.5}
+    - {x: -7.2, y: -1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 6 h2
+    attackType: 2
+    startTime: 7.9778
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: 0}
+    - {x: -7.2, y: 0}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 6 h3
+    attackType: 2
+    startTime: 7.9778
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: 1.5}
+    - {x: -7.2, y: 1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre orb 6
+    attackType: 1
+    startTime: 8.0506
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: 3.9905, y: -0.1377}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 7 h0
+    attackType: 2
+    startTime: 9.1232
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: -3}
+    - {x: -7.2, y: -3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 7 h1
+    attackType: 2
+    startTime: 9.1232
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: -1.5}
+    - {x: -7.2, y: -1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 7 h2
+    attackType: 2
+    startTime: 9.1232
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: 0}
+    - {x: -7.2, y: 0}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre row 7 h3
+    attackType: 2
+    startTime: 9.1232
+    duration: 2.4
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6
+    path: []
+    straightPath:
+    - {x: 7.2, y: 1.5}
+    - {x: -7.2, y: 1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: pre orb 7
+    attackType: 1
+    startTime: 9.1954
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: 2.9777, y: 1.3354}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post orb 0
+    attackType: 1
+    startTime: 10.3396
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: 3.6, y: 0}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 0
+    attackType: 2
+    startTime: 10.3598
+    duration: 2.2154
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: -7.2, y: -1.5}
+    - {x: 7.2, y: -1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 1
+    attackType: 2
+    startTime: 10.9319
+    duration: 2.2154
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: -7.2, y: 0}
+    - {x: 7.2, y: 0}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post orb 1
+    attackType: 1
+    startTime: 11.4838
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: 1.5088, y: 1.8355}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 2
+    attackType: 2
+    startTime: 11.9352
+    duration: 1.3538
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: -5.1, y: 4.4}
+    - {x: -5.1, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 3
+    attackType: 2
+    startTime: 12.0761
+    duration: 2.2154
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: 7.2, y: -1.5}
+    - {x: -7.2, y: -1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post orb 2
+    attackType: 1
+    startTime: 12.6304
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: -0.0565, y: 0.7733}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 4
+    attackType: 2
+    startTime: 12.6508
+    duration: 2.2154
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: 7.2, y: 3}
+    - {x: -7.2, y: 3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 5
+    attackType: 2
+    startTime: 13.6535
+    duration: 1.3538
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: 1.7, y: -4.4}
+    - {x: 1.7, y: 4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post orb 3
+    attackType: 1
+    startTime: 13.7754
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: -1.0455, y: -0.8687}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 6
+    attackType: 2
+    startTime: 14.226
+    duration: 1.3538
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: 3.4, y: -4.4}
+    - {x: 3.4, y: 4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 7
+    attackType: 2
+    startTime: 14.7985
+    duration: 1.3538
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: -1.7, y: -4.4}
+    - {x: -1.7, y: 4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post orb 4
+    attackType: 1
+    startTime: 14.9212
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: -0.8756, y: -0.8252}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 8
+    attackType: 2
+    startTime: 14.9402
+    duration: 2.2154
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: 7.2, y: 3}
+    - {x: -7.2, y: 3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 9
+    attackType: 2
+    startTime: 15.9443
+    duration: 1.3538
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: -5.1, y: 4.4}
+    - {x: -5.1, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post orb 5
+    attackType: 1
+    startTime: 16.0668
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: 1.3782, y: 0.7017}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 10
+    attackType: 2
+    startTime: 16.0863
+    duration: 2.2154
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: -7.2, y: -3}
+    - {x: 7.2, y: -3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 11
+    attackType: 2
+    startTime: 16.6591
+    duration: 2.2154
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: -7.2, y: 3}
+    - {x: 7.2, y: 3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post orb 6
+    attackType: 1
+    startTime: 17.2119
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: 0.1942, y: 2.0969}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 12
+    attackType: 2
+    startTime: 17.6619
+    duration: 1.3538
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: 0, y: -4.4}
+    - {x: 0, y: 4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 13
+    attackType: 2
+    startTime: 17.8042
+    duration: 2.2154
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: 7.2, y: -1.5}
+    - {x: -7.2, y: -1.5}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post orb 7
+    attackType: 1
+    startTime: 18.3559
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: -3.4118, y: 0.6701}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 14
+    attackType: 2
+    startTime: 18.3761
+    duration: 2.2154
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: 7.2, y: -3}
+    - {x: -7.2, y: -3}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  - attackName: post arrow 15
+    attackType: 2
+    startTime: 19.379
+    duration: 1.3538
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.0417, y: 1.0417}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 6.5
+    path: []
+    straightPath:
+    - {x: 5.1, y: 4.4}
+    - {x: 5.1, y: -4.4}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+  breaks:
+  - time: 11.4675
+    lines: ['* Placeholder line one.', '* And a second page. Press Space.']

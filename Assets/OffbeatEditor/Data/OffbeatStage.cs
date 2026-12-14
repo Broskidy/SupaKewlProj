@@ -229,6 +229,28 @@ public class OffbeatArenaChange
 
     [Tooltip("How fast obstacles scroll, in world units per second.")]
     public float gdSpeed = 6f;
+
+    [Header("Moving Arena")]
+    [Tooltip("0 = the arena snaps (with a blackout if ticked). More than 0 = " +
+             "the arena slides smoothly to the new position and size over " +
+             "this many seconds, with no blackout. Use it to push the " +
+             "arena around during hard sections. Not for Piano Tiles or " +
+             "Geometry Dash changes.")]
+    [Min(0f)] public float glideSeconds = 0f;
+}
+
+// A pause in the middle of a stage: the music and the attacks freeze, the
+// dialogue box shows the lines (the player presses Space / Enter / Z for
+// the next one), and then everything carries on from the same moment.
+[Serializable]
+public class OffbeatBreak
+{
+    [Tooltip("Stage time the pause happens, in seconds (the same clock the " +
+             "attacks use).")]
+    [Min(0f)] public float time;
+
+    [Tooltip("One entry per page of text (about 60 letters fit on a page).")]
+    [TextArea(2, 4)] public List<string> lines = new List<string>();
 }
 
 [CreateAssetMenu(
@@ -250,6 +272,9 @@ public class OffbeatStage : ScriptableObject
              "Positive = attacks come later, negative = earlier. " +
              "Use this if the attacks feel a hair early or late.")]
     public float musicOffset = 0f;
+
+    [Header("Pauses and dialogue")]
+    public List<OffbeatBreak> breaks = new List<OffbeatBreak>();
 
     [Header("Colours")]
     [Tooltip("Turns on the red/blue colour system: landing a red or blue " +
