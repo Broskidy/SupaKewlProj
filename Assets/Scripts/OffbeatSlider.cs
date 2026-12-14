@@ -489,49 +489,24 @@ public class OffbeatSlider : MonoBehaviour
         w = Mathf.Min(w, 1024);
         h = Mathf.Min(h, 1024);
 
-        Color32[] px = new Color32[w * h];
-        int rOut = Mathf.Max(3, Mathf.RoundToInt(ballRadius * PPU));
-        int rIn = Mathf.Max(1, rOut - 2);
-
-        Color32 edge = new Color32(255, 255, 255, 255);
-        Color32 fill = new Color32(
+        bodyPx = new Color32[w * h];
+        bodyW = w;
+        bodyH = h;
+        bodyOx = ox;
+        bodyOy = oy;
+        bodyROut = Mathf.Max(3, Mathf.RoundToInt(ballRadius * PPU));
+        bodyRIn = Mathf.Max(1, bodyROut - 2);
+        bodyEdge = new Color32(255, 255, 255, 255);
+        bodyFill = new Color32(
             (byte)(14 + colour.r * 38), (byte)(14 + colour.g * 38),
             (byte)(18 + colour.b * 38), 235);
-
-        // Two passes so the edge never covers the middle of a crossing.
-        for (int pass = 0; pass < 2; pass++)
-        {
-            int r = pass == 0 ? rOut : rIn;
-            Color32 c = pass == 0 ? edge : fill;
-
-            foreach (Vector2 p in track)
-            {
-                int cx = Mathf.RoundToInt((p.x - ox) * PPU);
-                int cy = Mathf.RoundToInt((p.y - oy) * PPU);
-
-                for (int y = -r; y <= r; y++)
-                {
-                    int yy = cy + y;
-                    if (yy < 0 || yy >= h) continue;
-
-                    for (int x = -r; x <= r; x++)
-                    {
-                        int xx = cx + x;
-                        if (xx < 0 || xx >= w) continue;
-                        if (x * x + y * y > r * r) continue;
-
-                        px[yy * w + xx] = c;
-                    }
-                }
-            }
-        }
 
         Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
         tex.filterMode = FilterMode.Point;
         tex.wrapMode = TextureWrapMode.Clamp;
-        tex.SetPixels32(px);
-        tex.Apply();
+        bodyTex = tex;
         assets.Add(tex);
+        StampBody(0);
 
         Sprite body = Sprite.Create(tex, new Rect(0, 0, w, h), Vector2.zero, PPU);
         assets.Add(body);
@@ -693,6 +668,11 @@ public class OffbeatSlider : MonoBehaviour
 
             Burst(track[0], 12, 3f);
             headSr.color = new Color(1f, 1f, 1f, 0.45f);
+
+            // With no repeats the first circle goes as soon as it is hit.
+            if (spans == 1)
+                headSr.enabled = false;
+
             ringPopping = true;
             ringPopT = 0f;
             ballSr.enabled = true;
@@ -768,6 +748,19 @@ public class OffbeatSlider : MonoBehaviour
         ballSr.transform.position = Snap(ball);
         followSr.transform.position = Snap(ball);
 
+        // No repeats: the track behind the ball disappears as it goes.
+        if (spans == 1 && Time.time - lastBodyRedraw > 0.04f)
+        {
+            int idx = Mathf.Clamp(
+                Mathf.FloorToInt(local / length * (track.Count - 1)), 0, track.Count - 1);
+
+            if (idx > bodyFrom + 1)
+            {
+                lastBodyRedraw = Time.time;
+                StampBody(idx);
+            }
+        }
+
         bool inside = player != null &&
                       Vector2.Distance(player.position, ball) <= followRadius;
 
@@ -813,6 +806,56 @@ public class OffbeatSlider : MonoBehaviour
             int k = span % 2 == 1 ? span : span + 1;
             startArrowSr.enabled = k < spans - 1;
         }
+    }
+
+    // The track body is drawn into one texture. A slider that doesn't repeat
+    // erases the part behind the ball as it goes (StampBody from a later point).
+    private Color32[] bodyPx;
+    private Texture2D bodyTex;
+    private int bodyW, bodyH, bodyROut, bodyRIn, bodyFrom = -1;
+    private float bodyOx, bodyOy;
+    private Color32 bodyEdge, bodyFill;
+    private float lastBodyRedraw;
+
+    private void StampBody(int from)
+    {
+        if (bodyPx == null || bodyTex == null)
+            return;
+
+        bodyFrom = from;
+        System.Array.Clear(bodyPx, 0, bodyPx.Length);
+
+        // Two passes so the edge never covers the middle of a crossing.
+        for (int pass = 0; pass < 2; pass++)
+        {
+            int r = pass == 0 ? bodyROut : bodyRIn;
+            Color32 c = pass == 0 ? bodyEdge : bodyFill;
+
+            for (int i = from; i < track.Count; i++)
+            {
+                Vector2 p = track[i];
+                int cx = Mathf.RoundToInt((p.x - bodyOx) * PPU);
+                int cy = Mathf.RoundToInt((p.y - bodyOy) * PPU);
+
+                for (int y = -r; y <= r; y++)
+                {
+                    int yy = cy + y;
+                    if (yy < 0 || yy >= bodyH) continue;
+
+                    for (int x = -r; x <= r; x++)
+                    {
+                        int xx = cx + x;
+                        if (xx < 0 || xx >= bodyW) continue;
+                        if (x * x + y * y > r * r) continue;
+
+                        bodyPx[yy * bodyW + xx] = c;
+                    }
+                }
+            }
+        }
+
+        bodyTex.SetPixels32(bodyPx);
+        bodyTex.Apply();
     }
 
     private int lastSpan = -1;
