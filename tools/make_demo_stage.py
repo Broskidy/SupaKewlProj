@@ -58,52 +58,57 @@ def shifted(a, delta, prefix):
 attacks, changes = [], []
 t = 1.0
 
-# ------------------------------------------------------------ 1. blocks + orbs
-# (safeSide: 0 top, 1 bottom, 2 left, 3 right; colour: 2 red, 3 blue)
-t0 = t
-BLOCKS = [('Block, cut from the top', 0, -3.0, 1.0, 2, 0),
-          ('Block, cut from the left', 2, 3.0, -1.0, 3, 0),
-          ('Block, cut from the bottom', 1, 0.0, 1.5, 2, 0),
-          ('Block, cut from the right', 3, -3.0, -1.5, 3, 0),
-          ('Any-direction block A', 0, -2.5, 0.0, 2, 1),
-          ('Any-direction block B', 0, 3.0, 1.0, 3, 1)]
-for i, (name, side, x, y, col, anyd) in enumerate(BLOCKS):
-    attacks.append(attack('Demo: ' + name, 0, t0 + i * 4.5, 4.5, x, y, 1.5, 1.5,
-                          safeSide=side, color=col, anyDirection=anyd))
-t = t0 + len(BLOCKS) * 4.5 + 1.0
-for i, (x, y, col) in enumerate([(0, 0, 1), (-4, 2, 4), (4, -2, 2), (0, 2, 3), (-3, -2, 1)]):
-    attacks.append(attack('Demo: Orb %d' % (i + 1), 1, t + i * 1.7, 1.5, x, y, 2, 2,
-                          circleRadius=1, color=col))
-t = t + 5 * 1.7 + 2.5
+# Set GD_ONLY = False to put the blocks, orbs, sliders, DDR and piano sections back in.
+GD_ONLY = True
 
-# ------------------------------------------------------------------- 2. sliders
-sl = load('Stage 07 - Slider Test')
-keep = [a for a in sl['attacks'] if a['startTime'] < 17.0]
-delta = t - 2.0
-for a in keep:
-    attacks.append(shifted(a, delta, 'Demo: '))
-t = max(a['startTime'] for a in attacks) + 7.0
+if not GD_ONLY:
+    # ------------------------------------------------------------ 1. blocks + orbs
+    # (safeSide: 0 top, 1 bottom, 2 left, 3 right; colour: 2 red, 3 blue)
+    t0 = t
+    BLOCKS = [('Block, cut from the top', 0, -3.0, 1.0, 2, 0),
+              ('Block, cut from the left', 2, 3.0, -1.0, 3, 0),
+              ('Block, cut from the bottom', 1, 0.0, 1.5, 2, 0),
+              ('Block, cut from the right', 3, -3.0, -1.5, 3, 0),
+              ('Any-direction block A', 0, -2.5, 0.0, 2, 1),
+              ('Any-direction block B', 0, 3.0, 1.0, 3, 1)]
+    for i, (name, side, x, y, col, anyd) in enumerate(BLOCKS):
+        attacks.append(attack('Demo: ' + name, 0, t0 + i * 4.5, 4.5, x, y, 1.5, 1.5,
+                              safeSide=side, color=col, anyDirection=anyd))
+    t = t0 + len(BLOCKS) * 4.5 + 1.0
+    for i, (x, y, col) in enumerate([(0, 0, 1), (-4, 2, 4), (4, -2, 2), (0, 2, 3), (-3, -2, 1)]):
+        attacks.append(attack('Demo: Orb %d' % (i + 1), 1, t + i * 1.7, 1.5, x, y, 2, 2,
+                              circleRadius=1, color=col))
+    t = t + 5 * 1.7 + 2.5
 
-# ---------------------------------------------------------------------- 3. DDR
-ddr = load('Stage 03 - DDR Test')
-changes.append(change('DDR arena', t, 0, 1, 6, 9))
-ddr_keep = [a for a in ddr['attacks'] if a['startTime'] < 14.0]
-for a in ddr_keep:
-    attacks.append(shifted(a, t, 'Demo: '))
-t_end = t + max(a['startTime'] for a in ddr_keep) + 3.0
-t = t_end        # straight into the next arena: one shift, not two
+    # ------------------------------------------------------------------- 2. sliders
+    sl = load('Stage 07 - Slider Test')
+    keep = [a for a in sl['attacks'] if a['startTime'] < 17.0]
+    delta = t - 2.0
+    for a in keep:
+        attacks.append(shifted(a, delta, 'Demo: '))
+    t = max(a['startTime'] for a in attacks) + 7.0
 
-# ------------------------------------------------------------------- 4. Piano
-pi = load('Stage 05 - Piano Tiles Test')
-pch = [c for c in pi['arenaChanges'] if c.get('pianoBoard')][0]
-pdelta = t - pch['time']
-c = copy.deepcopy(pch); c['time'] = round(pch['time'] + pdelta, 4); c['label'] = 'Piano board'
-changes.append(c)
-p_keep = [a for a in pi['attacks'] if a['startTime'] < 14.0]
-for a in p_keep:
-    attacks.append(shifted(a, pdelta, 'Demo: '))
-t_end = max(a['startTime'] for a in p_keep) + pdelta + 1.7 + 1.5
-t = t_end        # straight into the next arena: one shift, not two
+    # ---------------------------------------------------------------------- 3. DDR
+    ddr = load('Stage 03 - DDR Test')
+    changes.append(change('DDR arena', t, 0, 1, 6, 9))
+    ddr_keep = [a for a in ddr['attacks'] if a['startTime'] < 14.0]
+    for a in ddr_keep:
+        attacks.append(shifted(a, t, 'Demo: '))
+    t_end = t + max(a['startTime'] for a in ddr_keep) + 3.0
+    t = t_end        # straight into the next arena: one shift, not two
+
+    # ------------------------------------------------------------------- 4. Piano
+    pi = load('Stage 05 - Piano Tiles Test')
+    pch = [c for c in pi['arenaChanges'] if c.get('pianoBoard')][0]
+    pdelta = t - pch['time']
+    c = copy.deepcopy(pch); c['time'] = round(pch['time'] + pdelta, 4); c['label'] = 'Piano board'
+    changes.append(c)
+    p_keep = [a for a in pi['attacks'] if a['startTime'] < 14.0]
+    for a in p_keep:
+        attacks.append(shifted(a, pdelta, 'Demo: '))
+    t_end = max(a['startTime'] for a in p_keep) + pdelta + 1.7 + 1.5
+    t = t_end        # straight into the next arena: one shift, not two
+
 
 # ------------------------------------------------------------- 5. Geometry Dash
 g.OBS.clear()

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Stage 08 - Attack Demo
   m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
   stageName: Attack Demo
-  stageLength: 140.3
+  stageLength: 48.0
   musicResource: Music/OffbeatTheme
   musicOffset: 0
   arenaBlackoutSeconds: 0.25
@@ -22,26 +22,8 @@ MonoBehaviour:
   ddrTopInset: 0.85
   playerColours: 0
   arenaChanges:
-  - label: DDR arena
-    time: 61.7668
-    blackout: 1
-    center: {x: 0, y: 1}
-    size: {x: 6, y: 9}
-    pianoBoard: 0
-    pianoColumns: 4
-    pianoRows: 5
-    geometryDash: 0
-    gdSpeed: 6
-  - label: Piano board
-    time: 78.5564
-    blackout: 1
-    center: {x: 0, y: 1}
-    size: {x: 5.04, y: 9}
-    pianoBoard: 1
-    pianoColumns: 4
-    pianoRows: 4
   - label: Geometry Dash strip
-    time: 93.2243
+    time: 1.0
     blackout: 1
     center: {x: 0, y: 0}
     size: {x: 12, y: 4.5}
@@ -51,7 +33,7 @@ MonoBehaviour:
     geometryDash: 1
     gdSpeed: 6
   - label: Back to the normal arena
-    time: 137.0076
+    time: 44.7833
     blackout: 1
     center: {x: 0.0, y: 0.0}
     size: {x: 12.0, y: 7.0}
@@ -61,1929 +43,9 @@ MonoBehaviour:
     geometryDash: 0
     gdSpeed: 6
   attacks:
-  - attackName: 'Demo: Block, cut from the top'
-    attackType: 0
-    startTime: 1.0
-    duration: 4.5
-    movementStartDelay: 0
-    position: {x: -3.0, y: 1.0}
-    size: {x: 1.5, y: 1.5}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 2
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-  - attackName: 'Demo: Block, cut from the left'
-    attackType: 0
-    startTime: 5.5
-    duration: 4.5
-    movementStartDelay: 0
-    position: {x: 3.0, y: -1.0}
-    size: {x: 1.5, y: 1.5}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 2
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 3
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-  - attackName: 'Demo: Block, cut from the bottom'
-    attackType: 0
-    startTime: 10.0
-    duration: 4.5
-    movementStartDelay: 0
-    position: {x: 0.0, y: 1.5}
-    size: {x: 1.5, y: 1.5}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 1
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 2
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-  - attackName: 'Demo: Block, cut from the right'
-    attackType: 0
-    startTime: 14.5
-    duration: 4.5
-    movementStartDelay: 0
-    position: {x: -3.0, y: -1.5}
-    size: {x: 1.5, y: 1.5}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 3
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 3
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-  - attackName: 'Demo: Any-direction block A'
-    attackType: 0
-    startTime: 19.0
-    duration: 4.5
-    movementStartDelay: 0
-    position: {x: -2.5, y: 0.0}
-    size: {x: 1.5, y: 1.5}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 1
-    circleRadius: 1
-    colourSeconds: 0
-    color: 2
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-  - attackName: 'Demo: Any-direction block B'
-    attackType: 0
-    startTime: 23.5
-    duration: 4.5
-    movementStartDelay: 0
-    position: {x: 3.0, y: 1.0}
-    size: {x: 1.5, y: 1.5}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 1
-    circleRadius: 1
-    colourSeconds: 0
-    color: 3
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-  - attackName: 'Demo: Orb 1'
-    attackType: 1
-    startTime: 29.0
-    duration: 1.5
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 2, y: 2}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 1
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-  - attackName: 'Demo: Orb 2'
-    attackType: 1
-    startTime: 30.7
-    duration: 1.5
-    movementStartDelay: 0
-    position: {x: -4, y: 2}
-    size: {x: 2, y: 2}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 4
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-  - attackName: 'Demo: Orb 3'
-    attackType: 1
-    startTime: 32.4
-    duration: 1.5
-    movementStartDelay: 0
-    position: {x: 4, y: -2}
-    size: {x: 2, y: 2}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 2
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-  - attackName: 'Demo: Orb 4'
-    attackType: 1
-    startTime: 34.1
-    duration: 1.5
-    movementStartDelay: 0
-    position: {x: 0, y: 2}
-    size: {x: 2, y: 2}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 3
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-  - attackName: 'Demo: Orb 5'
-    attackType: 1
-    startTime: 35.8
-    duration: 1.5
-    movementStartDelay: 0
-    position: {x: -3, y: -2}
-    size: {x: 2, y: 2}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 1
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-  - attackName: 'Demo: Straight'
-    attackType: 5
-    startTime: 40.4512
-    duration: 2.643
-    movementStartDelay: 1
-    position: {x: -4.0, y: -2.0}
-    size: {x: 1.5, y: 1.5}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 3.5
-    path: []
-    straightPath:
-    - {x: 0.0, y: 0.0}
-    - {x: 4.0, y: 0.0}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 0.75
-    colourSeconds: 0
-    color: 1
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-  - attackName: 'Demo: Straight orb 1'
-    attackType: 1
-    startTime: 42.2411
-    duration: 1.5
-    movementStartDelay: 0
-    position: {x: 3.0, y: -1.0}
-    size: {x: 2, y: 2}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 4
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-  - attackName: 'Demo: Straight orb 2'
-    attackType: 1
-    startTime: 44.2447
-    duration: 1.5
-    movementStartDelay: 0
-    position: {x: -3.0, y: 1.8}
-    size: {x: 2, y: 2}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 1
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-  - attackName: 'Demo: Arc'
-    attackType: 5
-    startTime: 45.6038
-    duration: 3.294
-    movementStartDelay: 1
-    position: {x: -1.0, y: 1.0}
-    size: {x: 1.5, y: 1.5}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 3.5
-    path: []
-    straightPath:
-    - {x: 0.0, y: 0.0}
-    - {x: 2.5, y: 1.4}
-    - {x: 5.0, y: -0.4}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 0.75
-    colourSeconds: 0
-    color: 3
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 1
-    sliderRepeats: 0
-  - attackName: 'Demo: Arc orb 1'
-    attackType: 1
-    startTime: 49.1121
-    duration: 1.5
-    movementStartDelay: 0
-    position: {x: -3.2, y: -1.8}
-    size: {x: 2, y: 2}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 2
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-  - attackName: 'Demo: Smooth S'
-    attackType: 5
-    startTime: 51.6162
-    duration: 3.615
-    movementStartDelay: 1
-    position: {x: 3.5, y: -2.3}
-    size: {x: 1.5, y: 1.5}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 3.5
-    path: []
-    straightPath:
-    - {x: 0.0, y: 0.0}
-    - {x: -2.3, y: 2.0}
-    - {x: -4.7, y: -0.7}
-    - {x: -7.0, y: 1.3}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 0.75
-    colourSeconds: 0
-    color: 4
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 2
-    sliderRepeats: 0
-  - attackName: 'Demo: Sharp corner'
-    attackType: 5
-    startTime: 54.7668
-    duration: 3.581
-    movementStartDelay: 1
-    position: {x: -4.0, y: 2.2}
-    size: {x: 1.5, y: 1.5}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 3.5
-    path: []
-    straightPath:
-    - {x: 0.0, y: 0.0}
-    - {x: 2.0, y: -1.8}
-    - {x: 2.0, y: -1.8}
-    - {x: 4.0, y: 0.2}
-    - {x: 6.0, y: -1.8}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 0.75
-    colourSeconds: 0
-    color: 2
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 2
-    sliderRepeats: 0
-  - attackName: 'Demo: DDR A 0'
-    attackType: 2
-    startTime: 62.8814
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-  - attackName: 'Demo: DDR A 1'
-    attackType: 2
-    startTime: 63.4522
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-  - attackName: 'Demo: DDR A 2'
-    attackType: 2
-    startTime: 64.0251
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: 0.725, y: -3.7}
-    - {x: 0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 1
-    ddrLaneNumber: 3
-  - attackName: 'Demo: DDR A 3'
-    attackType: 2
-    startTime: 64.5975
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
-  - attackName: 'Demo: DDR A 4'
-    attackType: 2
-    startTime: 65.17
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-  - attackName: 'Demo: DDR A 5'
-    attackType: 2
-    startTime: 65.743
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-  - attackName: 'Demo: DDR A 6'
-    attackType: 2
-    startTime: 66.315
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: 0.725, y: -3.7}
-    - {x: 0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 1
-    ddrLaneNumber: 3
-  - attackName: 'Demo: DDR A 7'
-    attackType: 2
-    startTime: 66.8868
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
-  - attackName: 'Demo: DDR A 8'
-    attackType: 2
-    startTime: 67.4587
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-  - attackName: 'Demo: DDR A 9'
-    attackType: 2
-    startTime: 68.0322
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-  - attackName: 'Demo: DDR A 10'
-    attackType: 2
-    startTime: 68.6047
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: 0.725, y: -3.7}
-    - {x: 0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 1
-    ddrLaneNumber: 3
-  - attackName: 'Demo: DDR A 11'
-    attackType: 2
-    startTime: 69.1777
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
-  - attackName: 'Demo: DDR A 12'
-    attackType: 2
-    startTime: 69.7517
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-  - attackName: 'Demo: DDR A 13'
-    attackType: 2
-    startTime: 70.3245
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-  - attackName: 'Demo: DDR A 14'
-    attackType: 2
-    startTime: 70.8971
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: 0.725, y: -3.7}
-    - {x: 0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 1
-    ddrLaneNumber: 3
-  - attackName: 'Demo: DDR A 15'
-    attackType: 2
-    startTime: 71.4693
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7
-    path: []
-    straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
-  - attackName: 'Demo: DDR B 0.0'
-    attackType: 2
-    startTime: 72.121
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-  - attackName: 'Demo: DDR B 0.1'
-    attackType: 2
-    startTime: 72.4069
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-  - attackName: 'Demo: DDR B 0.2'
-    attackType: 2
-    startTime: 72.6931
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: 0.725, y: -3.7}
-    - {x: 0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 1
-    ddrLaneNumber: 3
-  - attackName: 'Demo: DDR B 0.3'
-    attackType: 2
-    startTime: 72.9793
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
-  - attackName: 'Demo: DDR B 0.4'
-    attackType: 2
-    startTime: 73.2656
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
-  - attackName: 'Demo: DDR B 0.5'
-    attackType: 2
-    startTime: 73.5514
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: 0.725, y: -3.7}
-    - {x: 0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 1
-    ddrLaneNumber: 3
-  - attackName: 'Demo: DDR B 0.6'
-    attackType: 2
-    startTime: 73.8373
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-  - attackName: 'Demo: DDR B 0.j1'
-    attackType: 2
-    startTime: 74.1255
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-  - attackName: 'Demo: DDR B 0.j2'
-    attackType: 2
-    startTime: 74.1255
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
-  - attackName: 'Demo: DDR B 1.0'
-    attackType: 2
-    startTime: 74.412
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-  - attackName: 'Demo: DDR B 1.1'
-    attackType: 2
-    startTime: 74.698
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-  - attackName: 'Demo: DDR B 1.2'
-    attackType: 2
-    startTime: 74.9839
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: 0.725, y: -3.7}
-    - {x: 0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 1
-    ddrLaneNumber: 3
-  - attackName: 'Demo: DDR B 1.3'
-    attackType: 2
-    startTime: 75.2697
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
-  - attackName: 'Demo: DDR B 1.4'
-    attackType: 2
-    startTime: 75.5564
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
-  - attackName: 'Demo: Tile 0'
-    attackType: 3
-    startTime: 81.4337
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 4
-  - attackName: 'Demo: Tile 1'
-    attackType: 3
-    startTime: 81.7201
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 3
-  - attackName: 'Demo: Tile 2'
-    attackType: 3
-    startTime: 82.0072
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 2
-  - attackName: 'Demo: Tile 3'
-    attackType: 3
-    startTime: 82.5797
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 1
-  - attackName: 'Demo: Tile 4'
-    attackType: 3
-    startTime: 82.8659
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 2
-  - attackName: 'Demo: Tile 5'
-    attackType: 3
-    startTime: 83.1527
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 1
-  - attackName: 'Demo: Tile 6'
-    attackType: 3
-    startTime: 83.7267
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 2
-  - attackName: 'Demo: Tile 7'
-    attackType: 3
-    startTime: 84.0136
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 1
-  - attackName: 'Demo: Tile 8'
-    attackType: 3
-    startTime: 84.2995
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 2
-  - attackName: 'Demo: Tile 9'
-    attackType: 3
-    startTime: 84.5857
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 3
-  - attackName: 'Demo: Tile 10'
-    attackType: 3
-    startTime: 84.8721
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 2
-  - attackName: 'Demo: Tile 11'
-    attackType: 3
-    startTime: 85.4443
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 1
-  - attackName: 'Demo: Tile 12'
-    attackType: 3
-    startTime: 85.7305
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 2
-  - attackName: 'Demo: Tile 13'
-    attackType: 3
-    startTime: 86.0164
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 3
-  - attackName: 'Demo: Tile 14'
-    attackType: 3
-    startTime: 86.5885
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 3
-  - attackName: 'Demo: Tile 15'
-    attackType: 3
-    startTime: 86.8747
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 4
-  - attackName: 'Demo: Tile 16'
-    attackType: 3
-    startTime: 87.161
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 3
-  - attackName: 'Demo: Tile 17'
-    attackType: 3
-    startTime: 87.7327
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 1
-  - attackName: 'Demo: Tile 18'
-    attackType: 3
-    startTime: 88.3074
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 1
-  - attackName: 'Demo: Tile 19'
-    attackType: 3
-    startTime: 88.5934
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 2
-  - attackName: 'Demo: Tile 20'
-    attackType: 3
-    startTime: 89.1651
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 4
-  - attackName: 'Demo: Tile 21'
-    attackType: 3
-    startTime: 89.4518
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 3
-  - attackName: 'Demo: Tile 22'
-    attackType: 3
-    startTime: 90.0243
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 1
   - attackName: 'Demo: GD Spike'
     attackType: 4
-    startTime: 93.8271
+    startTime: 1.6028
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2014,7 +76,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Spike'
     attackType: 4
-    startTime: 95.0271
+    startTime: 2.8028
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2045,7 +107,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD TinySpike'
     attackType: 4
-    startTime: 96.216
+    startTime: 3.9917
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2076,7 +138,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD LittleSpikes'
     attackType: 4
-    startTime: 97.716
+    startTime: 5.4917
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2107,7 +169,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD MediumSpikes'
     attackType: 4
-    startTime: 99.2715
+    startTime: 7.0472
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2138,7 +200,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 100.8271
+    startTime: 8.6028
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2169,7 +231,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Spike'
     attackType: 4
-    startTime: 101.7271
+    startTime: 9.5028
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2200,7 +262,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD HalfBlock'
     attackType: 4
-    startTime: 103.1715
+    startTime: 10.9472
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2231,7 +293,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Gap'
     attackType: 4
-    startTime: 104.9715
+    startTime: 12.7472
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2262,7 +324,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD JumpPad'
     attackType: 4
-    startTime: 106.8271
+    startTime: 14.6028
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2293,7 +355,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD LittleSpikes'
     attackType: 4
-    startTime: 107.616
+    startTime: 15.3917
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2324,7 +386,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Pylon'
     attackType: 4
-    startTime: 109.0271
+    startTime: 16.8028
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2355,7 +417,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Pylon'
     attackType: 4
-    startTime: 109.3771
+    startTime: 17.1528
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2386,7 +448,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD JumpOrb'
     attackType: 4
-    startTime: 110.4271
+    startTime: 18.2028
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 1.6}
@@ -2417,7 +479,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Spike'
     attackType: 4
-    startTime: 110.4271
+    startTime: 18.2028
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2448,7 +510,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD LittleSpikes'
     attackType: 4
-    startTime: 112.4826
+    startTime: 20.2583
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2479,7 +541,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 112.816
+    startTime: 20.5917
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2510,7 +572,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD MediumSpikes'
     attackType: 4
-    startTime: 113.0382
+    startTime: 20.8139
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2541,7 +603,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 113.2604
+    startTime: 21.0361
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2572,7 +634,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD LittleSpikes'
     attackType: 4
-    startTime: 113.4826
+    startTime: 21.2583
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2603,7 +665,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 113.7049
+    startTime: 21.4806
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2634,7 +696,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD LittleSpikes'
     attackType: 4
-    startTime: 113.9271
+    startTime: 21.7028
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2665,7 +727,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 114.1493
+    startTime: 21.925
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2696,7 +758,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD MediumSpikes'
     attackType: 4
-    startTime: 114.3715
+    startTime: 22.1472
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2727,7 +789,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 114.5937
+    startTime: 22.3694
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2758,7 +820,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD PortalShip'
     attackType: 4
-    startTime: 116.176
+    startTime: 23.9517
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2789,7 +851,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 118.1049
+    startTime: 25.8806
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2820,7 +882,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 118.1049
+    startTime: 25.8806
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2851,7 +913,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 119.9049
+    startTime: 27.6806
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2882,7 +944,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 119.9049
+    startTime: 27.6806
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2913,7 +975,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 121.7049
+    startTime: 29.4806
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2944,7 +1006,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 121.7049
+    startTime: 29.4806
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -2975,7 +1037,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Spike'
     attackType: 4
-    startTime: 123.3937
+    startTime: 31.1694
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -3006,7 +1068,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Spike'
     attackType: 4
-    startTime: 123.3937
+    startTime: 31.1694
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -3037,7 +1099,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 125.3049
+    startTime: 33.0806
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -3068,7 +1130,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 125.3049
+    startTime: 33.0806
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -3099,7 +1161,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 127.1049
+    startTime: 34.8806
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -3130,7 +1192,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 127.1049
+    startTime: 34.8806
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -3161,7 +1223,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 128.9049
+    startTime: 36.6806
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -3192,7 +1254,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Block'
     attackType: 4
-    startTime: 128.9049
+    startTime: 36.6806
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -3223,7 +1285,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD PortalCube'
     attackType: 4
-    startTime: 130.776
+    startTime: 38.5517
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 1.4}
@@ -3254,7 +1316,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Spike'
     attackType: 4
-    startTime: 132.9604
+    startTime: 40.7361
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -3285,7 +1347,7 @@ MonoBehaviour:
     sliderRepeats: 0
   - attackName: 'Demo: GD Spike'
     attackType: 4
-    startTime: 134.1604
+    startTime: 41.9361
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
