@@ -7,9 +7,9 @@ public class PlayerMovement : MonoBehaviour
     [Header("Movement")]
     public float moveSpeed = 5f;
 
-    [Tooltip("Holding C multiplies the speed by this (a slower, " +
+    [Tooltip("Holding Shift multiplies the speed by this (a slower, " +
              "more careful move).")]
-    [Range(0.1f, 1f)] public float slowMultiplier = 0.5f;
+    [Range(0.1f, 1f)] public float slowMultiplier = 0.75f;
 
     [Header("Arena Boundaries")]
     public Vector2 minBounds = new Vector2(-5.85f, -3.35f);
@@ -34,7 +34,7 @@ public class PlayerMovement : MonoBehaviour
         // Prevent diagonal movement being faster
         movementInput = movementInput.normalized;
 
-        slow = Input.GetKey(KeyCode.C);
+        slow = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
     }
 
     void FixedUpdate()
