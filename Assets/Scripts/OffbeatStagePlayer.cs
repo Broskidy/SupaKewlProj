@@ -732,6 +732,25 @@ public class OffbeatStagePlayer : MonoBehaviour
                                     settings.pianoExtraRows));
     }
 
+    // A 1 x 1 unit white sprite with its pivot at the bottom middle, stretched
+    // to size for the yellow "held" fill of a long Piano tile.
+    private Sprite holdFillSprite;
+
+    private Sprite HoldFillSprite()
+    {
+        if (holdFillSprite != null)
+            return holdFillSprite;
+
+        Texture2D tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Point;
+        tex.SetPixel(0, 0, Color.white);
+        tex.Apply();
+
+        holdFillSprite = Sprite.Create(
+            tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0f), 1f);
+        return holdFillSprite;
+    }
+
     private IEnumerator RunPianoTile(
         GameObject tile, SpriteRenderer sr, int column, float duration,
         int extraRows)
@@ -813,12 +832,32 @@ public class OffbeatStagePlayer : MonoBehaviour
             float held = 0f;
             bool broken = false;
 
+            // Like the original Piano Tiles: the part of the long tile that
+            // has slid past the hit line (the top of the bottom row) lights
+            // up yellow, so you can see the hold filling as you stay on it.
+            Sprite longSprite = sr.sprite;
+            GameObject fill = new GameObject("Hold Fill");
+            fill.transform.SetParent(tile.transform, false);
+            SpriteRenderer fsr = fill.AddComponent<SpriteRenderer>();
+            fsr.sprite = HoldFillSprite();
+            fsr.color = new Color(230f / 255f, 239f / 255f, 0f, 0.85f);
+            fsr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+            fsr.sortingOrder = sr.sortingOrder + 1;
+            float fillW = longSprite.bounds.size.x;
+            float hitLineY = bottom + rowH;
+
             while (tile != null && held < holdSeconds)
             {
                 held += Time.deltaTime;
 
                 float y = endY - speed * held;
                 tile.transform.position = new Vector3(x, y + lift, 0f);
+
+                float tileBottom = y + lift + longSprite.bounds.min.y;
+                float tileTop = y + lift + longSprite.bounds.max.y;
+                float litH = Mathf.Max(0f, Mathf.Min(hitLineY, tileTop) - tileBottom);
+                fill.transform.position = new Vector3(x, tileBottom, 0f);
+                fill.transform.localScale = new Vector3(fillW, litH, 1f);
 
                 bool still = player != null &&
                     Mathf.Abs(player.position.x - x) <= colW * 0.5f &&
@@ -833,6 +872,8 @@ public class OffbeatStagePlayer : MonoBehaviour
 
                 yield return null;
             }
+
+            Destroy(fill);
 
             if (broken)
             {
