@@ -1214,7 +1214,7 @@ public class OffbeatStagePlayer : MonoBehaviour
     {
         GameObject bar = new GameObject("Hold Tail");
         SpriteRenderer sr = bar.AddComponent<SpriteRenderer>();
-        sr.sprite = HoldBarSprite(HoldColourFor(settings));
+        sr.sprite = HoldBarSprite(HoldFacingFor(settings));
         sr.drawMode = SpriteDrawMode.Tiled;
         sr.tileMode = SpriteTileMode.Continuous;
         sr.sortingOrder = -2;
@@ -1288,32 +1288,33 @@ public class OffbeatStagePlayer : MonoBehaviour
             Destroy(bar);
     }
 
-    // The held part of a hold arrow, drawn like a DDR freeze body: a long
-    // strip the width of the arrow's shaft with chevrons repeating along it,
-    // in a LIGHTER shade of the arrow's own colour, with the same white
-    // outline as the arrows.
-    private const int HoldBarWidthPx = 19;
-    private readonly Dictionary<Color32, Sprite> holdBarSprites =
-        new Dictionary<Color32, Sprite>();
+    // The held part of a hold arrow, drawn like a DDR freeze body: a long strip
+    // as wide as the arrow, with chevrons (in the arrow's own direction)
+    // repeating down its length, and a chamfered tail end. One flat colour:
+    // a LIGHTER shade of the arrow's colour with the arrow's colour for the
+    // chevrons, and the same white outline as the arrows.
+    private const int HoldBarWidthPx = 25;
+    private readonly Dictionary<OffbeatArrowFacing, Sprite> holdBarSprites =
+        new Dictionary<OffbeatArrowFacing, Sprite>();
 
-    // The colour of the arrow picture it belongs to (left green, down blue,
-    // up red, right yellow).
-    private static Color32 HoldColourFor(OffbeatAttack s)
+    // Which way the arrow faces (DDR lane arrows: 1 left, 2 down, 3 up, 4 right).
+    private static OffbeatArrowFacing HoldFacingFor(OffbeatAttack s)
     {
-        OffbeatArrowFacing f = s.arrowFacing;
+        if (s.arrowFacing != OffbeatArrowFacing.Auto)
+            return s.arrowFacing;
 
-        if (f == OffbeatArrowFacing.Auto)
+        switch (s.ddrLaneNumber)
         {
-            // DDR lane arrows: 1 left, 2 down, 3 up, 4 right.
-            switch (s.ddrLaneNumber)
-            {
-                case 1: f = OffbeatArrowFacing.Left; break;
-                case 2: f = OffbeatArrowFacing.Down; break;
-                case 3: f = OffbeatArrowFacing.Up; break;
-                default: f = OffbeatArrowFacing.Right; break;
-            }
+            case 1: return OffbeatArrowFacing.Left;
+            case 2: return OffbeatArrowFacing.Down;
+            case 3: return OffbeatArrowFacing.Up;
+            default: return OffbeatArrowFacing.Right;
         }
+    }
 
+    // The arrows' own colours (left green, down blue, up red, right yellow).
+    private static Color32 ArrowColourOf(OffbeatArrowFacing f)
+    {
         switch (f)
         {
             case OffbeatArrowFacing.Left: return new Color32(89, 253, 11, 255);
@@ -1323,53 +1324,101 @@ public class OffbeatStagePlayer : MonoBehaviour
         }
     }
 
-    private Sprite HoldBarSprite(Color32 baseColour)
+    private Sprite HoldBarSprite(OffbeatArrowFacing facing)
     {
         Sprite s;
 
-        if (holdBarSprites.TryGetValue(baseColour, out s) && s != null)
+        if (holdBarSprites.TryGetValue(facing, out s) && s != null)
             return s;
 
-        const int capRows = 4;      // the flat end with its outline
-        const int period = 8;       // one chevron
+        bool sideways = facing == OffbeatArrowFacing.Left ||
+                        facing == OffbeatArrowFacing.Right;
+
+        const int capRows = 6;                  // the chamfered tail end
         const int topRows = 1;
+        int period = sideways ? 24 : 8;         // one chevron
         int w = HoldBarWidthPx;
         int h = capRows + period + topRows;
-
-        Color32 white = new Color32(255, 255, 255, 255);
-        Color32 light = Color32.Lerp(baseColour, white, 0.6f);
-        Color32 clear = new Color32(0, 0, 0, 0);
-        Color32[] px = new Color32[w * h];
-
         int centre = w / 2;
 
-        for (int y = 0; y < h; y++)          // y = 0 is the tail end
+        Color32 baseColour = ArrowColourOf(facing);
+        Color32 white = new Color32(255, 255, 255, 255);
+        Color32 light = Color32.Lerp(baseColour, white, 0.6f);
+        Color32[] px = new Color32[w * h];
+
+        // 1. Which pixels are inside the shape.
+        bool[] inside = new bool[w * h];
+
+        for (int y = 0; y < h; y++)             // y = 0 is the tail end
         {
             for (int x = 0; x < w; x++)
             {
                 int dx = Mathf.Min(x, w - 1 - x);
-                Color32 c;
+                inside[y * w + x] = y >= capRows || dx >= (capRows - 1 - y);
+            }
+        }
 
-                if (y < capRows && dx + y < 2)
-                    c = clear;                           // stepped corners
-                else if (dx == 0 || y == 0)
-                    c = white;                           // outline
-                else
+        // 2. Fill, chevrons, then the outline (an inside pixel with an outside
+        //    neighbour; the top edge continues into the next tile).
+        for (int y = 0; y < h; y++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                int i = y * w + x;
+
+                if (!inside[i])
                 {
-                    c = light;
+                    px[i] = new Color32(0, 0, 0, 0);
+                    continue;
+                }
 
-                    // Chevrons pointing up the lane, one per `period` rows.
-                    if (y >= capRows)
+                bool edge =
+                    x == 0 || x == w - 1 || y == 0 ||
+                    !inside[i - 1] || !inside[i + 1] ||
+                    (y > 0 && !inside[i - w]);
+
+                if (edge)
+                {
+                    px[i] = white;
+                    continue;
+                }
+
+                bool chevron = false;
+                int dxc = Mathf.Abs(x - centre);
+
+                if (y >= capRows)
+                {
+                    int yy = y - capRows;
+
+                    switch (facing)
                     {
-                        int i = (period - 1) - ((y - capRows) % period);
-                        int arm = Mathf.Abs(x - centre);
+                        case OffbeatArrowFacing.Up:
+                            chevron = ((yy + dxc / 2) % period) < 3;
+                            break;
 
-                        if (arm == i || arm == i + 1)
-                            c = baseColour;
+                        case OffbeatArrowFacing.Down:
+                            chevron = (((yy - dxc / 2) % period + period)
+                                       % period) < 3;
+                            break;
+
+                        default:
+                        {
+                            // Left / Right: a "<" or ">" stacked down the strip.
+                            int t = Mathf.Abs((yy % period) - period / 2);
+                            int apex = facing == OffbeatArrowFacing.Left
+                                ? centre - 9 : centre + 9;
+                            int line = facing == OffbeatArrowFacing.Left
+                                ? apex + t : apex - t;
+
+                            chevron = facing == OffbeatArrowFacing.Left
+                                ? (x >= line && x < line + 3)
+                                : (x <= line && x > line - 3);
+                            break;
+                        }
                     }
                 }
 
-                px[y * w + x] = c;
+                px[i] = chevron ? baseColour : light;
             }
         }
 
@@ -1384,7 +1433,7 @@ public class OffbeatStagePlayer : MonoBehaviour
                           24f, 0, SpriteMeshType.FullRect,
                           new Vector4(1, capRows, 1, topRows));
 
-        holdBarSprites[baseColour] = s;
+        holdBarSprites[facing] = s;
         return s;
     }
 
