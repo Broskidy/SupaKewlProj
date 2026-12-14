@@ -405,6 +405,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60e5a7471078493c94749e4ddd88e52f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TitleScreen
+  skipTitleScreen: 0
   sheet: {fileID: 0}
   columns: 7
   frameSize: 128

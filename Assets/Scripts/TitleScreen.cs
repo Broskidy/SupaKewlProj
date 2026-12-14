@@ -7,7 +7,7 @@ public class TitleScreen : MonoBehaviour
     [Header("Testing")]
     [Tooltip("Tick this to skip the title screen and go straight into the " +
              "battle. Untick it to see the title screen again.")]
-    public bool skipTitleScreen = true;
+    public bool skipTitleScreen = false;
 
     [Header("Title Art")]
     [Tooltip("Leave empty to load Resources/OffbeatTitleSheet automatically.")]
