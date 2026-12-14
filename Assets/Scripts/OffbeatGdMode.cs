@@ -41,7 +41,9 @@ public class OffbeatGdMode : MonoBehaviour
         public bool done;        // hurt the player / was used up
         public bool scored;
         public float emit;
-        public bool[] mask;      // hazards: which pixels of the sprite are solid
+        public bool[] mask;      // (unused for carpets)
+        public bool[][] tileMasks;   // hazards: solid pixels of each tile's sprite
+        public string[] tileSprites; // hazards: which sprite each tile uses
         public int maskW, maskH;
         public Vector2 circleOffset;   // orb / pylon ball, from the box centre
         public float circleRadius;
@@ -202,6 +204,12 @@ public class OffbeatGdMode : MonoBehaviour
                 o.w = tilesW * Tile; o.h = Tile * 0.5f; break;
             case OffbeatGdKind.Gap:
                 o.w = tilesW * Tile; o.h = FloorHeight; break;
+            case OffbeatGdKind.Spike:
+            case OffbeatGdKind.TinySpike:
+            case OffbeatGdKind.LittleSpikes:
+            case OffbeatGdKind.MediumSpikes:
+                // A stretch of spikes, like a carpet along the floor.
+                o.w = tilesW * Tile; o.h = Tile; break;
             default:
                 o.w = Tile; o.h = Tile; break;
         }
@@ -222,7 +230,15 @@ public class OffbeatGdMode : MonoBehaviour
 
         if (o.Hazard)
         {
-            o.mask = GetMask(spriteName, out o.maskW, out o.maskH);
+            o.tileSprites = new string[tilesW];
+            o.tileMasks = new bool[tilesW][];
+
+            for (int i = 0; i < tilesW; i++)
+            {
+                // Neighbouring tiles use different drawings (0,2,1,0,2,1...).
+                o.tileSprites[i] = SpriteNameFor(o.kind, (i * 2 + s.gdVariant) % 3);
+                o.tileMasks[i] = GetMask(o.tileSprites[i], out o.maskW, out o.maskH);
+            }
         }
         else if (o.kind == OffbeatGdKind.JumpOrb)
         {
@@ -306,6 +322,19 @@ public class OffbeatGdMode : MonoBehaviour
 
                     AddSprite(root.transform, sprite, new Vector2(x, y), o.ceiling, -6);
                 }
+            }
+        }
+        else if (o.Hazard && o.tileSprites != null)
+        {
+            for (int i = 0; i < o.tileSprites.Length; i++)
+            {
+                Sprite tileSprite = GetSprite(o.tileSprites[i]);
+
+                if (tileSprite == null)
+                    continue;
+
+                float x = -o.w * 0.5f + (i + 0.5f) * Tile;
+                AddSprite(root.transform, tileSprite, new Vector2(x, 0f), o.ceiling, -6);
             }
         }
         else
@@ -457,7 +486,7 @@ public class OffbeatGdMode : MonoBehaviour
             }
             else if (o.Hazard)
             {
-                if (Mathf.Abs(o.x - playerX) < Tile * 0.5f + half &&
+                if (Mathf.Abs(o.x - playerX) < o.w * 0.5f + half &&
                     HazardHit(o, boxL, boxR, boxB, boxT))
                 {
                     o.done = true;
@@ -727,13 +756,8 @@ public class OffbeatGdMode : MonoBehaviour
     // overlaps. A graze of a pixel or two doesn't count.
     private bool HazardHit(Obstacle o, float boxL, float boxR, float boxB, float boxT)
     {
-        if (o.mask == null)
+        if (o.tileMasks == null)
             return false;
-
-        float left = o.x - Tile * 0.5f;
-
-        int c0 = Mathf.Max(0, Mathf.FloorToInt((boxL - left) * PPU));
-        int c1 = Mathf.Min(o.maskW - 1, Mathf.FloorToInt((boxR - left) * PPU));
 
         int r0, r1;
 
@@ -754,11 +778,25 @@ public class OffbeatGdMode : MonoBehaviour
         r1 = Mathf.Min(o.maskH - 1, r1);
 
         int count = 0;
+        float left0 = o.x - o.w * 0.5f;
 
-        for (int r = r0; r <= r1; r++)
-            for (int c = c0; c <= c1; c++)
-                if (o.mask[r * o.maskW + c])
-                    count++;
+        for (int i = 0; i < o.tileMasks.Length; i++)
+        {
+            bool[] mask = o.tileMasks[i];
+
+            if (mask == null)
+                continue;
+
+            float left = left0 + i * Tile;
+
+            int c0 = Mathf.Max(0, Mathf.FloorToInt((boxL - left) * PPU));
+            int c1 = Mathf.Min(o.maskW - 1, Mathf.FloorToInt((boxR - left) * PPU));
+
+            for (int r = r0; r <= r1; r++)
+                for (int c = c0; c <= c1; c++)
+                    if (mask[r * o.maskW + c])
+                        count++;
+        }
 
         return count >= MinHitPixels;
     }

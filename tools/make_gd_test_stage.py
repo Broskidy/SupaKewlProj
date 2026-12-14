@@ -66,6 +66,7 @@ def add(kind, arrival_step, tiles_w=1, tiles_h=1, elev=0.0, ceiling=False, varia
     if o.kind == 4: o.w, o.h = tiles_w * TILE, tiles_h * TILE
     elif o.kind == 5: o.w, o.h = tiles_w * TILE, TILE / 2
     elif o.kind == 9: o.w, o.h = tiles_w * TILE, FLOOR_H
+    elif o.kind in (0, 1, 2, 3): o.w, o.h = tiles_w * TILE, TILE   # a carpet of spikes
     else: o.w, o.h = TILE, TILE
     e = elev * TILE
     if o.kind == 9: o.bottom = FLOOR_TOP - FLOOR_H
@@ -74,7 +75,7 @@ def add(kind, arrival_step, tiles_w=1, tiles_h=1, elev=0.0, ceiling=False, varia
     else: o.bottom = FLOOR_TOP + e
     o.x0 = MAXX + o.w / 2 + 0.05
     o.spawn = o.arrival - (o.x0 - PX) / SPEED           # time it appears
-    o.mask = mask(SPR[o.kind][min(variant, 2)]) if o.kind in SPR else None
+    o.masks = [mask(SPR[o.kind][(i * 2 + variant) % 3]) for i in range(tiles_w)] if o.kind in SPR else None
     o.id = len(OBS)
     OBS.append(o)
     return o
@@ -85,17 +86,23 @@ def xof(o, t):
 
 
 def hazard_hit(o, x, bl, br, bb, bt):
-    left = x - TILE / 2
-    c0 = max(0, math.floor((bl - left) * PPU)); c1 = min(31, math.floor((br - left) * PPU))
     if o.ceiling:
         r0 = math.floor((bb - o.bottom) * PPU); r1 = math.floor((bt - o.bottom) * PPU)
     else:
         top = o.bottom + TILE
         r0 = math.floor((top - bt) * PPU); r1 = math.floor((top - bb) * PPU)
     r0 = max(0, r0); r1 = min(31, r1)
-    if c0 > c1 or r0 > r1:
+    if r0 > r1:
         return False
-    return int(o.mask[r0:r1 + 1, c0:c1 + 1].sum()) >= MIN_PIX
+    total = 0
+    left0 = x - o.w / 2
+    for i, mk in enumerate(o.masks):
+        left = left0 + i * TILE
+        c0 = max(0, math.floor((bl - left) * PPU)); c1 = min(31, math.floor((br - left) * PPU))
+        if c0 > c1:
+            continue
+        total += int(mk[r0:r1 + 1, c0:c1 + 1].sum())
+    return total >= MIN_PIX
 
 
 def run_substeps(state, t, held, keydown, near):
@@ -140,7 +147,7 @@ def run_substeps(state, t, held, keydown, near):
                 if PX + half > x - o.w / 2 and PX - half < x + o.w / 2 and bottom < o.bottom + o.h - 0.01 and bottom + PS > o.bottom + 0.01:
                     return None
             elif k in (0, 1, 2, 3):
-                if abs(x - PX) < TILE / 2 + half and hazard_hit(o, x, bl, br, bb, bt):
+                if abs(x - PX) < o.w / 2 + half and hazard_hit(o, x, bl, br, bb, bt):
                     return None
             elif k == 6:
                 if abs(x - PX) < TILE / 2 + half * 0.5 and bottom <= o.bottom + 6 / PPU + 0.02 and vy <= 0.5:
@@ -192,15 +199,15 @@ def survivable(t_start, t_end):
 def build():
     """Obstacles on the beat. Step numbers are 16th notes; 4 steps = one beat (0.57 s)."""
     s = 40
-    # A: single spikes, then pairs
+    # A: ordinary spikes
     add('Spike', s); s += 8
     add('Spike', s); s += 8
-    add('TinySpike', s); s += 8
     add('Spike', s); add('Spike', s + 4); s += 12
-    # B: spike clusters
-    add('LittleSpikes', s, variant=0); s += 8
-    add('MediumSpikes', s, variant=1); s += 12
-    add('LittleSpikes', s, variant=2); add('TinySpike', s + 6); s += 14
+    # B: carpets of small spikes along the floor (mixed drawings), jumped like a gap
+    add('LittleSpikes', s, tiles_w=3, variant=0); s += 12
+    add('TinySpike', s, tiles_w=3); s += 12
+    add('MediumSpikes', s, tiles_w=2, variant=1); s += 12
+    add('LittleSpikes', s, tiles_w=3, variant=2); add('Spike', s + 8); s += 16
     # C: blocks and half blocks to land on
     add('Block', s); add('Spike', s + 4); s += 12
     add('HalfBlock', s, tiles_w=2); add('Spike', s + 6); s += 12
@@ -210,12 +217,12 @@ def build():
     add('Gap', s, tiles_w=3); s += 12
     add('Gap', s, tiles_w=2); add('Spike', s + 7); s += 14
     # E: pad and orb
-    add('JumpPad', s); add('MediumSpikes', s + 5, variant=0); s += 14
+    add('JumpPad', s); add('LittleSpikes', s + 6, tiles_w=3, variant=1); s += 14
     add('Pylon', s); add('Pylon', s + 3, variant=0); add('Block', s + 6, tiles_w=2, tiles_h=1); s += 14
     add('JumpOrb', s, elev=1.6); add('Spike', s); s += 12
     # F: all together
     add('Spike', s); add('Block', s + 5); add('Gap', s + 11, tiles_w=2); s += 18
-    add('LittleSpikes', s, variant=1); add('LittleSpikes', s + 4, variant=2); s += 12
+    add('LittleSpikes', s, tiles_w=3, variant=1); add('Gap', s + 8, tiles_w=2); add('MediumSpikes', s + 16, tiles_w=3, variant=2); s += 22
     add('Spike', s); add('Spike', s + 4); add('Spike', s + 8); s += 12
     return s
 
