@@ -125,7 +125,8 @@ public class PlayerHealth : MonoBehaviour
         if (safeTimer > 0)
             safeTimer -= Time.deltaTime;
 
-        if (!dead)
+        // Strikes only start wearing off once the player is vulnerable again.
+        if (!dead && invulnerabilityTimer <= 0f && safeTimer <= 0f)
             UpdateStrikeTimers();
 
         UpdateFlash();
