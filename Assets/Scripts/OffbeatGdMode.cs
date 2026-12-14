@@ -79,6 +79,7 @@ public class OffbeatGdMode : MonoBehaviour
     private float bottom, vy, rotation, distance, orbBuffer;
     private bool grounded;
     private bool padArmed;
+    private bool ghost;
 
     // Scenery.
     private GameObject sceneryRoot;
@@ -146,6 +147,7 @@ public class OffbeatGdMode : MonoBehaviour
         distance = 0f;
         orbBuffer = 0f;
         padArmed = false;
+        ghost = false;
 
         BuildScenery();
         active = true;
@@ -381,6 +383,7 @@ public class OffbeatGdMode : MonoBehaviour
             rotation -= 360f * dt;
 
         CheckPadJump();
+        UpdateGhost();
         ApplyVisuals();
         EmitIdleSparks(dt);
         UpdateSparks(dt);
@@ -764,6 +767,33 @@ public class OffbeatGdMode : MonoBehaviour
     {
         if (health != null && !health.IsDead)
             health.TakeDamage(1);
+
+        // One mistake is one strike: the cube stays safe until it is back
+        // on clear ground (see UpdateGhost).
+        ghost = true;
+    }
+
+    private void UpdateGhost()
+    {
+        if (!ghost || health == null)
+            return;
+
+        health.MakeSafeFor(0.25f);
+
+        if (!grounded)
+            return;
+
+        float half = PlayerSize * 0.5f + 0.15f;
+
+        foreach (Obstacle o in obstacles)
+        {
+            bool dangerous = o.Hazard || o.Solid || o.kind == OffbeatGdKind.Gap;
+
+            if (dangerous && Mathf.Abs(o.x - playerX) < o.w * 0.5f + half)
+                return;
+        }
+
+        ghost = false;
     }
 
     private bool OverGap(float half)
