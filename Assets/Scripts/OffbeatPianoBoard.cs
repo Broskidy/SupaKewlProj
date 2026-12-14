@@ -3,10 +3,10 @@ using UnityEngine;
 
 // The Piano Tiles board, drawn as pixel art at the same pixel size as the
 // game's sprites (24 pixels per unit), copied from the Piskel drawing
-// "piano tile offbeat": a pink board with thin white lines between the
-// columns, and black tiles with a white outline and one cut pixel at each
-// corner. A long (hold) tile is one tall black tile with a yellow diamond
-// in its head and a dotted yellow line going up.
+// "piano tile offbeat2": a white board with thin black lines between the
+// columns, and plain black rectangle tiles. A long (hold) tile is one tall
+// black tile with a yellow diamond in its head and a dotted yellow line
+// going up.
 //
 // The stage player shows it when an arena change has "Piano Board" ticked
 // and hides it again at the next arena change.
@@ -27,9 +27,9 @@ public class OffbeatPianoBoard : MonoBehaviour
     private const int PaperOrder = -20;
 
     // Colours, taken from the drawing.
-    private static readonly Color32 BoardPink = new Color32(220, 107, 224, 255);
-    private static readonly Color32 StripePink = new Color32(228, 130, 232, 255);
-    private static readonly Color32 LineWhite = new Color32(255, 255, 255, 255);
+    private static readonly Color32 BoardWhite = new Color32(255, 255, 255, 255);
+    private static readonly Color32 StripeGrey = new Color32(236, 236, 242, 255);
+    private static readonly Color32 LineBlack = new Color32(0, 0, 0, 255);
     private static readonly Color32 TileBlack = new Color32(0, 0, 0, 255);
     private static readonly Color32 HoldYellow = new Color32(230, 239, 0, 255);
 
@@ -270,24 +270,19 @@ public class OffbeatPianoBoard : MonoBehaviour
         {
             for (int x = 0; x < w; x++)
             {
-                Color32 c = BoardPink;
+                Color32 c = BoardWhite;
 
-                // The bottom row (where tiles land): faint lighter stripes.
+                // The bottom row (where tiles land): faint grey stripes.
                 if (ty >= bottomRowTop && ((x + ty) / 3) % 2 == 0)
-                    c = StripePink;
+                    c = StripeGrey;
 
                 px[(h - 1 - ty) * w + x] = c;
             }
         }
 
-        // 1 pixel white lines between the columns and round the edge.
+        // 1 pixel black lines between the columns (none round the edge).
         for (int col = 1; col < columns; col++)
-            VLine(px, w, h, Mathf.RoundToInt(col * w / (float)columns), LineWhite);
-
-        VLine(px, w, h, 0, LineWhite);
-        VLine(px, w, h, w - 1, LineWhite);
-        HLine(px, w, h, 0, LineWhite);
-        HLine(px, w, h, h - 1, LineWhite);
+            VLine(px, w, h, Mathf.RoundToInt(col * w / (float)columns), LineBlack);
 
         if (paperTexture != null) Destroy(paperTexture);
         if (paperSprite != null) Destroy(paperSprite);
@@ -326,22 +321,6 @@ public class OffbeatPianoBoard : MonoBehaviour
         for (int x = 0; x < w; x++) px[row * w + x] = c;
     }
 
-    // One pixel of a tile: a white outline round a flat fill, with the very
-    // corner pixel cut off. y counts up from the bottom of the sprite.
-    private static Color32 TilePixel(int x, int y, int w, int h, Color32 fill)
-    {
-        int dx = Mathf.Min(x, w - 1 - x);
-        int dy = Mathf.Min(y, h - 1 - y);
-
-        if (dx == 0 && dy == 0)
-            return new Color32(0, 0, 0, 0);
-
-        if (dx == 0 || dy == 0)
-            return LineWhite;
-
-        return fill;
-    }
-
     private Sprite MakeSprite(Color32[] px, int w, int h, float pivotY)
     {
         Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
@@ -370,20 +349,21 @@ public class OffbeatPianoBoard : MonoBehaviour
             default:              fill = TileBlack;                       break;
         }
 
-        int w = tileW;
-        int h = tileH;
+        // Plain rectangle, 2 pixels smaller than the cell's tile area each way
+        // (24 x 48 on the demo board).
+        int w = tileW - 2;
+        int h = tileH - 2;
         Color32[] px = new Color32[w * h];
 
-        for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++)
-                px[y * w + x] = TilePixel(x, y, w, h, fill);
+        for (int i = 0; i < px.Length; i++)
+            px[i] = fill;
 
         return MakeSprite(px, w, h, 0.5f);
     }
 
     // A long (hold) tile of `rows` rows: one tall black tile. The yellow
     // diamond sits in the head (the bottom row); a dotted line goes up from
-    // it, zigzagging between the two middle columns, and stops 9 pixels short
+    // it, zigzagging between the two middle columns, and stops 8 pixels short
     // of the top. The sprite's pivot is the middle of the head, so the tile
     // is positioned exactly like a normal one.
     private readonly Dictionary<int, Sprite> longTiles =
@@ -397,18 +377,18 @@ public class OffbeatPianoBoard : MonoBehaviour
         if (longTiles.TryGetValue(rows, out cached) && cached != null)
             return cached;
 
-        int w = tileW;
+        int w = tileW - 2;
+        int headH = tileH - 2;
         int rowPx = tileH + 4;                       // one board row in pixels
-        int h = tileH + (rows - 1) * rowPx;
+        int h = headH + (rows - 1) * rowPx;
         Color32[] px = new Color32[w * h];
 
-        for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++)
-                px[y * w + x] = TilePixel(x, y, w, h, TileBlack);
+        for (int i = 0; i < px.Length; i++)
+            px[i] = TileBlack;
 
         int left = w / 2 - 1;                        // the two middle columns
         int right = w / 2;
-        int cy = tileH / 2 + 1;                      // middle of the diamond
+        int cy = headH / 2 + 1;                      // middle of the diamond
 
         // The diamond: 8 wide, 7 tall, one pixel thick.
         for (int dy = -3; dy <= 3; dy++)
@@ -419,10 +399,10 @@ public class OffbeatPianoBoard : MonoBehaviour
         }
 
         // The dotted line up from the diamond.
-        for (int y = cy + 4; y <= h - 10; y++)
-            px[y * w + ((y % 2 == 0) ? left : right)] = HoldYellow;
+        for (int y = cy + 4; y <= h - 9; y++)
+            px[y * w + ((y % 2 == 1) ? left : right)] = HoldYellow;
 
-        Sprite sprite = MakeSprite(px, w, h, (tileH * 0.5f) / h);
+        Sprite sprite = MakeSprite(px, w, h, (headH * 0.5f) / h);
         longTiles[rows] = sprite;
         return sprite;
     }
