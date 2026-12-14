@@ -751,38 +751,206 @@ public class OffbeatStagePlayer : MonoBehaviour
         return holdFillSprite;
     }
 
+    // Every Piano tile that is still in play, so a tile can tell whether it
+    // is the lowest one (the one that has to be hit first).
+    private class PianoTileState
+    {
+        public GameObject tile;
+        public bool resolved;       // hit, or missed: no longer in the way
+        public float x;
+        public float halfW;
+        public Sprite sprite;
+    }
+
+    private int lastPianoHitFrame = -1;
+
+    // Is the player's pixel on this tile (anywhere on it, inside the board)?
+    private bool PlayerOnPianoTile(PianoTileState t)
+    {
+        if (player == null || t.tile == null)
+            return false;
+
+        const float pad = 0.1f;
+        float y = t.tile.transform.position.y;
+        float tb = y + t.sprite.bounds.min.y;
+        float tt = y + t.sprite.bounds.max.y;
+
+        return Mathf.Abs(player.position.x - t.x) <= t.halfW + pad &&
+               player.position.y >= Mathf.Max(tb, pianoBoard.Min.y) - pad &&
+               player.position.y <= Mathf.Min(tt, pianoBoard.Max.y) + pad;
+    }
+
+    // The lowest tile that hasn't been hit or missed yet.
+    private PianoTileState LowestPianoTile()
+    {
+        PianoTileState best = null;
+
+        for (int i = pianoStates.Count - 1; i >= 0; i--)
+        {
+            PianoTileState o = pianoStates[i];
+
+            if (o.tile == null)
+            {
+                pianoStates.RemoveAt(i);
+                continue;
+            }
+
+            if (o.resolved)
+                continue;
+
+            if (best == null ||
+                o.tile.transform.position.y < best.tile.transform.position.y - 0.01f)
+                best = o;
+        }
+
+        return best;
+    }
+
+    private readonly List<PianoTileState> pianoStates =
+        new List<PianoTileState>();
+
+    // A strike for the Piano board: breaks the combo and costs a life.
+    private void PianoStrike(Vector2 at)
+    {
+        if (combo != null)
+            combo.Miss();
+
+        OffbeatScore.BreakStreak();
+        OffbeatScore.Judge(OffbeatGrade.Miss, at);
+
+        PlayerHealth health = GetPlayerHealth();
+
+        if (health != null)
+            health.TakeDamage(1);
+    }
+
+    // Like the real Piano Tiles: with your pixel on a tile, press Space to tap
+    // it, anywhere on its way down. You must tap the LOWEST tile that hasn't
+    // been hit yet; tapping any other tile is a strike, and so is letting a
+    // tile reach the bottom untapped. The grade depends on how near the
+    // middle of the tile you were. A long tile has to be kept pressed (Space
+    // held, pixel on the tile) until its tail has gone past the bottom.
     private IEnumerator RunPianoTile(
         GameObject tile, SpriteRenderer sr, int column, float duration,
         int extraRows)
     {
         float x = pianoBoard.ColumnCentreX(column);
-        float colW = pianoBoard.ColumnWidth;
         float rowH = pianoBoard.RowHeight;
         float bottom = pianoBoard.Min.y;
         float top = pianoBoard.Max.y;
 
-        // Starts just above the board; arrives with its lower edge on the
-        // bottom of the board, exactly when Duration is over.
+        // Starts just above the board; its lower edge reaches the bottom of
+        // the board exactly when Duration is over.
         float startY = top + rowH * 0.5f;
         float endY = bottom + rowH * 0.5f;
         float speed = (startY - endY) / Mathf.Max(0.05f, duration);
 
-        // A long (hold) tile is one tall black tile with a yellow diamond in
-        // its head (the bottom row); its pivot is the middle of the head.
         int rows = 1 + Mathf.Max(0, extraRows);
-        float lift = 0f;
 
         if (rows > 1)
             sr.sprite = pianoBoard.LongTileSprite(rows);
 
-        float elapsed = 0f;
+        Sprite spr = sr.sprite;
+        float halfW = spr.bounds.size.x * 0.5f;
+        float cellHalfH = (pianoBoard.TileWorldSize.y - 2f / 24f) * 0.5f;
 
-        while (tile != null && elapsed < duration)
+        // A long tile keeps sliding until its tail has passed the bottom.
+        float totalTime = duration + (rows - 1) * rowH / speed;
+
+        PianoTileState st = new PianoTileState();
+        st.tile = tile;
+        st.x = x;
+        st.halfW = halfW;
+        st.sprite = spr;
+        pianoStates.Add(st);
+
+        bool hit = false;
+        bool struck = false;
+        bool broken = false;
+        float tapY = 0f;
+        GameObject fill = null;
+        float elapsed = 0f;
+        float y = startY;
+
+        while (tile != null && elapsed < totalTime)
         {
             elapsed += Time.deltaTime;
+            y = startY - speed * elapsed;
+            tile.transform.position = new Vector3(x, y, 0f);
 
-            float y = Mathf.Max(endY, startY - speed * elapsed);
-            tile.transform.position = new Vector3(x, y + lift, 0f);
+            float tb = y + spr.bounds.min.y;
+            float tt = y + spr.bounds.max.y;
+
+            bool touching = PlayerOnPianoTile(st);
+            bool tapped = Input.GetKeyDown(KeyCode.Space);
+
+            if (!hit)
+            {
+                if (touching && tapped && lastPianoHitFrame != Time.frameCount)
+                {
+                    PianoTileState lowest = LowestPianoTile();
+
+                    if (lowest == st)
+                    {
+                        hit = true;
+                        lastPianoHitFrame = Time.frameCount;
+                        tapY = player.position.y;
+
+                        // Graded by how near the middle of the tile you were
+                        // (a long tile: how near the middle of its width).
+                        float nx = Mathf.Abs(player.position.x - x) / halfW;
+                        float ny = rows == 1
+                            ? Mathf.Abs(player.position.y - y) / cellHalfH
+                            : 0f;
+
+                        OffbeatScore.Judge(
+                            OffbeatScore.GradeFromDistance(Mathf.Max(nx, ny)),
+                            new Vector2(x, player.position.y));
+
+                        if (rows == 1)
+                            break;
+
+                        // The held part of the tile lights up yellow, from
+                        // the bottom of the tile up to where you touched it.
+                        fill = new GameObject("Hold Fill");
+                        fill.transform.SetParent(tile.transform, false);
+                        SpriteRenderer fsr = fill.AddComponent<SpriteRenderer>();
+                        fsr.sprite = HoldFillSprite();
+                        fsr.color = new Color(230f / 255f, 239f / 255f, 0f, 0.85f);
+                        fsr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+                        fsr.sortingOrder = sr.sortingOrder + 1;
+                    }
+                    else if (!struck && !PlayerOnPianoTile(lowest))
+                    {
+                        // Tapped a tile that isn't the lowest one.
+                        struck = true;
+                        PianoStrike(new Vector2(x, player.position.y));
+                    }
+                }
+
+                // Reached the bottom without being touched.
+                if (!hit && y <= endY)
+                    break;
+            }
+            else if (!broken)
+            {
+                if (!touching || !Input.GetKey(KeyCode.Space))
+                {
+                    // Let go of a long tile too early.
+                    broken = true;
+                    PianoStrike(new Vector2(x, endY));
+
+                    if (fill != null)
+                        Destroy(fill);
+                }
+                else if (fill != null)
+                {
+                    float litH = Mathf.Max(0f, Mathf.Min(tapY, tt) - tb);
+                    fill.transform.position = new Vector3(x, tb, 0f);
+                    fill.transform.localScale =
+                        new Vector3(spr.bounds.size.x, litH, 1f);
+                }
+            }
 
             yield return null;
         }
@@ -790,120 +958,40 @@ public class OffbeatStagePlayer : MonoBehaviour
         if (tile == null)
             yield break;
 
-        // It has landed. Was the player on it?
-        tile.transform.position = new Vector3(x, endY + lift, 0f);
+        st.resolved = true;
 
-        bool on = player != null &&
-            Mathf.Abs(player.position.x - x) <= colW * 0.5f &&
-            player.position.y >= bottom &&
-            player.position.y <= bottom + rowH;
-
-        if (on)
-        {
-            // Graded by how near the middle of the tile the player was.
-            float nx = Mathf.Abs(player.position.x - x) / (colW * 0.5f);
-            float ny = Mathf.Abs(player.position.y - endY) / (rowH * 0.5f);
-
-            OffbeatScore.Judge(
-                OffbeatScore.GradeFromDistance(Mathf.Max(nx, ny)),
-                new Vector2(x, endY));
-        }
-        else
-        {
-            // (A strike also breaks the combo; this covers the case where
-            // the player was invulnerable and no strike was taken.)
-            if (combo != null)
-                combo.Miss();
-
-            OffbeatScore.BreakStreak();
-            OffbeatScore.Judge(OffbeatGrade.Miss, new Vector2(x, endY));
-
-            PlayerHealth health = GetPlayerHealth();
-
-            if (health != null)
-                health.TakeDamage(1);
-        }
-
-        // A long tile: keep standing on it while it slides past the bottom
-        // row. Leaving early breaks the hold.
-        if (rows > 1 && on)
-        {
-            float holdSeconds = (rows - 1) * rowH / speed;
-            float held = 0f;
-            bool broken = false;
-
-            // Like the original Piano Tiles: the part of the long tile that
-            // has slid past the hit line (the top of the bottom row) lights
-            // up yellow, so you can see the hold filling as you stay on it.
-            Sprite longSprite = sr.sprite;
-            GameObject fill = new GameObject("Hold Fill");
-            fill.transform.SetParent(tile.transform, false);
-            SpriteRenderer fsr = fill.AddComponent<SpriteRenderer>();
-            fsr.sprite = HoldFillSprite();
-            fsr.color = new Color(230f / 255f, 239f / 255f, 0f, 0.85f);
-            fsr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
-            fsr.sortingOrder = sr.sortingOrder + 1;
-            float fillW = longSprite.bounds.size.x;
-            float hitLineY = bottom + rowH;
-
-            while (tile != null && held < holdSeconds)
-            {
-                held += Time.deltaTime;
-
-                float y = endY - speed * held;
-                tile.transform.position = new Vector3(x, y + lift, 0f);
-
-                float tileBottom = y + lift + longSprite.bounds.min.y;
-                float tileTop = y + lift + longSprite.bounds.max.y;
-                float litH = Mathf.Max(0f, Mathf.Min(hitLineY, tileTop) - tileBottom);
-                fill.transform.position = new Vector3(x, tileBottom, 0f);
-                fill.transform.localScale = new Vector3(fillW, litH, 1f);
-
-                bool still = player != null &&
-                    Mathf.Abs(player.position.x - x) <= colW * 0.5f &&
-                    player.position.y >= bottom &&
-                    player.position.y <= bottom + rowH;
-
-                if (!still)
-                {
-                    broken = true;
-                    break;
-                }
-
-                yield return null;
-            }
-
+        if (fill != null)
             Destroy(fill);
 
-            if (broken)
-            {
-                on = false;
+        bool good;
+        float effectY;
 
-                if (combo != null)
-                    combo.Miss();
+        if (hit && rows == 1)
+        {
+            good = true;
+            effectY = y;                         // where it was touched
+        }
+        else if (hit)
+        {
+            good = !broken;
+            effectY = endY;
 
-                OffbeatScore.BreakStreak();
-                OffbeatScore.Judge(OffbeatGrade.Miss, new Vector2(x, endY));
-
-                PlayerHealth health = GetPlayerHealth();
-
-                if (health != null)
-                    health.TakeDamage(1);
-            }
-            else if (tile != null)
+            if (good)
             {
                 // Held all the way: a bonus hit.
                 OffbeatScore.Judge(OffbeatGrade.Excellent,
                                    new Vector2(x, endY));
             }
         }
-
-        if (tile != null)
+        else
         {
-            tile.transform.position = new Vector3(x, endY, 0f);
+            good = false;
+            effectY = endY;
+            PianoStrike(new Vector2(x, endY));
         }
 
-        yield return StartCoroutine(PianoLanded(tile, sr, on, x, endY));
+        tile.transform.position = new Vector3(x, effectY, 0f);
+        yield return StartCoroutine(PianoLanded(tile, sr, good, x, effectY));
 
         if (tile != null)
             Destroy(tile);
