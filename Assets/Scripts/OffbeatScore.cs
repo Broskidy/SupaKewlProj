@@ -55,8 +55,8 @@ public static class OffbeatScore
     public static int ComboMultiplier { get { return 1 + ComboBonus; } }
 
     // What the HUD's MULT shows: the multiplier of the latest hit. For a
-    // graded hit that is its grade's multiplier plus the combo bonus
-    // (x25 Perfect ... x0 Miss, before the bonus);
+    // graded hit that is its grade's multiplier times the combo multiplier
+    // (x25 Perfect ... x0 Miss, before the combo);
     // LastGrade is the grade (-1 for a Geometry Dash combo hit). MultVersion
     // goes up on every hit so the HUD knows to pop even if the number repeats.
     public static int LastMultiplier { get; private set; }
@@ -140,11 +140,9 @@ public static class OffbeatScore
     // position = where it happened (the grade pops up there).
     public static void Judge(OffbeatGrade grade, Vector2 position)
     {
-        // Grade multiplier plus the combo bonus (a Miss earns nothing).
-        int mult = GradeMultiplier[(int)grade];
-
-        if (mult > 0)
-            mult += ComboBonus;
+        // Grade multiplier times the combo multiplier (1 + the combo bonus),
+        // so they stack. A Miss earns nothing.
+        int mult = GradeMultiplier[(int)grade] * ComboMultiplier;
         int points = BasePoints * mult;
         Total += points;
         LastMultiplier = mult;
