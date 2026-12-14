@@ -67,6 +67,8 @@ public class PlayerHealth : MonoBehaviour
     // its strike, or 0 when empty. Slots never move, so a strike keeps
     // its place on screen while the others come and go.
     private float[] slotTimers;
+    private int[] slotStamp;       // order the strikes were taken in
+    private int strikeCounter;
 
     // Seconds of recovery boost left (from landing green circles).
     private float recoveryBoostTimer;
@@ -104,6 +106,7 @@ public class PlayerHealth : MonoBehaviour
     void Awake()
     {
         slotTimers = new float[Mathf.Max(1, strikeSlots)];
+        slotStamp = new int[slotTimers.Length];
     }
 
     void Start()
@@ -147,9 +150,16 @@ public class PlayerHealth : MonoBehaviour
             recoveryBoostTimer -= Time.deltaTime;
         }
 
+        // Only the newest strike wears off; older ones wait their turn.
+        int newest = -1;
+
+        for (int i = 0; i < slotTimers.Length; i++)
+            if (slotTimers[i] > 0f && (newest < 0 || slotStamp[i] > slotStamp[newest]))
+                newest = i;
+
         for (int i = 0; i < slotTimers.Length; i++)
         {
-            if (slotTimers[i] <= 0f)
+            if (i != newest)
                 continue;
 
             // Before the fade the boost runs at full speed. The fade
@@ -187,7 +197,14 @@ public class PlayerHealth : MonoBehaviour
         {
             if (slotTimers[i] <= 0f)
             {
+                // A new strike restarts the countdown from scratch: every
+                // older strike goes back to full and waits.
+                for (int j = 0; j < slotTimers.Length; j++)
+                    if (slotTimers[j] > 0f)
+                        slotTimers[j] = strikeRecoverySeconds;
+
                 slotTimers[i] = strikeRecoverySeconds;
+                slotStamp[i] = ++strikeCounter;
                 invulnerabilityTimer = invulnerabilityTime;
 
                 Debug.Log("STRIKE! Strikes: " +
