@@ -748,7 +748,7 @@ public class OffbeatStagePlayer : MonoBehaviour
         float endY = bottom + rowH * 0.5f;
         float speed = (startY - endY) / Mathf.Max(0.05f, duration);
 
-        // A long (hold) tile: the black tile is the head, and a pink body
+        // A long (hold) tile: the black tile is the head, and a blue body
         // (one segment per extra row, rounded at the top) rides above it.
         int rows = 1 + Mathf.Max(0, extraRows);
         float lift = 0f;
@@ -1197,7 +1197,10 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         if (settings.attackType == OffbeatAttackType.Arrow &&
             settings.ddrLaneNumber > 0 && settings.ddrHoldLength > 0f)
+        {
+            MakeFreezeHead(instance);
             StartCoroutine(RunHoldTail(instance, settings));
+        }
 
         StartCoroutine(RunAttack(instance, settings));
     }
@@ -1285,35 +1288,83 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     // The bar behind a freeze arrow, drawn like DDR's: the arrow's own colour
     // with a white outline, a bright stripe down the middle and a rounded end.
-    private const int HoldBarWidthPx = 13;
+    private const int HoldBarWidthPx = 17;
     private readonly Dictionary<Color32, Sprite> holdBarSprites =
         new Dictionary<Color32, Sprite>();
 
-    // The colour of the arrow picture it belongs to (left green, down blue,
-    // up red, right yellow).
+    // DDR's freeze arrows are neon green whichever direction they face, in
+    // every arrow colour option. Both the arrow's head and its bar use it.
+    private static readonly Color32 FreezeGreen = new Color32(50, 255, 50, 255);
+
     private static Color32 HoldColourFor(OffbeatAttack s)
     {
-        OffbeatArrowFacing f = s.arrowFacing;
+        return FreezeGreen;
+    }
 
-        if (f == OffbeatArrowFacing.Auto)
+    private readonly Dictionary<string, Sprite> freezeHeads =
+        new Dictionary<string, Sprite>();
+
+    // Turns the arrow's coloured part green (the white outline stays). The
+    // arrow pictures can't be read directly, so they are copied through the
+    // graphics card first.
+    private void MakeFreezeHead(GameObject instance)
+    {
+        Transform skin = instance.transform.Find("Skin");
+
+        if (skin == null)
+            return;
+
+        SpriteRenderer sr = skin.GetComponent<SpriteRenderer>();
+
+        if (sr == null || sr.sprite == null)
+            return;
+
+        Sprite src = sr.sprite;
+        string key = "freeze_" + src.name;
+        Sprite green;
+
+        if (!freezeHeads.TryGetValue(key, out green) || green == null)
         {
-            // DDR lane arrows: 1 left, 2 down, 3 up, 4 right.
-            switch (s.ddrLaneNumber)
+            Texture2D tex = src.texture;
+            int w = tex.width, h = tex.height;
+
+            RenderTexture rt = RenderTexture.GetTemporary(
+                w, h, 0, RenderTextureFormat.ARGB32);
+            rt.filterMode = FilterMode.Point;
+            Graphics.Blit(tex, rt);
+
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture.active = rt;
+
+            Texture2D copy = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            copy.filterMode = FilterMode.Point;
+            copy.wrapMode = TextureWrapMode.Clamp;
+            copy.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(rt);
+
+            Color32[] px = copy.GetPixels32();
+
+            for (int i = 0; i < px.Length; i++)
             {
-                case 1: f = OffbeatArrowFacing.Left; break;
-                case 2: f = OffbeatArrowFacing.Down; break;
-                case 3: f = OffbeatArrowFacing.Up; break;
-                default: f = OffbeatArrowFacing.Right; break;
+                Color32 c = px[i];
+
+                if (c.a > 128 && !(c.r > 235 && c.g > 235 && c.b > 235))
+                    px[i] = FreezeGreen;
             }
+
+            copy.SetPixels32(px);
+            copy.Apply();
+
+            green = Sprite.Create(copy, src.rect, new Vector2(0.5f, 0.5f),
+                                  src.pixelsPerUnit);
+            green.name = key;
+            freezeHeads[key] = green;
         }
 
-        switch (f)
-        {
-            case OffbeatArrowFacing.Left: return new Color32(89, 253, 11, 255);
-            case OffbeatArrowFacing.Down: return new Color32(11, 18, 253, 255);
-            case OffbeatArrowFacing.Up: return new Color32(247, 24, 24, 255);
-            default: return new Color32(246, 249, 7, 255);
-        }
+        sr.sprite = green;
+        OffbeatAttackSkin.AssignMaterial(sr, green.texture, key);
     }
 
     private Sprite HoldBarSprite(Color32 fill)
@@ -1368,7 +1419,7 @@ public class OffbeatStagePlayer : MonoBehaviour
         // size; only the middle stretches to the bar's length.
         s = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f),
                           24f, 0, SpriteMeshType.FullRect,
-                          new Vector4(4, 5, 4, 2));
+                          new Vector4(5, 5, 5, 2));
 
         holdBarSprites[fill] = s;
         return s;

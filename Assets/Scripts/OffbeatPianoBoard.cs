@@ -355,7 +355,7 @@ public class OffbeatPianoBoard : MonoBehaviour
     // top and left, a dark edge on the bottom and right, scanline stripes
     // and a little glint.
     // The body of a long tile, like Piano Tiles 2's: the black tile is the
-    // head, and the part you hold is a coloured strip with a bright line
+    // head, and the part you hold is a blue strip with a bright line
     // down the middle (and a rounded end). One segment is one full row high so
     // stacked segments join up.
     private Sprite MakeBody(bool top)
@@ -364,11 +364,12 @@ public class OffbeatPianoBoard : MonoBehaviour
         int h = tileH + 4;
         Color32[] px = new Color32[w * h];
 
-        Color32 outline = new Color32(40, 0, 30, 255);
-        Color32 edge = new Color32(255, 170, 215, 255);
-        Color32 fill = new Color32(255, 105, 185, 255);
-        Color32 fill2 = new Color32(245, 90, 175, 255);
-        Color32 line = new Color32(255, 235, 245, 255);
+        // Piano Tiles 2's long tile: a black head, and blue for the rest.
+        Color32 outline = new Color32(0, 8, 40, 255);
+        Color32 edge = new Color32(120, 190, 255, 255);
+        Color32 fill = new Color32(40, 120, 255, 255);
+        Color32 fill2 = new Color32(30, 105, 240, 255);
+        Color32 line = new Color32(200, 230, 255, 255);
 
         for (int ty = 0; ty < h; ty++)
         {
