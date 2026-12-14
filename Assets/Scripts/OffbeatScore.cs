@@ -33,12 +33,30 @@ public static class OffbeatScore
     private const int BasePoints = 10;
     private static readonly int[] GradeMultiplier = { 25, 15, 10, 5, 2, 0 };
 
-    // Geometry Dash has no grades, so its hits use a combo multiplier:
-    // x1, then +1 for every 10 clean hits in a row (a strike resets it).
-    public static int ComboMultiplier { get { return 1 + Streak / 10; } }
+    // Extra multiplier earned by the combo (a strike resets it):
+    // 10 in a row +1, 20 +3, 30 +5, 40 +7, 50 +10, then +3 for every 10 more.
+    private static readonly int[] ComboBonusTable = { 0, 1, 3, 5, 7, 10 };
+
+    public static int ComboBonus
+    {
+        get
+        {
+            int k = Streak / 10;
+
+            if (k < ComboBonusTable.Length)
+                return ComboBonusTable[k];
+
+            return ComboBonusTable[ComboBonusTable.Length - 1] +
+                   3 * (k - (ComboBonusTable.Length - 1));
+        }
+    }
+
+    // Geometry Dash has no grades: its hits are x1 plus the combo bonus.
+    public static int ComboMultiplier { get { return 1 + ComboBonus; } }
 
     // What the HUD's MULT shows: the multiplier of the latest hit. For a
-    // graded hit that is its grade's multiplier (x25 Perfect ... x0 Miss);
+    // graded hit that is its grade's multiplier plus the combo bonus
+    // (x25 Perfect ... x0 Miss, before the bonus);
     // LastGrade is the grade (-1 for a Geometry Dash combo hit). MultVersion
     // goes up on every hit so the HUD knows to pop even if the number repeats.
     public static int LastMultiplier { get; private set; }
@@ -122,7 +140,11 @@ public static class OffbeatScore
     // position = where it happened (the grade pops up there).
     public static void Judge(OffbeatGrade grade, Vector2 position)
     {
+        // Grade multiplier plus the combo bonus (a Miss earns nothing).
         int mult = GradeMultiplier[(int)grade];
+
+        if (mult > 0)
+            mult += ComboBonus;
         int points = BasePoints * mult;
         Total += points;
         LastMultiplier = mult;
