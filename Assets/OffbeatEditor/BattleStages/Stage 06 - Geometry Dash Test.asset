@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Stage 06 - Geometry Dash Test
   m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
   stageName: Geometry Dash Test
-  stageLength: 43.3
+  stageLength: 46.1
   playerColours: 0
   musicResource: Music/OffbeatTheme
   musicOffset: 0
@@ -30,7 +30,7 @@ MonoBehaviour:
     geometryDash: 1
     gdSpeed: 6
   - label: Back to the normal arena
-    time: 41.0861
+    time: 43.8803
     blackout: 1
     center: {x: 0, y: 0}
     size: {x: 12, y: 7}
@@ -1020,5 +1020,295 @@ MonoBehaviour:
     ddrLaneNumber: 0
     pianoColumn: 0
     gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+  - attackName: LittleSpikes
+    attackType: 4
+    startTime: 39.0664
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 3, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 2
+    gdVariant: 0
+    gdCeiling: 0
+  - attackName: Block
+    attackType: 4
+    startTime: 39.3998
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 0
+  - attackName: MediumSpikes
+    attackType: 4
+    startTime: 39.6220
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 3
+    gdVariant: 1
+    gdCeiling: 0
+  - attackName: Block
+    attackType: 4
+    startTime: 39.8442
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 0
+  - attackName: LittleSpikes
+    attackType: 4
+    startTime: 40.0664
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 2
+    gdVariant: 2
+    gdCeiling: 0
+  - attackName: Block
+    attackType: 4
+    startTime: 40.2887
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 2, y: 3}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 0
+  - attackName: TinySpike
+    attackType: 4
+    startTime: 40.5109
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 1
+    gdVariant: 0
+    gdCeiling: 0
+  - attackName: Block
+    attackType: 4
+    startTime: 40.7331
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 0
+  - attackName: MediumSpikes
+    attackType: 4
+    startTime: 40.9553
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 3
+    gdVariant: 0
+    gdCeiling: 0
+  - attackName: Block
+    attackType: 4
+    startTime: 41.1775
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 4
     gdVariant: 0
     gdCeiling: 0

@@ -57,11 +57,11 @@ class Ob:
 OBS = []        # obstacles (dicts as objects)
 
 
-def add(kind, arrival_step, tiles_w=1, tiles_h=1, elev=0.0, ceiling=False, variant=0):
+def add(kind, arrival_step, tiles_w=1, tiles_h=1, elev=0.0, ceiling=False, variant=0, at=None):
     o = Ob()
     o.kind = KIND[kind]
     o.name = kind
-    o.arrival = m.T(arrival_step)
+    o.arrival = at if at is not None else m.T(arrival_step)
     o.ceiling, o.variant, o.tw, o.th, o.elev = ceiling, variant, tiles_w, tiles_h, elev
     if o.kind == 4: o.w, o.h = tiles_w * TILE, tiles_h * TILE
     elif o.kind == 5: o.w, o.h = tiles_w * TILE, TILE / 2
@@ -196,6 +196,17 @@ def survivable(t_start, t_end):
 
 
 # ------------------------------------------------------------------ the stage
+def scene(step, parts):
+    """Pieces laid side by side along the floor. parts = (kind, tiles_wide, tiles_high, variant).
+    The first piece's left edge reaches the cube on the beat `step`."""
+    t0 = m.T(step)
+    cum = 0
+    for kind, w, h, v in parts:
+        add(kind, 0, tiles_w=w, tiles_h=h, variant=v, at=t0 + (cum + w / 2) * TILE / SPEED)
+        cum += w
+    return cum * TILE / SPEED
+
+
 def build():
     """Obstacles on the beat. Step numbers are 16th notes; 4 steps = one beat (0.57 s)."""
     s = 40
@@ -224,6 +235,12 @@ def build():
     add('Spike', s); add('Block', s + 5); add('Gap', s + 11, tiles_w=2); s += 18
     add('LittleSpikes', s, tiles_w=3, variant=1); add('Gap', s + 8, tiles_w=2); add('MediumSpikes', s + 16, tiles_w=3, variant=2); s += 22
     add('Spike', s); add('Spike', s + 4); add('Spike', s + 8); s += 12
+    # G: climbing pillars with spike carpet on the floor between them
+    scene(s, [('LittleSpikes', 3, 1, 0), ('Block', 2, 1, 0), ('MediumSpikes', 2, 1, 1),
+              ('Block', 2, 2, 0), ('LittleSpikes', 2, 1, 2), ('Block', 2, 3, 0),
+              ('TinySpike', 2, 1, 0), ('Block', 2, 2, 0), ('MediumSpikes', 2, 1, 0),
+              ('Block', 2, 1, 0)])
+    s += 36
     return s
 
 
