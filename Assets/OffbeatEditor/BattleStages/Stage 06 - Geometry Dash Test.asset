@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Stage 06 - Geometry Dash Test
   m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
   stageName: Geometry Dash Test
-  stageLength: 46.1
+  stageLength: 49.3
   playerColours: 0
   musicResource: Music/OffbeatTheme
   musicOffset: 0
@@ -30,7 +30,7 @@ MonoBehaviour:
     geometryDash: 1
     gdSpeed: 6
   - label: Back to the normal arena
-    time: 43.8803
+    time: 47.0266
     blackout: 1
     center: {x: 0, y: 0}
     size: {x: 12, y: 7}
@@ -152,38 +152,9 @@ MonoBehaviour:
     gdKind: 0
     gdVariant: 0
     gdCeiling: 0
-  - attackName: LittleSpikes
-    attackType: 4
-    startTime: 7.9923
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 3, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 2
-    gdVariant: 0
-    gdCeiling: 0
   - attackName: TinySpike
     attackType: 4
-    startTime: 9.7092
+    startTime: 7.9923
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -210,9 +181,96 @@ MonoBehaviour:
     gdKind: 1
     gdVariant: 0
     gdCeiling: 0
+  - attackName: TinySpike
+    attackType: 4
+    startTime: 9.8203
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 1
+    gdVariant: 0
+    gdCeiling: 0
+  - attackName: LittleSpikes
+    attackType: 4
+    startTime: 11.1396
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 3, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 2
+    gdVariant: 0
+    gdCeiling: 0
   - attackName: MediumSpikes
     attackType: 4
-    startTime: 11.4810
+    startTime: 12.9134
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 3
+    gdVariant: 2
+    gdCeiling: 0
+  - attackName: MediumSpikes
+    attackType: 4
+    startTime: 14.6318
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -241,7 +299,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: LittleSpikes
     attackType: 4
-    startTime: 13.1446
+    startTime: 16.2945
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -270,7 +328,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Spike
     attackType: 4
-    startTime: 14.4007
+    startTime: 17.5506
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -299,7 +357,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Block
     attackType: 4
-    startTime: 15.5468
+    startTime: 18.6948
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -328,7 +386,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Spike
     attackType: 4
-    startTime: 16.1196
+    startTime: 19.2671
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -357,7 +415,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: HalfBlock
     attackType: 4
-    startTime: 17.2091
+    startTime: 20.3554
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -386,7 +444,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Spike
     attackType: 4
-    startTime: 18.1227
+    startTime: 21.2695
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -415,64 +473,6 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Block
     attackType: 4
-    startTime: 18.8697
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 3, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 4
-    gdVariant: 0
-    gdCeiling: 0
-  - attackName: Gap
-    attackType: 4
-    startTime: 20.6418
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 2, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    gdKind: 9
-    gdVariant: 0
-    gdCeiling: 0
-  - attackName: Gap
-    attackType: 4
     startTime: 22.0167
     duration: 1
     movementStartDelay: 0
@@ -497,7 +497,7 @@ MonoBehaviour:
     arrowFacing: 0
     ddrLaneNumber: 0
     pianoColumn: 0
-    gdKind: 9
+    gdKind: 4
     gdVariant: 0
     gdCeiling: 0
   - attackName: Gap
@@ -529,9 +529,67 @@ MonoBehaviour:
     gdKind: 9
     gdVariant: 0
     gdCeiling: 0
+  - attackName: Gap
+    attackType: 4
+    startTime: 25.1645
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 3, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 9
+    gdVariant: 0
+    gdCeiling: 0
+  - attackName: Gap
+    attackType: 4
+    startTime: 26.9354
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 9
+    gdVariant: 0
+    gdCeiling: 0
   - attackName: Spike
     attackType: 4
-    startTime: 24.8460
+    startTime: 27.9927
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -560,7 +618,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: JumpPad
     attackType: 4
-    startTime: 25.8475
+    startTime: 28.9936
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -589,7 +647,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: LittleSpikes
     attackType: 4
-    startTime: 26.5940
+    startTime: 29.7405
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -618,7 +676,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Pylon
     attackType: 4
-    startTime: 27.8495
+    startTime: 30.9969
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -647,7 +705,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Pylon
     attackType: 4
-    startTime: 28.2789
+    startTime: 31.4261
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -676,7 +734,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Block
     attackType: 4
-    startTime: 28.6522
+    startTime: 31.7993
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -705,7 +763,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: JumpOrb
     attackType: 4
-    startTime: 29.8516
+    startTime: 32.9992
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 1.6}
@@ -734,7 +792,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Spike
     attackType: 4
-    startTime: 29.8516
+    startTime: 32.9992
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -763,7 +821,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Spike
     attackType: 4
-    startTime: 31.5691
+    startTime: 34.7167
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -792,7 +850,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Block
     attackType: 4
-    startTime: 32.2837
+    startTime: 35.4337
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -821,7 +879,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Gap
     attackType: 4
-    startTime: 33.0865
+    startTime: 36.2364
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -850,7 +908,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: LittleSpikes
     attackType: 4
-    startTime: 34.0327
+    startTime: 37.1829
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -879,7 +937,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Gap
     attackType: 4
-    startTime: 35.2351
+    startTime: 38.3833
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -908,7 +966,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: MediumSpikes
     attackType: 4
-    startTime: 36.3239
+    startTime: 39.4731
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -937,7 +995,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Spike
     attackType: 4
-    startTime: 37.2940
+    startTime: 40.4422
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -966,7 +1024,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Spike
     attackType: 4
-    startTime: 37.8666
+    startTime: 41.0140
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -995,7 +1053,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Spike
     attackType: 4
-    startTime: 38.4389
+    startTime: 41.5854
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1024,7 +1082,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: LittleSpikes
     attackType: 4
-    startTime: 39.0664
+    startTime: 42.2127
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1053,7 +1111,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Block
     attackType: 4
-    startTime: 39.3998
+    startTime: 42.5461
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1082,7 +1140,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: MediumSpikes
     attackType: 4
-    startTime: 39.6220
+    startTime: 42.7683
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1111,7 +1169,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Block
     attackType: 4
-    startTime: 39.8442
+    startTime: 42.9905
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1140,7 +1198,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: LittleSpikes
     attackType: 4
-    startTime: 40.0664
+    startTime: 43.2127
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1169,7 +1227,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Block
     attackType: 4
-    startTime: 40.2887
+    startTime: 43.4350
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1196,9 +1254,9 @@ MonoBehaviour:
     gdKind: 4
     gdVariant: 0
     gdCeiling: 0
-  - attackName: TinySpike
+  - attackName: LittleSpikes
     attackType: 4
-    startTime: 40.5109
+    startTime: 43.6572
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1222,12 +1280,12 @@ MonoBehaviour:
     arrowFacing: 0
     ddrLaneNumber: 0
     pianoColumn: 0
-    gdKind: 1
-    gdVariant: 0
+    gdKind: 2
+    gdVariant: 1
     gdCeiling: 0
   - attackName: Block
     attackType: 4
-    startTime: 40.7331
+    startTime: 43.8794
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1256,7 +1314,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: MediumSpikes
     attackType: 4
-    startTime: 40.9553
+    startTime: 44.1016
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1285,7 +1343,7 @@ MonoBehaviour:
     gdCeiling: 0
   - attackName: Block
     attackType: 4
-    startTime: 41.1775
+    startTime: 44.3238
     duration: 1
     movementStartDelay: 0
     position: {x: 0, y: 0}

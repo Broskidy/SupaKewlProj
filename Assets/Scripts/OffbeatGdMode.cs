@@ -528,7 +528,9 @@ public class OffbeatGdMode : MonoBehaviour
 
                 // Blocks, half blocks, spike carpets and pylons are
                 // scenery to get past: they don't add to the combo.
+                // A row of spikes or half spikes counts once, not per spike.
                 bool counts = o.kind == OffbeatGdKind.Spike ||
+                              o.kind == OffbeatGdKind.TinySpike ||
                               o.kind == OffbeatGdKind.Gap;
 
                 if (counts)

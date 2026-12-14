@@ -214,9 +214,12 @@ def build():
     add('Spike', s); s += 8
     add('Spike', s); s += 8
     add('Spike', s); add('Spike', s + 4); s += 12
+    # half spikes: a row of three is one obstacle and one combo
+    add('TinySpike', s, tiles_w=3); s += 12
+    add('TinySpike', s); s += 10
     # B: carpets of small spikes along the floor (mixed drawings), jumped like a gap
     add('LittleSpikes', s, tiles_w=3, variant=0); s += 12
-    add('TinySpike', s, tiles_w=3); s += 12
+    add('MediumSpikes', s, tiles_w=2, variant=2); s += 12
     add('MediumSpikes', s, tiles_w=2, variant=1); s += 12
     add('LittleSpikes', s, tiles_w=3, variant=2); add('Spike', s + 8); s += 16
     # C: blocks and half blocks to land on
@@ -238,7 +241,7 @@ def build():
     # G: climbing pillars with spike carpet on the floor between them
     scene(s, [('LittleSpikes', 3, 1, 0), ('Block', 2, 1, 0), ('MediumSpikes', 2, 1, 1),
               ('Block', 2, 2, 0), ('LittleSpikes', 2, 1, 2), ('Block', 2, 3, 0),
-              ('TinySpike', 2, 1, 0), ('Block', 2, 2, 0), ('MediumSpikes', 2, 1, 0),
+              ('LittleSpikes', 2, 1, 1), ('Block', 2, 2, 0), ('MediumSpikes', 2, 1, 0),
               ('Block', 2, 1, 0)])
     s += 36
     return s
