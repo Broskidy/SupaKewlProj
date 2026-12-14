@@ -28,9 +28,12 @@ public static class OffbeatScore
     // How many clean hits in a row (breaks on a strike).
     public static int Streak { get; private set; }
 
-    // Every hit is worth BasePoints times its grade's multiplier, so the
-    // score goes up in 250s, 150s, 100s, 50s and 20s.
+    // The multiplier STACKS: every hit adds its grade's value to a running
+    // multiplier (Perfect +25, Excellent +15, Nice +10, Good +5, Bad +2), so
+    // two Perfects in a row make x50. The combo bonus (below) is added on
+    // top. A strike resets it. A hit scores BasePoints x the multiplier.
     private const int BasePoints = 10;
+    private static int running;
     private static readonly int[] GradeMultiplier = { 25, 15, 10, 5, 2, 0 };
 
     // Extra multiplier earned by the combo (a strike resets it):
@@ -51,14 +54,15 @@ public static class OffbeatScore
         }
     }
 
-    // Geometry Dash has no grades: its hits are x1 plus the combo bonus.
-    public static int ComboMultiplier { get { return 1 + ComboBonus; } }
+    // The multiplier right now (never less than x1).
+    public static int TotalMultiplier
+    {
+        get { return Mathf.Max(1, running + ComboBonus); }
+    }
 
-    // What the HUD's MULT shows: the multiplier of the latest hit. For a
-    // graded hit that is its grade's multiplier times the combo multiplier
-    // (x25 Perfect ... x0 Miss, before the combo);
-    // LastGrade is the grade (-1 for a Geometry Dash combo hit). MultVersion
-    // goes up on every hit so the HUD knows to pop even if the number repeats.
+    // What the HUD's MULT shows: the multiplier after the latest hit.
+    // LastGrade is the grade (-1 for a Geometry Dash hit or a reset).
+    // MultVersion goes up on every change so the HUD knows to redraw / pop.
     public static int LastMultiplier { get; private set; }
     public static int LastGrade { get; private set; }
     public static int MultVersion { get; private set; }
@@ -101,21 +105,29 @@ public static class OffbeatScore
     {
         Total = 0;
         Streak = 0;
-        LastMultiplier = 0;
+        running = 0;
+        LastMultiplier = 1;
         LastGrade = -1;
         MultVersion++;
     }
 
+    // A strike: the combo and the multiplier start again.
     public static void BreakStreak()
     {
         Streak = 0;
+        running = 0;
+        LastMultiplier = 1;
+        LastGrade = -1;
+        MultVersion++;
     }
 
-    // Hits that have no grade (Geometry Dash). They are worth points only
-    // through the combo: 50 x a multiplier that grows by 1 every 10 in a row.
+    // Hits that have no grade (Geometry Dash): +1 to the multiplier, and
+    // worth 50 x the multiplier.
     public static void ComboHit()
     {
-        int m = ComboMultiplier;    // from before this hit
+        int bonus = ComboBonus;     // from before this hit
+        running += 1;
+        int m = Mathf.Max(1, running + bonus);
         AddPoints(50 * m);
         LastMultiplier = m;
         LastGrade = -1;
@@ -140,10 +152,13 @@ public static class OffbeatScore
     // position = where it happened (the grade pops up there).
     public static void Judge(OffbeatGrade grade, Vector2 position)
     {
-        // Grade multiplier times the combo multiplier (1 + the combo bonus),
-        // so they stack. A Miss earns nothing.
-        int mult = GradeMultiplier[(int)grade] * ComboMultiplier;
-        int points = BasePoints * mult;
+        // The grade adds to the running multiplier; the hit is worth the new
+        // multiplier (plus the combo bonus from before this hit). A Miss
+        // adds nothing and earns nothing.
+        int bonus = ComboBonus;
+        running += GradeMultiplier[(int)grade];
+        int mult = Mathf.Max(1, running + bonus);
+        int points = grade == OffbeatGrade.Miss ? 0 : BasePoints * mult;
         Total += points;
         LastMultiplier = mult;
         LastGrade = (int)grade;

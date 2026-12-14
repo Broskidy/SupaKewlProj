@@ -47,6 +47,7 @@ public class OffbeatJudgement : MonoBehaviour
     private int multDrawn = -1, bestDrawn = -1;
     private bool beatingDrawn;
     private float multPop;
+    private int multShown = 1;
     private static readonly Color32 Pink = new Color32(255, 26, 184, 255);
 
     public static OffbeatJudgement Create()
@@ -277,8 +278,10 @@ public class OffbeatJudgement : MonoBehaviour
         // in the grade's colour. Geometry Dash shows its combo multiplier.
         if (OffbeatScore.MultVersion != multDrawn)
         {
-            if (multDrawn >= 0 && OffbeatScore.LastMultiplier > 0)
+            if (multDrawn >= 0 && OffbeatScore.LastMultiplier > multShown)
                 multPop = 1f;
+
+            multShown = OffbeatScore.LastMultiplier;
 
             multDrawn = OffbeatScore.MultVersion;
             Free(multValueSprite);
