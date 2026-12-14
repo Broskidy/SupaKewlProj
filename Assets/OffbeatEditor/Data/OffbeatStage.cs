@@ -8,7 +8,18 @@ public enum OffbeatAttackType
     Circle,
     Arrow,
     PianoTile,
-    GdObstacle
+    GdObstacle,
+    Slider
+}
+
+// How an Osu slider's track is drawn through its points (the same four
+// kinds osu has).
+public enum OffbeatSliderShape
+{
+    Linear,     // straight lines from point to point
+    Arc,        // a perfect circle through exactly 3 points
+    Bezier,     // smooth curve; repeat a point twice for a sharp corner
+    Catmull     // smooth curve that passes through every point
 }
 
 // The Geometry Dash obstacles (your sprites).
@@ -153,6 +164,18 @@ public class OffbeatAttack
              "to reach the bottom: the player must be on it at that moment. " +
              "Needs a Piano Board arena change to be active.")]
     [Range(0, 8)] public int pianoColumn;
+
+    [Header("Osu Slider")]
+    [Tooltip("How the track runs through the Straight Path points " +
+             "(points are relative to Position). Start Time is when it " +
+             "appears, Movement Start Delay is how long the ring takes to " +
+             "close on the first circle (touch it then), and Movement " +
+             "Speed is how fast the ball slides. Size is the circle width; " +
+             "Circle Radius is how close you must be to hit the first circle.")]
+    public OffbeatSliderShape sliderShape;
+
+    [Tooltip("How many extra times the ball goes back and forth.")]
+    [Range(0, 6)] public int sliderRepeats;
 
     [Header("Geometry Dash Obstacle")]
     [Tooltip("What it is. StartTime is when it appears at the right edge; " +

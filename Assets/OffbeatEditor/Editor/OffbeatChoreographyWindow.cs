@@ -54,6 +54,9 @@ public class OffbeatChoreographyWindow : EditorWindow
         if (GUILayout.Button("Add Arrow"))
             AddAttack(OffbeatAttackType.Arrow);
 
+        if (GUILayout.Button("Add Slider"))
+            AddAttack(OffbeatAttackType.Slider);
+
         EditorGUILayout.EndHorizontal();
 
         DrawArena();
@@ -151,6 +154,21 @@ public class OffbeatChoreographyWindow : EditorWindow
         {
             attack.circleRadius = 1.04f;
             attack.size = new Vector2(2.083f, 2.083f);
+        }
+
+        if (type == OffbeatAttackType.Slider)
+        {
+            // The slider track runs through the Straight Path points.
+            attack.size = new Vector2(1.5f, 1.5f);
+            attack.circleRadius = 0.75f;
+            attack.movementType = OffbeatMovementType.Straight;
+            attack.movementStartDelay = 1.2f;
+            attack.movementSpeed = 3.5f;
+            attack.straightPath = new List<Vector2>
+            {
+                Vector2.zero,
+                new Vector2(4f, 0f)
+            };
         }
 
         if (type == OffbeatAttackType.DirectionalBlock)
@@ -910,6 +928,36 @@ public class OffbeatChoreographyWindow : EditorWindow
                 EditorGUILayout.FloatField(
                     "Colour Seconds (red/blue, 0 = 6)",
                     selectedAttack.colourSeconds);
+        }
+
+        if (selectedAttack.attackType ==
+            OffbeatAttackType.Slider)
+        {
+            selectedAttack.sliderShape =
+                (OffbeatSliderShape)EditorGUILayout.EnumPopup(
+                    "Slider Shape", selectedAttack.sliderShape);
+
+            selectedAttack.sliderRepeats =
+                EditorGUILayout.IntSlider(
+                    "Repeats (back and forth)",
+                    selectedAttack.sliderRepeats, 0, 6);
+
+            selectedAttack.circleRadius =
+                EditorGUILayout.FloatField(
+                    "First Circle Hit Radius", selectedAttack.circleRadius);
+
+            selectedAttack.colourSeconds =
+                EditorGUILayout.FloatField(
+                    "Colour Seconds (red/blue, 0 = 6)",
+                    selectedAttack.colourSeconds);
+
+            EditorGUILayout.HelpBox(
+                "Keep Movement on Straight: its points are the slider's " +
+                "track. Arc needs exactly 3 points. Bezier: repeat a point " +
+                "to make a sharp corner. Movement Start Delay = how long the " +
+                "ring takes to close on the first circle. Movement Speed = " +
+                "how fast the ball slides.",
+                MessageType.Info);
         }
 
         if (selectedAttack.attackType ==

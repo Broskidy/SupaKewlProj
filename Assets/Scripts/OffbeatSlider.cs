@@ -1,0 +1,878 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// An Osu slider.
+//
+//  1. The first circle appears with a ring closing in on it. When the ring
+//     reaches the circle the player must be touching the circle (like a
+//     normal orb), or it is a strike.
+//  2. A ball then slides along the track (straight, arc, bezier or
+//     catmull, with repeats and ticks like osu). The player must keep the
+//     purple pixel inside the follow circle around the ball.
+//  3. Leave the follow circle for too long and the slider breaks (one
+//     strike). Ride it to the end and it adds one to the combo.
+//
+// Everything is drawn in code (pixel art, PPU 24, point filter).
+public class OffbeatSlider : MonoBehaviour
+{
+    private const float PPU = 24f;
+    private const float Step = 0.04f;          // spacing of the track samples
+    private const float LeaveGrace = 0.3f;     // seconds outside before it breaks
+    private const float TickSpacing = 1.1f;
+
+    private enum State { Approach, Sliding, Fading }
+
+    // ---------------------------------------------------------------- setup
+    private OffbeatAttack s;
+    private Transform player;
+    private PlayerHealth health;
+    private Action onHeadHit;
+    private bool maskInside;
+
+    private List<Vector2> track;       // evenly spaced points, world space
+    private float[] cum;               // distance along the track of each point
+    private float length;
+    private float headRadius, ballRadius, followRadius, diameter;
+    private float approach, speed;
+    private int spans;                 // repeats + 1
+    private Color colour;
+
+    private State state = State.Approach;
+    private float t;                   // seconds since the slider appeared
+    private float offTime;
+    private bool broken, finishedWell;
+    private float fadeT;
+
+    private readonly List<GameObject> owned = new List<GameObject>();
+    private readonly List<UnityEngine.Object> assets = new List<UnityEngine.Object>();
+    private SpriteRenderer headSr, ballSr, followSr, ringSr, endCapSr, startArrowSr, endArrowSr;
+    private readonly List<SpriteRenderer> fadeList = new List<SpriteRenderer>();
+    private readonly List<float> fadeBase = new List<float>();
+
+    private class Tick
+    {
+        public float dist;
+        public SpriteRenderer sr;
+    }
+
+    private readonly List<Tick> ticks = new List<Tick>();
+
+    private class Spark
+    {
+        public Transform tr;
+        public SpriteRenderer sr;
+        public Vector2 pos, vel;
+        public float life, maxLife;
+        public Color colour;
+    }
+
+    private readonly List<Spark> sparks = new List<Spark>();
+    private Sprite plusSprite, ringSprite, dotSprite, chevronSprite;
+
+    // ------------------------------------------------------------- creation
+
+    public static OffbeatSlider Create(
+        OffbeatAttack settings, float lateSeconds, Transform playerTransform,
+        PlayerHealth playerHealth, bool clipToArena, Action headHit)
+    {
+        GameObject go = new GameObject("Offbeat Slider");
+        OffbeatSlider sl = go.AddComponent<OffbeatSlider>();
+        sl.Init(settings, lateSeconds, playerTransform, playerHealth, clipToArena, headHit);
+        return sl;
+    }
+
+    private void Init(OffbeatAttack settings, float late, Transform playerTransform,
+                      PlayerHealth playerHealth, bool clipToArena, Action headHit)
+    {
+        s = settings;
+        player = playerTransform;
+        health = playerHealth;
+        maskInside = clipToArena;
+        onHeadHit = headHit;
+        t = Mathf.Max(0f, late);
+
+        diameter = Mathf.Max(0.3f, s.size.x);
+        ballRadius = diameter * 0.5f;
+        headRadius = s.circleRadius > 0.01f ? s.circleRadius : ballRadius;
+        followRadius = Mathf.Max(ballRadius * 2.2f, 0.9f);
+        approach = Mathf.Max(0.2f, s.movementStartDelay);
+        speed = Mathf.Max(0.3f, s.movementSpeed);
+        spans = Mathf.Max(0, s.sliderRepeats) + 1;
+        colour = ColourOf(s.color);
+
+        BuildTrack();
+        BuildSprites();
+        BuildVisuals();
+        UpdateVisuals(0f);
+    }
+
+    private static Color ColourOf(OffbeatAttackColor c)
+    {
+        switch (c)
+        {
+            case OffbeatAttackColor.Red: return new Color(0.95f, 0.12f, 0.18f);
+            case OffbeatAttackColor.Blue: return new Color(0.2f, 0.4f, 1f);
+            case OffbeatAttackColor.Yellow: return new Color(1f, 0.85f, 0.15f);
+            default: return new Color(0.04f, 0.9f, 0.2f);
+        }
+    }
+
+    // ---------------------------------------------------------------- track
+
+    private void BuildTrack()
+    {
+        List<Vector2> control = new List<Vector2>();
+
+        if (s.straightPath != null)
+            foreach (Vector2 p in s.straightPath)
+                control.Add(s.position + p);
+
+        if (control.Count < 2)
+        {
+            control.Clear();
+            control.Add(s.position);
+            control.Add(s.position + new Vector2(4f, 0f));
+        }
+
+        List<Vector2> dense;
+
+        switch (s.sliderShape)
+        {
+            case OffbeatSliderShape.Arc: dense = ArcPoints(control); break;
+            case OffbeatSliderShape.Bezier: dense = BezierPoints(control); break;
+            case OffbeatSliderShape.Catmull: dense = CatmullPoints(control); break;
+            default: dense = new List<Vector2>(control); break;
+        }
+
+        Resample(dense);
+    }
+
+    // Straight lines between the points.
+    private static void AddLine(List<Vector2> into, Vector2 a, Vector2 b)
+    {
+        int n = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, b) / Step));
+
+        for (int i = 0; i <= n; i++)
+            into.Add(Vector2.Lerp(a, b, i / (float)n));
+    }
+
+    // A perfect circle through three points (falls back to lines if they
+    // are in a straight line).
+    private static List<Vector2> ArcPoints(List<Vector2> c)
+    {
+        List<Vector2> r = new List<Vector2>();
+
+        if (c.Count < 3)
+        {
+            AddLine(r, c[0], c[c.Count - 1]);
+            return r;
+        }
+
+        Vector2 a = c[0], b = c[1], d = c[2];
+        float det = 2f * (a.x * (b.y - d.y) + b.x * (d.y - a.y) + d.x * (a.y - b.y));
+
+        if (Mathf.Abs(det) < 1e-4f)
+        {
+            AddLine(r, a, b);
+            AddLine(r, b, d);
+            return r;
+        }
+
+        float a2 = a.sqrMagnitude, b2 = b.sqrMagnitude, d2 = d.sqrMagnitude;
+        Vector2 centre = new Vector2(
+            (a2 * (b.y - d.y) + b2 * (d.y - a.y) + d2 * (a.y - b.y)) / det,
+            (a2 * (d.x - b.x) + b2 * (a.x - d.x) + d2 * (b.x - a.x)) / det);
+
+        float radius = Vector2.Distance(centre, a);
+        float a0 = Mathf.Atan2(a.y - centre.y, a.x - centre.x);
+        float a1 = Mathf.Atan2(b.y - centre.y, b.x - centre.x);
+        float aEnd = Mathf.Atan2(d.y - centre.y, d.x - centre.x);
+
+        // Which way round goes through the middle point?
+        float cross = (b.x - a.x) * (d.y - a.y) - (b.y - a.y) * (d.x - a.x);
+        bool ccw = cross > 0f;
+        float sweep = aEnd - a0;
+
+        if (ccw)
+        {
+            while (sweep <= 0f) sweep += Mathf.PI * 2f;
+        }
+        else
+        {
+            while (sweep >= 0f) sweep -= Mathf.PI * 2f;
+        }
+
+        int n = Mathf.Max(4, Mathf.CeilToInt(Mathf.Abs(sweep) * radius / Step));
+
+        for (int i = 0; i <= n; i++)
+        {
+            float ang = a0 + sweep * (i / (float)n);
+            r.Add(centre + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * radius);
+        }
+
+        return r;
+    }
+
+    // Bezier curves. Like osu, a point written twice in a row ends one curve
+    // and starts the next, which makes a sharp corner.
+    private static List<Vector2> BezierPoints(List<Vector2> c)
+    {
+        List<Vector2> r = new List<Vector2>();
+        List<Vector2> seg = new List<Vector2>();
+
+        for (int i = 0; i < c.Count; i++)
+        {
+            seg.Add(c[i]);
+
+            bool corner = i + 1 < c.Count && (c[i + 1] - c[i]).sqrMagnitude < 1e-6f;
+
+            if (corner)
+            {
+                if (seg.Count >= 2)
+                    AddBezier(r, seg);
+
+                seg.Clear();
+                seg.Add(c[i]);      // the next curve starts on the corner
+                i++;                // skip the duplicate
+            }
+        }
+
+        if (seg.Count >= 2)
+            AddBezier(r, seg);
+
+        if (r.Count == 0)
+            AddLine(r, c[0], c[c.Count - 1]);
+
+        return r;
+    }
+
+    private static void AddBezier(List<Vector2> into, List<Vector2> p)
+    {
+        float poly = 0f;
+
+        for (int i = 1; i < p.Count; i++)
+            poly += Vector2.Distance(p[i - 1], p[i]);
+
+        int n = Mathf.Max(4, Mathf.CeilToInt(poly / Step));
+        Vector2[] tmp = new Vector2[p.Count];
+
+        for (int i = 0; i <= n; i++)
+        {
+            float u = i / (float)n;
+
+            for (int k = 0; k < p.Count; k++)
+                tmp[k] = p[k];
+
+            for (int level = p.Count - 1; level > 0; level--)
+                for (int k = 0; k < level; k++)
+                    tmp[k] = Vector2.Lerp(tmp[k], tmp[k + 1], u);
+
+            into.Add(tmp[0]);
+        }
+    }
+
+    // Catmull-Rom: a smooth curve through every point.
+    private static List<Vector2> CatmullPoints(List<Vector2> c)
+    {
+        List<Vector2> r = new List<Vector2>();
+
+        for (int i = 0; i < c.Count - 1; i++)
+        {
+            Vector2 p0 = c[Mathf.Max(i - 1, 0)];
+            Vector2 p1 = c[i];
+            Vector2 p2 = c[i + 1];
+            Vector2 p3 = c[Mathf.Min(i + 2, c.Count - 1)];
+
+            int n = Mathf.Max(4, Mathf.CeilToInt(Vector2.Distance(p1, p2) / Step));
+
+            for (int k = 0; k <= n; k++)
+            {
+                float u = k / (float)n, u2 = u * u, u3 = u2 * u;
+
+                r.Add(0.5f * ((2f * p1) + (-p0 + p2) * u +
+                              (2f * p0 - 5f * p1 + 4f * p2 - p3) * u2 +
+                              (-p0 + 3f * p1 - 3f * p2 + p3) * u3));
+            }
+        }
+
+        return r;
+    }
+
+    // Evenly spaced samples along the curve, so distance = index * Step.
+    private void Resample(List<Vector2> dense)
+    {
+        track = new List<Vector2>();
+        List<float> cl = new List<float>();
+
+        float total = 0f;
+        List<float> acc = new List<float> { 0f };
+
+        for (int i = 1; i < dense.Count; i++)
+        {
+            total += Vector2.Distance(dense[i - 1], dense[i]);
+            acc.Add(total);
+        }
+
+        length = Mathf.Max(total, 0.2f);
+
+        int n = Mathf.Max(2, Mathf.CeilToInt(length / Step));
+        int seg = 1;
+
+        for (int i = 0; i <= n; i++)
+        {
+            float d = Mathf.Min(length, i * (length / n));
+
+            while (seg < acc.Count - 1 && acc[seg] < d)
+                seg++;
+
+            float span = Mathf.Max(1e-5f, acc[seg] - acc[seg - 1]);
+            float k = Mathf.Clamp01((d - acc[seg - 1]) / span);
+
+            track.Add(Vector2.Lerp(dense[seg - 1], dense[seg], k));
+            cl.Add(d);
+        }
+
+        cum = cl.ToArray();
+    }
+
+    // Position and direction a given distance along one span.
+    private Vector2 PointAt(float d, out Vector2 dir)
+    {
+        d = Mathf.Clamp(d, 0f, length);
+
+        float f = d / length * (track.Count - 1);
+        int i = Mathf.Clamp(Mathf.FloorToInt(f), 0, track.Count - 2);
+        float k = f - i;
+
+        dir = (track[i + 1] - track[i]).normalized;
+        return Vector2.Lerp(track[i], track[i + 1], k);
+    }
+
+    // Distance along the whole slider -> position on the track, going back
+    // and forth for repeats.
+    private Vector2 BallAt(float travelled, out Vector2 dir, out int span, out float local)
+    {
+        span = Mathf.Clamp(Mathf.FloorToInt(travelled / length), 0, spans - 1);
+        float inSpan = Mathf.Clamp(travelled - span * length, 0f, length);
+        bool back = span % 2 == 1;
+        local = back ? length - inSpan : inSpan;
+
+        Vector2 p = PointAt(local, out dir);
+
+        if (back)
+            dir = -dir;
+
+        return p;
+    }
+
+    // --------------------------------------------------------------- sprites
+
+    private static Vector3 Snap(Vector2 p)
+    {
+        return new Vector3(Mathf.Round(p.x * PPU) / PPU, Mathf.Round(p.y * PPU) / PPU, 0f);
+    }
+
+    private Sprite MakeSprite(int w, int h, Func<int, int, Color32> pixel, float ppu)
+    {
+        Color32[] px = new Color32[w * h];
+
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                px[y * w + x] = pixel(x, y);        // y = 0 is the bottom row
+
+        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Point;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.SetPixels32(px);
+        tex.Apply();
+        assets.Add(tex);
+
+        Sprite sp = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), ppu);
+        assets.Add(sp);
+        return sp;
+    }
+
+    private void BuildSprites()
+    {
+        plusSprite = MakeSprite(3, 3, delegate (int x, int y)
+        {
+            bool on = x == 1 || y == 1;
+            return on ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 0);
+        }, PPU);
+
+        dotSprite = MakeSprite(2, 2, delegate (int x, int y)
+        {
+            return new Color32(255, 255, 255, 255);
+        }, PPU);
+
+        ringSprite = MakeSprite(48, 48, delegate (int x, int y)
+        {
+            float dx = x - 23.5f, dy = y - 23.5f;
+            float d = Mathf.Sqrt(dx * dx + dy * dy);
+            return (d <= 23.6f && d >= 21.0f) ? new Color32(255, 255, 255, 255)
+                                               : new Color32(0, 0, 0, 0);
+        }, PPU);
+
+        // A right-pointing arrow head, 9 x 9 pixels.
+        chevronSprite = MakeSprite(9, 9, delegate (int x, int y)
+        {
+            int dy = Mathf.Abs(y - 4);
+            bool on = (x == 6 - dy || x == 5 - dy) && dy <= 4 && x >= 0 && x <= 8;
+            return on ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 0);
+        }, PPU);
+    }
+
+    private Sprite LoadOrb()
+    {
+        string n;
+
+        switch (s.color)
+        {
+            case OffbeatAttackColor.Red: n = "orb_red"; break;
+            case OffbeatAttackColor.Blue: n = "orb_blue"; break;
+            case OffbeatAttackColor.Yellow: n = "orb_yellow"; break;
+            default: n = "orb_green"; break;
+        }
+
+        return Resources.Load<Sprite>("Attacks/" + n);
+    }
+
+    private SpriteRenderer AddRenderer(string name, Sprite sprite, int order, Vector2 pos,
+                                       float scale, Color c, bool fades)
+    {
+        GameObject g = new GameObject(name);
+        g.transform.SetParent(transform, false);
+        g.transform.position = Snap(pos);
+        g.transform.localScale = new Vector3(scale, scale, 1f);
+
+        SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.color = c;
+        sr.sortingOrder = order;
+        sr.maskInteraction = maskInside ? SpriteMaskInteraction.VisibleInsideMask
+                                        : SpriteMaskInteraction.None;
+
+        if (sprite != null && sprite.texture != null)
+            OffbeatAttackSkin.AssignMaterial(
+                sr, sprite.texture, "sl_" + sprite.texture.GetHashCode());
+
+        if (fades)
+        {
+            fadeList.Add(sr);
+            fadeBase.Add(c.a);
+        }
+
+        return sr;
+    }
+
+    // ---------------------------------------------------------------- visuals
+
+    private void BuildVisuals()
+    {
+        // Track body: stamped discs along the path (a white edge, then a dark
+        // tinted middle), in one texture.
+        float pad = ballRadius + 3f / PPU;
+        Vector2 min = track[0], max = track[0];
+
+        foreach (Vector2 p in track)
+        {
+            min = Vector2.Min(min, p);
+            max = Vector2.Max(max, p);
+        }
+
+        float ox = Mathf.Floor((min.x - pad) * PPU) / PPU;
+        float oy = Mathf.Floor((min.y - pad) * PPU) / PPU;
+        int w = Mathf.CeilToInt((max.x + pad - ox) * PPU) + 1;
+        int h = Mathf.CeilToInt((max.y + pad - oy) * PPU) + 1;
+
+        w = Mathf.Min(w, 1024);
+        h = Mathf.Min(h, 1024);
+
+        Color32[] px = new Color32[w * h];
+        int rOut = Mathf.Max(3, Mathf.RoundToInt(ballRadius * PPU));
+        int rIn = Mathf.Max(1, rOut - 2);
+
+        Color32 edge = new Color32(255, 255, 255, 255);
+        Color32 fill = new Color32(
+            (byte)(14 + colour.r * 38), (byte)(14 + colour.g * 38),
+            (byte)(18 + colour.b * 38), 235);
+
+        // Two passes so the edge never covers the middle of a crossing.
+        for (int pass = 0; pass < 2; pass++)
+        {
+            int r = pass == 0 ? rOut : rIn;
+            Color32 c = pass == 0 ? edge : fill;
+
+            foreach (Vector2 p in track)
+            {
+                int cx = Mathf.RoundToInt((p.x - ox) * PPU);
+                int cy = Mathf.RoundToInt((p.y - oy) * PPU);
+
+                for (int y = -r; y <= r; y++)
+                {
+                    int yy = cy + y;
+                    if (yy < 0 || yy >= h) continue;
+
+                    for (int x = -r; x <= r; x++)
+                    {
+                        int xx = cx + x;
+                        if (xx < 0 || xx >= w) continue;
+                        if (x * x + y * y > r * r) continue;
+
+                        px[yy * w + xx] = c;
+                    }
+                }
+            }
+        }
+
+        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Point;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.SetPixels32(px);
+        tex.Apply();
+        assets.Add(tex);
+
+        Sprite body = Sprite.Create(tex, new Rect(0, 0, w, h), Vector2.zero, PPU);
+        assets.Add(body);
+
+        GameObject bodyObject = new GameObject("Slider Body");
+        bodyObject.transform.SetParent(transform, false);
+        bodyObject.transform.position = new Vector3(ox, oy, 0f);
+
+        SpriteRenderer bodySr = bodyObject.AddComponent<SpriteRenderer>();
+        bodySr.sprite = body;
+        bodySr.sortingOrder = -7;
+        bodySr.maskInteraction = maskInside ? SpriteMaskInteraction.VisibleInsideMask
+                                            : SpriteMaskInteraction.None;
+        OffbeatAttackSkin.AssignMaterial(bodySr, tex, "sl_" + tex.GetHashCode());
+        fadeList.Add(bodySr);
+        fadeBase.Add(1f);
+
+        Sprite orb = LoadOrb();
+        float orbScale = orb != null ? diameter / orb.bounds.size.x : 1f;
+        float ringNatural = ringSprite.bounds.size.x;
+
+        Vector2 start = track[0];
+        Vector2 end = track[track.Count - 1];
+
+        // Ticks along the track.
+        int tickCount = Mathf.FloorToInt((length - 0.35f) / TickSpacing);
+
+        for (int i = 1; i <= tickCount; i++)
+        {
+            Tick tk = new Tick();
+            tk.dist = i * TickSpacing;
+            Vector2 d;
+            Vector2 tp = PointAt(tk.dist, out d);
+            tk.sr = AddRenderer("Tick", dotSprite, -6, tp, 1f, Color.white, true);
+            ticks.Add(tk);
+        }
+
+        // The far end of the track, and arrows where the ball turns round.
+        endCapSr = AddRenderer("End", orb, -5, end, orbScale,
+                               new Color(1f, 1f, 1f, 0.35f), true);
+
+        if (spans > 1)
+        {
+            Vector2 dEnd;
+            PointAt(length, out dEnd);
+            endArrowSr = AddRenderer("End Arrow", chevronSprite, -4, end, 2f,
+                                     Color.white, true);
+            endArrowSr.transform.rotation = Quaternion.Euler(
+                0f, 0f, Mathf.Atan2(-dEnd.y, -dEnd.x) * Mathf.Rad2Deg);
+
+            if (spans > 2)
+            {
+                Vector2 dStart;
+                PointAt(0f, out dStart);
+                startArrowSr = AddRenderer("Start Arrow", chevronSprite, -2, start, 2f,
+                                           Color.white, true);
+                startArrowSr.transform.rotation = Quaternion.Euler(
+                    0f, 0f, Mathf.Atan2(dStart.y, dStart.x) * Mathf.Rad2Deg);
+            }
+        }
+
+        // First circle, closing ring, ball and follow circle.
+        headSr = AddRenderer("Head", orb, -3, start, orbScale,
+                             new Color(1f, 1f, 1f, 0.9f), true);
+
+        ringSr = AddRenderer("Approach Ring", ringSprite, -1, start,
+                             diameter * 2.6f / ringNatural, Color.white, true);
+
+        ballSr = AddRenderer("Ball", orb, -2, start, orbScale * 0.9f,
+                             new Color(1f, 1f, 1f, 1f), true);
+        ballSr.enabled = false;
+
+        followSr = AddRenderer("Follow Circle", ringSprite, -1, start,
+                               followRadius * 2f / ringNatural, new Color(1f, 1f, 1f, 0.6f), true);
+        followSr.enabled = false;
+    }
+
+    // ------------------------------------------------------------------ update
+
+    void Update()
+    {
+        float dt = Mathf.Min(Time.deltaTime, 0.05f);
+        t += dt;
+
+        UpdateSparks(dt);
+
+        if (state == State.Fading)
+        {
+            fadeT += dt;
+            float k = Mathf.Clamp01(fadeT / 0.3f);
+
+            for (int i = 0; i < fadeList.Count; i++)
+            {
+                if (fadeList[i] == null) continue;
+
+                Color c = fadeList[i].color;
+                c.a = fadeBase[i] * (1f - k);
+                fadeList[i].color = c;
+            }
+
+            if (k >= 1f && sparks.Count == 0)
+                Destroy(gameObject);
+
+            return;
+        }
+
+        if (state == State.Approach)
+        {
+            UpdateApproach();
+            return;
+        }
+
+        UpdateSliding(dt);
+    }
+
+    private void UpdateApproach()
+    {
+        float k = Mathf.Clamp01(t / approach);
+        float mult = Mathf.Lerp(2.6f, 1f, k);
+        ringSr.transform.localScale = Vector3.one * (diameter * mult / ringSprite.bounds.size.x);
+
+        // Blink in the last moments, like the other orbs.
+        float left = approach - t;
+
+        if (left < 0.3f && headSr != null)
+        {
+            Color c = headSr.color;
+            c.a = (Mathf.FloorToInt(left * 14f) % 2 == 0) ? 0.9f : 0.35f;
+            headSr.color = c;
+        }
+
+        if (t < approach)
+            return;
+
+        bool hit = player != null &&
+                   Vector2.Distance(player.position, track[0]) <= headRadius;
+
+        if (hit)
+        {
+            if (onHeadHit != null) onHeadHit();
+
+            Burst(track[0], 12, 3f);
+            headSr.color = new Color(1f, 1f, 1f, 0.45f);
+            ringSr.enabled = false;
+            ballSr.enabled = true;
+            followSr.enabled = true;
+            state = State.Sliding;
+        }
+        else
+        {
+            Strike();
+            Burst(track[0], 5, 2f);
+            broken = true;
+            BeginFade();
+        }
+    }
+
+    private void UpdateSliding(float dt)
+    {
+        float travelled = speed * (t - approach);
+        float total = length * spans;
+
+        if (travelled >= total)
+        {
+            Vector2 d; int sp; float lc;
+            Vector2 endPos = BallAt(total, out d, out sp, out lc);
+
+            if (!broken)
+            {
+                finishedWell = true;
+                OffbeatScore.Success();
+                Burst(endPos, 18, 4.5f);
+            }
+
+            BeginFade();
+            return;
+        }
+
+        Vector2 dir; int span; float local;
+        Vector2 ball = BallAt(travelled, out dir, out span, out local);
+
+        UpdateVisuals(travelled);
+
+        if (broken || player == null)
+            return;
+
+        bool inside = Vector2.Distance(player.position, ball) <= followRadius;
+
+        if (inside)
+            offTime = 0f;
+        else
+            offTime += dt;
+
+        if (offTime > LeaveGrace)
+        {
+            broken = true;
+            Strike();
+            Burst(ball, 6, 2.5f);
+            ballSr.color = new Color(0.5f, 0.5f, 0.5f, 0.8f);
+            followSr.enabled = false;
+            BeginFade();
+        }
+    }
+
+    private void UpdateVisuals(float travelled)
+    {
+        if (state != State.Sliding || ballSr == null)
+            return;
+
+        Vector2 dir; int span; float local;
+        Vector2 ball = BallAt(travelled, out dir, out span, out local);
+
+        ballSr.transform.position = Snap(ball);
+        followSr.transform.position = Snap(ball);
+
+        bool inside = player != null &&
+                      Vector2.Distance(player.position, ball) <= followRadius;
+
+        followSr.color = inside
+            ? new Color(1f, 1f, 1f, 0.75f)
+            : new Color(1f, 0.15f, 0.15f, 0.5f + 0.4f * Mathf.Abs(Mathf.Sin(Time.time * 18f)));
+
+        // New span: all the ticks come back.
+        if (span != lastSpan)
+        {
+            lastSpan = span;
+
+            foreach (Tick tk in ticks)
+                if (tk.sr != null)
+                    tk.sr.enabled = true;
+        }
+
+        // Ticks the ball has passed in this span disappear (with a little pop).
+        for (int i = 0; i < ticks.Count; i++)
+        {
+            Tick tk = ticks[i];
+            if (tk.sr == null || !tk.sr.enabled) continue;
+
+            bool back = span % 2 == 1;
+            bool passed = back ? tk.dist >= local : tk.dist <= local;
+
+            if (passed)
+            {
+                tk.sr.enabled = false;
+                Burst(tk.sr.transform.position, 3, 1.4f);
+            }
+        }
+
+        // The turn-round arrows show only while the ball still has to turn there.
+        if (endArrowSr != null)
+        {
+            int k = span % 2 == 0 ? span : span + 1;
+            endArrowSr.enabled = k < spans - 1;
+        }
+
+        if (startArrowSr != null)
+        {
+            int k = span % 2 == 1 ? span : span + 1;
+            startArrowSr.enabled = k < spans - 1;
+        }
+    }
+
+    private int lastSpan = -1;
+
+    private void Strike()
+    {
+        if (health != null && !health.IsDead)
+            health.TakeDamage(1);
+    }
+
+    private void BeginFade()
+    {
+        state = State.Fading;
+        fadeT = 0f;
+        ringSr.enabled = false;
+        followSr.enabled = false;
+    }
+
+    // ----------------------------------------------------------------- sparks
+
+    private void Burst(Vector2 centre, int count, float speedMax)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            float a = UnityEngine.Random.value * Mathf.PI * 2f;
+            float sp = UnityEngine.Random.Range(speedMax * 0.4f, speedMax);
+
+            Spark k = new Spark();
+            GameObject g = new GameObject("Slider Spark");
+            g.transform.SetParent(transform, false);
+            g.transform.localScale = new Vector3(2f, 2f, 1f);
+
+            k.tr = g.transform;
+            k.sr = g.AddComponent<SpriteRenderer>();
+            k.sr.sprite = plusSprite;
+            k.sr.sortingOrder = -1;
+            k.sr.maskInteraction = maskInside ? SpriteMaskInteraction.VisibleInsideMask
+                                              : SpriteMaskInteraction.None;
+            OffbeatAttackSkin.AssignMaterial(
+                k.sr, plusSprite.texture, "sl_" + plusSprite.texture.GetHashCode());
+
+            int pick = i % 3;
+            k.colour = pick == 0 ? Color.white
+                     : (pick == 1 ? colour : new Color(1f, 0.1f, 0.72f));
+            k.sr.color = k.colour;
+            k.pos = centre;
+            k.vel = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * sp;
+            k.life = k.maxLife = UnityEngine.Random.Range(0.3f, 0.55f);
+            k.tr.position = Snap(k.pos);
+            sparks.Add(k);
+        }
+    }
+
+    private void UpdateSparks(float dt)
+    {
+        for (int i = sparks.Count - 1; i >= 0; i--)
+        {
+            Spark k = sparks[i];
+            k.life -= dt;
+
+            if (k.life <= 0f)
+            {
+                Destroy(k.tr.gameObject);
+                sparks.RemoveAt(i);
+                continue;
+            }
+
+            k.pos += k.vel * dt;
+            k.vel *= 1f - 2.5f * dt;
+            k.tr.position = Snap(k.pos);
+
+            Color c = k.colour;
+            c.a = Mathf.Clamp01(k.life / k.maxLife * 2f);
+            k.sr.color = c;
+        }
+    }
+
+    void OnDestroy()
+    {
+        foreach (UnityEngine.Object o in assets)
+            if (o != null)
+                Destroy(o);
+    }
+}

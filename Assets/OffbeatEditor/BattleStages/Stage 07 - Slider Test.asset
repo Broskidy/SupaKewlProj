@@ -1,0 +1,336 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fe4e38b8c9726b4584960c16c9313a3, type: 3}
+  m_Name: Stage 07 - Slider Test
+  m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
+  stageName: Slider Test
+  stageLength: 41.8
+  playerColours: 0
+  musicResource: Music/OffbeatTheme
+  musicOffset: 0
+  arenaBlackoutSeconds: 0.25
+  ddrLanePitch: 1.2
+  ddrArrowSize: 1.0417
+  ddrTopInset: 0.75
+  arenaChanges: []
+  attacks:
+  - attackName: Straight
+    attackType: 5
+    startTime: 2.4512
+    duration: 2.643
+    movementStartDelay: 1
+    position: {x: -4.0000, y: -2.0000}
+    size: {x: 1.5, y: 1.5}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 3.5
+    path: []
+    straightPath:
+    - {x: 0.0000, y: 0.0000}
+    - {x: 4.0000, y: 0.0000}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 0.75
+    colourSeconds: 0
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: Arc
+    attackType: 5
+    startTime: 4.7411
+    duration: 3.294
+    movementStartDelay: 1
+    position: {x: -1.0000, y: 1.0000}
+    size: {x: 1.5, y: 1.5}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 3.5
+    path: []
+    straightPath:
+    - {x: 0.0000, y: 0.0000}
+    - {x: 2.5000, y: 1.4000}
+    - {x: 5.0000, y: -0.4000}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 0.75
+    colourSeconds: 0
+    color: 3
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 1
+    sliderRepeats: 0
+  - attackName: Smooth S
+    attackType: 5
+    startTime: 7.6038
+    duration: 3.615
+    movementStartDelay: 1
+    position: {x: 3.5000, y: -2.3000}
+    size: {x: 1.5, y: 1.5}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 3.5
+    path: []
+    straightPath:
+    - {x: 0.0000, y: 0.0000}
+    - {x: -2.3000, y: 2.0000}
+    - {x: -4.7000, y: -0.7000}
+    - {x: -7.0000, y: 1.3000}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 0.75
+    colourSeconds: 0
+    color: 4
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 2
+    sliderRepeats: 0
+  - attackName: Sharp corner
+    attackType: 5
+    startTime: 11.0396
+    duration: 3.581
+    movementStartDelay: 1
+    position: {x: -4.0000, y: 2.2000}
+    size: {x: 1.5, y: 1.5}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 3.5
+    path: []
+    straightPath:
+    - {x: 0.0000, y: 0.0000}
+    - {x: 2.0000, y: -1.8000}
+    - {x: 2.0000, y: -1.8000}
+    - {x: 4.0000, y: 0.2000}
+    - {x: 6.0000, y: -1.8000}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 0.75
+    colourSeconds: 0
+    color: 2
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 2
+    sliderRepeats: 0
+  - attackName: Catmull
+    attackType: 5
+    startTime: 14.1888
+    duration: 4.287
+    movementStartDelay: 1
+    position: {x: 1.0000, y: -1.8000}
+    size: {x: 1.5, y: 1.5}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 3.5
+    path: []
+    straightPath:
+    - {x: 0.0000, y: 0.0000}
+    - {x: 2.2000, y: 1.2000}
+    - {x: 2.6000, y: 3.4000}
+    - {x: 0.4000, y: 4.2000}
+    - {x: -1.6000, y: 2.8000}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 0.75
+    colourSeconds: 0
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 3
+    sliderRepeats: 0
+  - attackName: Zigzag
+    attackType: 5
+    startTime: 18.4838
+    duration: 3.655
+    movementStartDelay: 1
+    position: {x: -4.0000, y: -2.0000}
+    size: {x: 1.5, y: 1.5}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 3.5
+    path: []
+    straightPath:
+    - {x: 0.0000, y: 0.0000}
+    - {x: 2.0000, y: 2.0000}
+    - {x: 0.0000, y: 3.6000}
+    - {x: 2.0000, y: 4.4000}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 0.75
+    colourSeconds: 0
+    color: 3
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+  - attackName: Arc and back
+    attackType: 5
+    startTime: 21.6305
+    duration: 5.449
+    movementStartDelay: 1
+    position: {x: 0.0000, y: 2.2000}
+    size: {x: 1.5, y: 1.5}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 3.5
+    path: []
+    straightPath:
+    - {x: 0.0000, y: 0.0000}
+    - {x: 2.2000, y: -2.2000}
+    - {x: 0.0000, y: -4.4000}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 0.75
+    colourSeconds: 0
+    color: 4
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 1
+    sliderRepeats: 1
+  - attackName: Back and forth
+    attackType: 5
+    startTime: 27.0665
+    duration: 7.500
+    movementStartDelay: 1
+    position: {x: -3.5000, y: 0.0000}
+    size: {x: 1.5, y: 1.5}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 3.5
+    path: []
+    straightPath:
+    - {x: 0.0000, y: 0.0000}
+    - {x: 7.0000, y: 0.0000}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 0.75
+    colourSeconds: 0
+    color: 2
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 2
+  - attackName: Long S
+    attackType: 5
+    startTime: 35.6506
+    duration: 4.623
+    movementStartDelay: 1
+    position: {x: -4.5000, y: -2.2000}
+    size: {x: 1.5, y: 1.5}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 3.5
+    path: []
+    straightPath:
+    - {x: 0.0000, y: 0.0000}
+    - {x: 2.5000, y: 5.0000}
+    - {x: 6.5000, y: -0.6000}
+    - {x: 9.0000, y: 4.4000}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 0.75
+    colourSeconds: 0
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 2
+    sliderRepeats: 0

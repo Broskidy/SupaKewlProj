@@ -880,6 +880,35 @@ public class OffbeatStagePlayer : MonoBehaviour
                 Destroy(ts[i].gameObject);
     }
 
+    // Osu sliders run themselves (see OffbeatSlider).
+    private void SpawnSlider(OffbeatAttack settings, float lateSeconds)
+    {
+        OffbeatAttack captured = settings;
+
+        OffbeatSlider slider = OffbeatSlider.Create(
+            settings, lateSeconds, player, GetPlayerHealth(),
+            !settings.visibleOutsideArena,
+            delegate ()
+            {
+                // Landing the first circle of a red or blue slider gives
+                // the player that colour, like a normal circle.
+                if (stage != null && stage.playerColours)
+                {
+                    PlayerPaint paint = PaintOf(captured.color);
+
+                    if (paint != PlayerPaint.Purple)
+                    {
+                        PlayerColour colour = GetPlayerColour();
+
+                        if (colour != null)
+                            colour.Absorb(paint, captured.colourSeconds);
+                    }
+                }
+            });
+
+        activeAttacks.Add(slider.gameObject);
+    }
+
     private void SpawnAttack(OffbeatAttack settings, float lateSeconds)
     {
         if (settings.attackType == OffbeatAttackType.GdObstacle)
@@ -900,6 +929,12 @@ public class OffbeatStagePlayer : MonoBehaviour
         if (settings.attackType == OffbeatAttackType.PianoTile)
         {
             SpawnPianoTile(settings);
+            return;
+        }
+
+        if (settings.attackType == OffbeatAttackType.Slider)
+        {
+            SpawnSlider(settings, Mathf.Max(0f, lateSeconds));
             return;
         }
 
