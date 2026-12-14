@@ -50,8 +50,8 @@ public class OffbeatGdMode : MonoBehaviour
     // The ship picture is taller than the player's hitbox, so the ship
     // stops this far from the floor and ceiling to keep the picture inside.
     public const float ShipPad = 13f / 48f - 0.15f;   // half the ship picture's height minus half the player box
-    public const float ShipHalfW = 0.2f;              // half the ship's solid box width (a bit narrower than the picture)
-    public const float ShipHalfH = 13f / 48f;         // half the ship picture's height (solid box)
+    public const float ShipHalfW = 0.15f;              // half the ship's solid box width (a bit narrower than the picture)
+    public const float ShipHalfH = 0.2f;         // half the ship picture's height (solid box)
     public const float ShipHazardHalf = 0.09f;        // spikes only hurt in this small centre box
 
     public const float PortalW = 23f / 48f;
@@ -967,7 +967,7 @@ public class OffbeatGdMode : MonoBehaviour
     // The hitbox uses the same angle, so what you see is what touches.
     private int ShipBucket()
     {
-        float ang = Mathf.Clamp(Mathf.Atan2(vy / shipVerticalScale, scrollSpeed) * Mathf.Rad2Deg, -60f, 60f);
+        float ang = Mathf.Clamp(Mathf.Atan2(vy, scrollSpeed) * Mathf.Rad2Deg, -60f, 60f);
         return Mathf.FloorToInt(ang / 5f + 0.5f);       // -12 .. 12
     }
 

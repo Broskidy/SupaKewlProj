@@ -32,8 +32,8 @@ SHIP_SC = 0.6                        # shipVerticalScale
 SHIP_RISE, SHIP_FALL = 16.0 * _K * SHIP_SC, 12.8 * _K * SHIP_SC
 SHIP_A = 46.0 * _K * _K / (32 / 48) * SHIP_SC
 SHIP_PAD = 13 / 48 - 0.15
-SHIP_HALF_W = 0.2
-SHIP_HALF_H = 13 / 48
+SHIP_HALF_W = 0.15
+SHIP_HALF_H = 0.2
 SHIP_HAZ = 0.09
 PORTAL_W, PORTAL_H = 23 / 48, 76 / 48
 LAND_TOL, HIT_INSET, MIN_PIX, ORB_BUF = 0.06, 0.04, 4, 0.08
@@ -148,7 +148,7 @@ def ship_shape():
 
 
 def ship_bucket(vy):
-    ang = max(-60.0, min(60.0, math.degrees(math.atan2(vy / SHIP_SC, SPEED))))
+    ang = max(-60.0, min(60.0, math.degrees(math.atan2(vy, SPEED))))
     return math.floor(ang / 5 + 0.5)
 
 
