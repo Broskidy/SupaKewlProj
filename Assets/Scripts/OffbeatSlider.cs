@@ -956,9 +956,7 @@ public class OffbeatSlider : MonoBehaviour
             OffbeatAttackSkin.AssignMaterial(
                 k.sr, plusSprite.texture, "sl_" + plusSprite.texture.GetHashCode());
 
-            int pick = i % 3;
-            k.colour = pick == 0 ? Color.white
-                     : (pick == 1 ? colour : new Color(1f, 0.1f, 0.72f));
+            k.colour = i % 4 == 0 ? Color.white : colour;
             k.sr.color = k.colour;
             k.pos = centre;
             k.vel = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * sp;

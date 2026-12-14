@@ -135,16 +135,25 @@ public class OffbeatOrbShrink : MonoBehaviour
             Vector2 vel = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(0.4f, 1.2f)
                           + new Vector2(0f, Random.Range(0.3f, 1.0f));
 
-            int pick = Random.Range(0, 3);
-            Color c = pick == 0 ? Color.white
-                    : (pick == 1 ? new Color(1f, 0.1f, 0.72f)
-                                 : new Color(baseColour.r, baseColour.g, baseColour.b, 1f));
+            // Mostly the orb's own colour, with a few white sparkles.
+            Color c = Random.value < 0.75f ? OrbColour() : Color.white;
 
             OffbeatSparkBit.Spawn(origin, vel, Random.Range(0.35f, 0.6f), c,
                                   Random.value < 0.5f ? 1f : 2f,
                                   sr.sortingOrder + 1,
                                   sr.maskInteraction == SpriteMaskInteraction.VisibleInsideMask);
         }
+    }
+
+    // The colour of the orb picture (green, red, blue or yellow).
+    private Color OrbColour()
+    {
+        string n = sr != null && sr.sprite != null ? sr.sprite.name : "";
+
+        if (n.Contains("red")) return new Color(0.95f, 0.12f, 0.18f);
+        if (n.Contains("blue")) return new Color(0.2f, 0.4f, 1f);
+        if (n.Contains("yellow")) return new Color(1f, 0.85f, 0.15f);
+        return new Color(0.04f, 0.9f, 0.2f);
     }
 
     // The ring's width = mult x the orb's width (the parent's scale
