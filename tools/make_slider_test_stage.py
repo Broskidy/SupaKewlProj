@@ -127,36 +127,58 @@ SLIDERS = [
 ]
 
 
+# Orbs mixed in between the sliders: ('orb', x, y, colour)
+ORB_TIME = 1.5
+ORB_R = 1.0
+ORBS_AFTER = {
+    'Straight': [('orb', 3.0, -1.0, 'Yellow'), ('orb', -3.0, 1.8, 'Green')],
+    'Arc': [('orb', -3.2, -1.8, 'Red')],
+    'Sharp corner': [('orb', 4.0, -2.0, 'Blue')],
+    'Zigzag': [('orb', 3.2, 1.0, 'Green'), ('orb', 0.0, -2.0, 'Yellow')],
+    'Back and forth': [('orb', 0.0, 2.0, 'Red'), ('orb', -4.0, -2.0, 'Blue')],
+}
+
+
 def build():
     out = []
     t_free = m.T(16)             # nothing can be needed before this
     prev_end = None
     prev_time = t_free
+
+    def place(first_pos, reach, floor_time):
+        """Earliest beat the player can be at first_pos after the previous thing."""
+        need = prev_time
+        if prev_end is not None:
+            need = prev_time + max(0.0, dist(prev_end, first_pos) - reach) / (PLAYER_SPEED * SAFE) + REACT
+        step = 0
+        while m.T(step) < max(need, floor_time):
+            step += 1
+        while step % 2: step += 1
+        return m.T(step)
+
     for name, shape, pts, reps, colour in SLIDERS:
         dense, L = track(SHAPES[shape], pts)
         total = L * (reps + 1) / BALL_SPEED
-        # inside the arena?
         for p in dense:
             assert ARENA[0] <= p[0] <= ARENA[1] and ARENA[2] <= p[1] <= ARENA[3], (name, p)
-        # earliest hit time: the player must get from the previous end to this head
-        need = prev_time
-        if prev_end is not None:
-            need = prev_time + dist(prev_end, dense[0]) / (PLAYER_SPEED * SAFE) + REACT
-        step = 0
-        while m.T(step) < max(need, t_free + APPROACH):
-            step += 1
-        # end on a 4th step (a beat)
-        while step % 2: step += 1
-        hit = m.T(step)
+        hit = place(dense[0], 0.6, t_free + APPROACH)
         end_pos = dense[-1] if reps % 2 == 0 else dense[0]
-        out.append(dict(name=name, shape=shape, pts=pts, reps=reps, colour=colour,
+        out.append(dict(kind='slider', name=name, shape=shape, pts=pts, reps=reps, colour=colour,
                         hit=hit, start=hit - APPROACH, end=hit + total, length=L, dense=dense,
                         end_pos=end_pos))
         prev_end = end_pos; prev_time = hit + total
+
+        for k, (_, ox, oy, ocol) in enumerate(ORBS_AFTER.get(name, [])):
+            assert ARENA[0] <= ox <= ARENA[1] and ARENA[2] <= oy <= ARENA[3], (name, ox, oy)
+            ohit = place((ox, oy), ORB_R * 0.8, prev_time)
+            out.append(dict(kind='orb', name='%s orb %d' % (name, k + 1), x=ox, y=oy, colour=ocol,
+                            hit=ohit, start=ohit - ORB_TIME, end=ohit, dense=[(ox, oy)], end_pos=(ox, oy)))
+            prev_end = (ox, oy); prev_time = ohit
     return out
 
 
-def preview(sliders):
+def preview(items):
+    sliders = [i for i in items if i['kind'] == 'slider']
     S = 60
     W, H = int(12 * S), int(7 * S)
     cols = 3
@@ -213,6 +235,39 @@ YAML_ATTACK = '''  - attackName: %(name)s
     sliderRepeats: %(reps)d'''
 
 
+YAML_ORB = '''  - attackName: %(name)s
+    attackType: 1
+    startTime: %(start).4f
+    duration: %(dur)g
+    movementStartDelay: 0
+    position: {x: %(x).4f, y: %(y).4f}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: %(colour)d
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0'''
+
+
 def write(sliders):
     ref = open(REF).read()
     script = [l for l in ref.splitlines() if 'm_Script' in l][0].split('guid: ')[1].split(',')[0]
@@ -245,6 +300,10 @@ MonoBehaviour:
 ''' % (script, length)
     body = []
     for s in sliders:
+        if s['kind'] == 'orb':
+            body.append(YAML_ORB % dict(name=s['name'], start=s['start'], dur=ORB_TIME, x=s['x'], y=s['y'],
+                                        colour=COLOURS[s['colour']]))
+            continue
         p0 = s['pts'][0]
         rel = '\n'.join('    - {x: %.4f, y: %.4f}' % (p[0] - p0[0], p[1] - p0[1]) for p in s['pts'])
         body.append(YAML_ATTACK % dict(name=s['name'], start=s['start'], dur=APPROACH + s['end'] - s['hit'] + 0.5,
@@ -262,7 +321,7 @@ MonoBehaviour:
 if __name__ == '__main__':
     sl = build()
     for s in sl:
-        print('%-15s hit %6.2fs  ends %6.2fs  length %.1f u  ball %.1f u/s' % (s['name'], s['hit'], s['end'], s['length'], BALL_SPEED))
+        print('%-22s hit %6.2fs  ends %6.2fs' % (s['name'], s['hit'], s['end']))
     assert BALL_SPEED < PLAYER_SPEED * SAFE, 'ball too fast to follow'
     print('every track is inside the arena, the ball is slower than the player, and each next circle is reachable in time')
     preview(sl)
