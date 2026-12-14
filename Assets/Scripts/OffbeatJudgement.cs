@@ -153,48 +153,6 @@ public class OffbeatJudgement : MonoBehaviour
         bestLabel.sprite = bestLabelSprite;
 
         Free(scoreLabelSprite);
-        Free(scoreNumberSprite);
-        Free(multLabelSprite);
-        Free(multValueSprite);
-        Free(bestLabelSprite);
-        Free(bestNumberSprite);
-
-        foreach (Popup p in popups)
-            if (p.go != null) Destroy(p.go);
-    }
-
-    private static void Free(Sprite s)
-    {
-        if (s == null) return;
-        Destroy(s.texture);
-        Destroy(s);
-    }
-
-    // Puts SCORE below the combo, in the space to the right of the arena.
-    public void Place(Vector2 arenaMin, Vector2 arenaMax)
-    {
-        float rightEdge = arenaMax.x + 4f;
-        float centreY = (arenaMin.y + arenaMax.y) * 0.5f;
-
-        Camera cam = Camera.main;
-
-        if (cam != null)
-        {
-            rightEdge = cam.transform.position.x + cam.orthographicSize * cam.aspect;
-            centreY = cam.transform.position.y;
-        }
-
-        availableWidth = Mathf.Max(1.2f, rightEdge - arenaMax.x - 0.4f);
-        float centreX = arenaMax.x + 0.2f + availableWidth * 0.5f;
-
-        // The combo's top is the same formula; SCORE sits well below it.
-        float comboTop = Mathf.Min(arenaMax.y - 2.2f, centreY + 1.6f);
-        float y = comboTop - 2.9f;
-
-        scoreLabel.transform.position = new Vector3(centreX, y + 0.25f, 0f);
-        scoreNumber.transform.position = new Vector3(centreX, y - 0.95f, 0f);
-
-        Free(scoreLabelSprite);
         scoreLabelSprite = OffbeatPixelFont.Make(
             "SCORE", White, Shadow, FitScale(5, new[] { 2, 1 }));
         scoreLabel.sprite = scoreLabelSprite;
@@ -347,10 +305,10 @@ public class OffbeatJudgement : MonoBehaviour
             bestDrawn = best;
             beatingDrawn = beating;
             Free(bestNumberSprite);
-            string digits = best.ToString();
+            string bestDigits = best.ToString();
             bestNumberSprite = OffbeatPixelFont.Make(
-                digits, beating ? Pink : White, Shadow,
-                FitScale(digits.Length, new[] { 2, 1 }));
+                bestDigits, beating ? Pink : White, Shadow,
+                FitScale(bestDigits.Length, new[] { 2, 1 }));
             bestNumber.sprite = bestNumberSprite;
         }
     }
