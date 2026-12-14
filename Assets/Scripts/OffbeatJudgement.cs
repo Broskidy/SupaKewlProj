@@ -118,8 +118,8 @@ public class OffbeatJudgement : MonoBehaviour
         float comboTop = Mathf.Min(arenaMax.y - 2.2f, centreY + 1.6f);
         float y = comboTop - 2.9f;
 
-        scoreLabel.transform.position = new Vector3(centreX, y, 0f);
-        scoreNumber.transform.position = new Vector3(centreX, y - 0.6f, 0f);
+        scoreLabel.transform.position = new Vector3(centreX, y + 0.25f, 0f);
+        scoreNumber.transform.position = new Vector3(centreX, y - 0.95f, 0f);
 
         Free(scoreLabelSprite);
         scoreLabelSprite = OffbeatPixelFont.Make(
