@@ -522,7 +522,14 @@ public class OffbeatGdMode : MonoBehaviour
             if (!o.done && !o.scored && o.x + o.w * 0.5f < playerX - half)
             {
                 o.scored = true;
-                OffbeatScore.Success();
+
+                // Blocks, half blocks, spike carpets and pylons are
+                // scenery to get past: they don't add to the combo.
+                bool counts = o.kind == OffbeatGdKind.Spike ||
+                              o.kind == OffbeatGdKind.Gap;
+
+                if (counts)
+                    OffbeatScore.Success();
             }
 
             if (o.x + o.w * 0.5f < arenaMin.x - 0.5f)
