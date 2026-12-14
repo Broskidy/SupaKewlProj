@@ -2,9 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The Piano Tiles board, drawn as pixel art at the same pixel size as the
-// game's sprites (24 pixels per unit): a white board with a faint dither,
-// chunky grey grid lines, and a striped "stand here" row along the bottom.
-// Tiles are chunky pixel blocks with cut corners and a bevel.
+// game's sprites (24 pixels per unit), copied from the Piskel drawing
+// "piano tile offbeat": a pink board with thin white lines between the
+// columns, and black tiles with a white outline and one cut pixel at each
+// corner. A long (hold) tile is one tall black tile with a yellow diamond
+// in its head and a dotted yellow line going up.
 //
 // The stage player shows it when an arena change has "Piano Board" ticked
 // and hides it again at the next arena change.
@@ -15,8 +17,7 @@ public class OffbeatPianoBoard : MonoBehaviour
         Black,
         Landed,
         Missed,
-        Flash,       // the white flash for the first instant after landing
-        BlackHold    // the black head of a long (hold) tile: a yellow diamond in the middle
+        Flash        // the white flash for the first instant after landing
     }
 
     // Pixels per world unit: the same as the sprites.
@@ -25,13 +26,12 @@ public class OffbeatPianoBoard : MonoBehaviour
     // Behind the attacks (which are at -1) and the arena borders.
     private const int PaperOrder = -20;
 
-    // Colours (pixel art, so flat colours and hard edges).
-    private static readonly Color32 PaperWhite = new Color32(255, 255, 255, 255);
-    private static readonly Color32 PaperDither = new Color32(244, 244, 247, 255);
-    private static readonly Color32 StripeGrey = new Color32(226, 226, 232, 255);
-    private static readonly Color32 LineGrey = new Color32(150, 150, 162, 255);
-    private static readonly Color32 EdgeGrey = new Color32(185, 185, 196, 255);
-    private static readonly Color32 HitLine = new Color32(70, 70, 86, 255);
+    // Colours, taken from the drawing.
+    private static readonly Color32 BoardPink = new Color32(220, 107, 224, 255);
+    private static readonly Color32 StripePink = new Color32(228, 130, 232, 255);
+    private static readonly Color32 LineWhite = new Color32(255, 255, 255, 255);
+    private static readonly Color32 TileBlack = new Color32(0, 0, 0, 255);
+    private static readonly Color32 HoldYellow = new Color32(230, 239, 0, 255);
 
     private SpriteRenderer paper;
     private Texture2D paperTexture;
@@ -240,6 +240,7 @@ public class OffbeatPianoBoard : MonoBehaviour
 
         // New board size means new tile sprites.
         tileSprites.Clear();
+        longTiles.Clear();
         sparkSprites.Clear();
         tileW = Mathf.Max(8, Mathf.RoundToInt(ColumnWidth * PixelsPerUnit) - 4);
         tileH = Mathf.Max(8, Mathf.RoundToInt(RowHeight * PixelsPerUnit) - 4);
@@ -269,49 +270,24 @@ public class OffbeatPianoBoard : MonoBehaviour
         {
             for (int x = 0; x < w; x++)
             {
-                Color32 c = PaperWhite;
+                Color32 c = BoardPink;
 
-                if (ty >= bottomRowTop)
-                {
-                    // The bottom row (where tiles land): diagonal stripes.
-                    if (((x + ty) / 3) % 2 == 0)
-                        c = StripeGrey;
-                }
-                else if (((x / 2) + (ty / 2)) % 2 == 0)
-                {
-                    // A faint dither everywhere else.
-                    c = PaperDither;
-                }
+                // The bottom row (where tiles land): faint lighter stripes.
+                if (ty >= bottomRowTop && ((x + ty) / 3) % 2 == 0)
+                    c = StripePink;
 
                 px[(h - 1 - ty) * w + x] = c;
             }
         }
 
-        // Grid: 2 pixel lines between the columns and between the rows.
+        // 1 pixel white lines between the columns and round the edge.
         for (int col = 1; col < columns; col++)
-        {
-            int x = Mathf.RoundToInt(col * w / (float)columns);
-            VLine(px, w, h, x - 1, LineGrey);
-            VLine(px, w, h, x, LineGrey);
-        }
+            VLine(px, w, h, Mathf.RoundToInt(col * w / (float)columns), LineWhite);
 
-        for (int r = 1; r < rows; r++)
-        {
-            int y = Mathf.RoundToInt(r * h / (float)rows);
-            Color32 c = r == rows - 1 ? HitLine : LineGrey;
-            HLine(px, w, h, y - 1, c);
-            HLine(px, w, h, y, c);
-        }
-
-        // Outline round the edge, so the white board doesn't melt into the
-        // white arena border.
-        for (int i = 0; i < 2; i++)
-        {
-            VLine(px, w, h, i, EdgeGrey);
-            VLine(px, w, h, w - 1 - i, EdgeGrey);
-            HLine(px, w, h, i, EdgeGrey);
-            HLine(px, w, h, h - 1 - i, EdgeGrey);
-        }
+        VLine(px, w, h, 0, LineWhite);
+        VLine(px, w, h, w - 1, LineWhite);
+        HLine(px, w, h, 0, LineWhite);
+        HLine(px, w, h, h - 1, LineWhite);
 
         if (paperTexture != null) Destroy(paperTexture);
         if (paperSprite != null) Destroy(paperSprite);
@@ -350,53 +326,24 @@ public class OffbeatPianoBoard : MonoBehaviour
         for (int x = 0; x < w; x++) px[row * w + x] = c;
     }
 
-    // A chunky tile: stepped corners, a 1 pixel outline, a light edge on the
-    // top and left, a dark edge on the bottom and right, scanline stripes
-    // and a little glint.
-    // The body of a long tile, like Music Tiles 2's: the tile fades from pink at
-    // the top down to black where it meets the head, with a thin yellow line
-    // down the middle. `segment` counts up from the head (1 = just above it);
-    // `segments` is how many there are, so the fade runs smoothly across all
-    // of them. One segment is one full row high so they join up.
-    private readonly Dictionary<string, Sprite> holdBodies =
-        new Dictionary<string, Sprite>();
-
-    public Sprite HoldBodySprite(int segment, int segments)
+    // One pixel of a tile: a white outline round a flat fill, with the very
+    // corner pixel cut off. y counts up from the bottom of the sprite.
+    private static Color32 TilePixel(int x, int y, int w, int h, Color32 fill)
     {
-        string key = segment + "/" + segments;
-        Sprite cached;
+        int dx = Mathf.Min(x, w - 1 - x);
+        int dy = Mathf.Min(y, h - 1 - y);
 
-        if (holdBodies.TryGetValue(key, out cached) && cached != null)
-            return cached;
+        if (dx == 0 && dy == 0)
+            return new Color32(0, 0, 0, 0);
 
-        int w = tileW;
-        int h = tileH + 4;
-        Color32[] px = new Color32[w * h];
+        if (dx == 0 || dy == 0)
+            return LineWhite;
 
-        Color32 outline = new Color32(0, 0, 0, 255);
-        Color32 black = new Color32(20, 20, 26, 255);
-        Color32 pink = new Color32(255, 95, 190, 255);
-        Color32 line = new Color32(255, 225, 0, 255);
+        return fill;
+    }
 
-        for (int y = 0; y < h; y++)               // y = 0 is the bottom
-        {
-            // 0 at the head, 1 at the very top of the long tile.
-            float f = ((segment - 1) + (y + 0.5f) / h) / segments;
-            Color32 c = Color32.Lerp(black, pink, f);
-
-            for (int x = 0; x < w; x++)
-            {
-                Color32 pixel = c;
-
-                if (x == 0 || x == w - 1)
-                    pixel = outline;
-                else if (x == w / 2)
-                    pixel = line;
-
-                px[y * w + x] = pixel;
-            }
-        }
-
+    private Sprite MakeSprite(Color32[] px, int w, int h, float pivotY)
+    {
         Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
         tex.filterMode = FilterMode.Point;
         tex.wrapMode = TextureWrapMode.Clamp;
@@ -406,136 +353,77 @@ public class OffbeatPianoBoard : MonoBehaviour
 
         Sprite sprite = Sprite.Create(
             tex, new Rect(0, 0, w, h),
-            new Vector2(0.5f, 0.5f), PixelsPerUnit);
+            new Vector2(0.5f, pivotY), PixelsPerUnit);
         owned.Add(sprite);
-
-        holdBodies[key] = sprite;
         return sprite;
     }
 
     private Sprite MakeTile(TileLook look)
     {
-        Color32 outline, fill, fill2, light, dark, glint;
+        Color32 fill;
 
         switch (look)
         {
-            case TileLook.Landed:
-                outline = new Color32(96, 96, 108, 255);
-                fill = new Color32(168, 168, 178, 255);
-                fill2 = new Color32(176, 176, 186, 255);
-                light = new Color32(214, 214, 222, 255);
-                dark = new Color32(128, 128, 140, 255);
-                glint = new Color32(236, 236, 242, 255);
-                break;
-
-            case TileLook.Flash:
-                outline = new Color32(210, 210, 224, 255);
-                fill = new Color32(255, 255, 255, 255);
-                fill2 = new Color32(246, 246, 252, 255);
-                light = new Color32(255, 255, 255, 255);
-                dark = new Color32(220, 220, 232, 255);
-                glint = new Color32(255, 255, 255, 255);
-                break;
-
-            case TileLook.Missed:
-                outline = new Color32(70, 8, 8, 255);
-                fill = new Color32(200, 28, 28, 255);
-                fill2 = new Color32(214, 40, 40, 255);
-                light = new Color32(255, 120, 120, 255);
-                dark = new Color32(140, 14, 14, 255);
-                glint = new Color32(255, 170, 170, 255);
-                break;
-
-            default:
-                outline = new Color32(0, 0, 0, 255);
-                fill = new Color32(20, 20, 26, 255);
-                fill2 = new Color32(30, 30, 38, 255);
-                light = new Color32(86, 86, 104, 255);
-                dark = new Color32(0, 0, 0, 255);
-                glint = new Color32(150, 150, 172, 255);
-                break;
+            case TileLook.Landed: fill = new Color32(150, 150, 160, 255); break;
+            case TileLook.Flash:  fill = new Color32(255, 255, 255, 255); break;
+            case TileLook.Missed: fill = new Color32(200, 28, 28, 255);   break;
+            default:              fill = TileBlack;                       break;
         }
 
         int w = tileW;
         int h = tileH;
         Color32[] px = new Color32[w * h];
 
-        for (int ty = 0; ty < h; ty++)
-        {
+        for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
-            {
-                int dx = Mathf.Min(x, w - 1 - x);
-                int dy = Mathf.Min(ty, h - 1 - ty);
+                px[y * w + x] = TilePixel(x, y, w, h, fill);
 
-                Color32 c;
+        return MakeSprite(px, w, h, 0.5f);
+    }
 
-                if (dx + dy < 2)
-                {
-                    c = new Color32(0, 0, 0, 0);               // stepped corner
-                }
-                else if (dx == 0 || dy == 0)
-                {
-                    c = outline;
-                }
-                else if (x == 1 || ty == 1)
-                {
-                    c = light;
-                }
-                else if (x == w - 2 || ty == h - 2)
-                {
-                    c = dark;
-                }
-                else
-                {
-                    c = ((ty / 3) % 2 == 0) ? fill : fill2;     // scanlines
-                }
+    // A long (hold) tile of `rows` rows: one tall black tile. The yellow
+    // diamond sits in the head (the bottom row); a dotted line goes up from
+    // it, zigzagging between the two middle columns, and stops 9 pixels short
+    // of the top. The sprite's pivot is the middle of the head, so the tile
+    // is positioned exactly like a normal one.
+    private readonly Dictionary<int, Sprite> longTiles =
+        new Dictionary<int, Sprite>();
 
-                // The glint: two short bars near the top-left.
-                if ((ty == 4 || ty == 5) && x >= 4 && x <= 9)
-                    c = glint;
-                if (ty >= 6 && ty <= 8 && x >= 4 && x <= 5)
-                    c = glint;
+    public Sprite LongTileSprite(int rows)
+    {
+        rows = Mathf.Max(2, rows);
 
-                px[(h - 1 - ty) * w + x] = c;
-            }
-        }
+        Sprite cached;
+        if (longTiles.TryGetValue(rows, out cached) && cached != null)
+            return cached;
 
-        if (look == TileLook.BlackHold)
+        int w = tileW;
+        int rowPx = tileH + 4;                       // one board row in pixels
+        int h = tileH + (rows - 1) * rowPx;
+        Color32[] px = new Color32[w * h];
+
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                px[y * w + x] = TilePixel(x, y, w, h, TileBlack);
+
+        int left = w / 2 - 1;                        // the two middle columns
+        int right = w / 2;
+        int cy = tileH / 2 + 1;                      // middle of the diamond
+
+        // The diamond: 8 wide, 7 tall, one pixel thick.
+        for (int dy = -3; dy <= 3; dy++)
         {
-            // A hold note's head: a bright yellow diamond in the middle, and
-            // the yellow line going up from it (it carries on up the body).
-            Color32 yellow = new Color32(255, 225, 0, 255);
-            int cx = w / 2;
-            int cy = h / 2;
-            int r = Mathf.Clamp(w / 4, 4, 8);
-
-            for (int ty = 0; ty < h; ty++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    int d = Mathf.Abs(x - cx) + Mathf.Abs(ty - cy);
-
-                    bool diamond = d == r || d == r - 1;
-                    bool lineUp = x == cx && ty < cy - r;
-
-                    if (diamond || lineUp)
-                        px[(h - 1 - ty) * w + x] = yellow;
-                }
-            }
+            int k = 3 - Mathf.Abs(dy);
+            px[(cy + dy) * w + (left - k)] = HoldYellow;
+            px[(cy + dy) * w + (right + k)] = HoldYellow;
         }
 
-        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-        tex.filterMode = FilterMode.Point;
-        tex.wrapMode = TextureWrapMode.Clamp;
-        tex.SetPixels32(px);
-        tex.Apply();
-        owned.Add(tex);
+        // The dotted line up from the diamond.
+        for (int y = cy + 4; y <= h - 10; y++)
+            px[y * w + ((y % 2 == 0) ? left : right)] = HoldYellow;
 
-        Sprite sprite = Sprite.Create(
-            tex, new Rect(0, 0, w, h),
-            new Vector2(0.5f, 0.5f), PixelsPerUnit);
-        owned.Add(sprite);
-
+        Sprite sprite = MakeSprite(px, w, h, (tileH * 0.5f) / h);
+        longTiles[rows] = sprite;
         return sprite;
     }
 }

@@ -748,28 +748,13 @@ public class OffbeatStagePlayer : MonoBehaviour
         float endY = bottom + rowH * 0.5f;
         float speed = (startY - endY) / Mathf.Max(0.05f, duration);
 
-        // A long (hold) tile: the black tile is the head, and a pink-to-black body
-        // (one segment per extra row, rounded at the top) rides above it.
+        // A long (hold) tile is one tall black tile with a yellow diamond in
+        // its head (the bottom row); its pivot is the middle of the head.
         int rows = 1 + Mathf.Max(0, extraRows);
         float lift = 0f;
-        List<GameObject> bodyParts = new List<GameObject>();
 
         if (rows > 1)
-            sr.sprite = pianoBoard.TileSprite(
-                OffbeatPianoBoard.TileLook.BlackHold);
-
-        for (int k = 1; k < rows; k++)
-        {
-            GameObject part = new GameObject("Hold Body " + k);
-            part.transform.SetParent(tile.transform, false);
-            part.transform.localPosition = new Vector3(0f, k * rowH, 0f);
-
-            SpriteRenderer psr = part.AddComponent<SpriteRenderer>();
-            psr.sprite = pianoBoard.HoldBodySprite(k, rows - 1);
-            psr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
-            psr.sortingOrder = -6;
-            bodyParts.Add(part);
-        }
+            sr.sprite = pianoBoard.LongTileSprite(rows);
 
         float elapsed = 0f;
 
@@ -874,10 +859,6 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         if (tile != null)
         {
-            foreach (GameObject part in bodyParts)
-                if (part != null)
-                    Destroy(part);
-
             tile.transform.position = new Vector3(x, endY, 0f);
         }
 
