@@ -541,7 +541,7 @@ public class OffbeatGdMode : MonoBehaviour
                               o.kind == OffbeatGdKind.Gap;
 
                 if (counts)
-                    OffbeatScore.Success();
+                    OffbeatScore.ComboHit();
             }
 
             if (o.x + o.w * 0.5f < arenaMin.x - 0.5f)
@@ -563,7 +563,7 @@ public class OffbeatGdMode : MonoBehaviour
         if (o.kind == OffbeatGdKind.JumpPad || o.kind == OffbeatGdKind.JumpOrb)
             padArmed = true;
         else
-            OffbeatScore.Success();
+            OffbeatScore.ComboHit();
 
         TouchBurst(o);
     }
@@ -761,7 +761,7 @@ public class OffbeatGdMode : MonoBehaviour
             if (Mathf.Abs(o.x - playerX) < o.w * 0.5f + half)
             {
                 padArmed = false;
-                OffbeatScore.Success();
+                OffbeatScore.ComboHit();
                 return;
             }
         }

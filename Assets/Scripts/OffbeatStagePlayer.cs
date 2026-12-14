@@ -137,6 +137,8 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     private void OnStrikeTaken()
     {
+        OffbeatScore.BreakStreak();
+
         if (combo != null)
             combo.Miss();
     }
@@ -683,6 +685,7 @@ public class OffbeatStagePlayer : MonoBehaviour
             if (combo != null)
                 combo.Miss();
 
+            OffbeatScore.BreakStreak();
             OffbeatScore.Judge(OffbeatGrade.Miss, new Vector2(x, endY));
 
             PlayerHealth health = GetPlayerHealth();
@@ -1218,6 +1221,11 @@ public class OffbeatStagePlayer : MonoBehaviour
             OffbeatAttackType.DirectionalBlock)
             endTime += 0.5f;
 
+        // DDR lane arrows are graded by how close the player let them pass.
+        float closestGap = float.MaxValue;
+        bool gradeByGap = settings.attackType == OffbeatAttackType.Arrow &&
+                          settings.ddrLaneNumber > 0;
+
         while (instance != null &&
                (endsAtPathEnd
                    ? movementElapsed < GetTravelTime(pathLength, settings.movementSpeed)
@@ -1225,6 +1233,16 @@ public class OffbeatStagePlayer : MonoBehaviour
         {
             float delta = Time.deltaTime;
             elapsed += delta;
+
+            if (gradeByGap && player != null)
+            {
+                // Distance from the player's edge to the arrow's edge.
+                float gap = Vector2.Distance(
+                    player.position, instance.transform.position) -
+                    arrowHitboxSize * 0.5f - 0.15f;
+
+                closestGap = Mathf.Min(closestGap, gap);
+            }
 
             bool inDelay = elapsed < delay;
 
@@ -1343,7 +1361,17 @@ public class OffbeatStagePlayer : MonoBehaviour
             receptorRow != null)
         {
             receptorRow.Flash(settings.ddrLaneNumber - 1);
-            OffbeatScore.Success();
+
+            // The closer the arrow passed to the player, the better.
+            OffbeatGrade arrowGrade;
+
+            if (closestGap <= 0.15f) arrowGrade = OffbeatGrade.Perfect;
+            else if (closestGap <= 0.4f) arrowGrade = OffbeatGrade.Excellent;
+            else if (closestGap <= 0.8f) arrowGrade = OffbeatGrade.Nice;
+            else if (closestGap <= 1.3f) arrowGrade = OffbeatGrade.Good;
+            else arrowGrade = OffbeatGrade.Bad;
+
+            OffbeatScore.Judge(arrowGrade, instance.transform.position);
         }
 
         if (instance != null)

@@ -58,6 +58,12 @@ public class OffbeatJudgement : MonoBehaviour
         scoreNumber = MakeRenderer("Score Number");
 
         OffbeatScore.OnJudge += OnJudge;
+        OffbeatScore.OnPoints += OnPoints;
+    }
+
+    private void OnPoints()
+    {
+        scorePop = 1f;
     }
 
     private SpriteRenderer MakeRenderer(string name)
@@ -72,6 +78,7 @@ public class OffbeatJudgement : MonoBehaviour
     void OnDestroy()
     {
         OffbeatScore.OnJudge -= OnJudge;
+        OffbeatScore.OnPoints -= OnPoints;
 
         foreach (Sprite s in gradeSprites)
             Free(s);

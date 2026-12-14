@@ -21,7 +21,12 @@ public static class OffbeatScore
     public static event Action OnSuccess;
     public static event Action<OffbeatGrade, Vector2, int> OnJudge;
 
+    public static event Action OnPoints;
+
     public static int Total { get; private set; }
+
+    // How many clean hits in a row (breaks on a strike).
+    public static int Streak { get; private set; }
 
     // Every hit is worth BasePoints times its grade's multiplier, so the
     // score goes up in 250s, 150s, 100s, 50s and 20s.
@@ -30,6 +35,8 @@ public static class OffbeatScore
 
     public static void Success()
     {
+        Streak++;
+
         if (OnSuccess != null)
             OnSuccess();
     }
@@ -37,6 +44,29 @@ public static class OffbeatScore
     public static void ResetScore()
     {
         Total = 0;
+        Streak = 0;
+    }
+
+    public static void BreakStreak()
+    {
+        Streak = 0;
+    }
+
+    // Hits that have no grade (Geometry Dash). They are worth points only
+    // through the combo: 50 x a multiplier that grows by 1 every 10 in a row.
+    public static void ComboHit()
+    {
+        Success();
+
+        AddPoints(50 * (1 + Streak / 10));
+    }
+
+    public static void AddPoints(int points)
+    {
+        Total += points;
+
+        if (OnPoints != null)
+            OnPoints();
     }
 
     // position = where it happened (the grade pops up there).

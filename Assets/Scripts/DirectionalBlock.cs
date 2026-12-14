@@ -73,6 +73,12 @@ public class DirectionalBlock : MonoBehaviour
     private float insideDistance;
     private Vector2 lastLocal;
 
+    // Where the player was while cutting, for grading: for normal blocks
+    // x = how far along the cut and y = sideways from the middle; for
+    // any-direction blocks the position relative to the block's centre.
+    private readonly System.Collections.Generic.List<Vector2> cutPath =
+        new System.Collections.Generic.List<Vector2>();
+
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -302,6 +308,8 @@ public class DirectionalBlock : MonoBehaviour
 
         if (state == CutState.Cutting)
         {
+            cutPath.Add(new Vector2(axial, lateral));
+
             // Fully through: the whole body is past the far edge.
             if (axial >= length + playerRadius)
             {
@@ -380,6 +388,8 @@ public class DirectionalBlock : MonoBehaviour
             insideDistance = 0f;
             lastLocal = local;
             state = CutState.Cutting;
+            cutPath.Clear();
+            cutPath.Add(local);
 
             if (split != null)
                 split.transform.localRotation =
@@ -392,6 +402,7 @@ public class DirectionalBlock : MonoBehaviour
         {
             insideDistance += Vector2.Distance(local, lastLocal);
             lastLocal = local;
+            cutPath.Add(local);
 
             // Show the cut following the player along the way in.
             if (split != null)
@@ -431,6 +442,7 @@ public class DirectionalBlock : MonoBehaviour
         // Start again: the block is still there.
         state = CutState.NotEntered;
         insideDistance = 0f;
+        cutPath.Clear();
 
         if (split != null)
             split.ResetCut();
@@ -442,7 +454,9 @@ public class DirectionalBlock : MonoBehaviour
 
         Debug.Log("SLICED! Went all the way through.");
 
-        OffbeatScore.Success();
+        // Graded by how straight and central the cut was.
+        OffbeatScore.Judge(
+            OffbeatScore.GradeFromDistance(CutRatio()), transform.position);
 
         StartCoroutine(FinishRoutine());
     }
@@ -470,12 +484,83 @@ public class DirectionalBlock : MonoBehaviour
         Destroy(gameObject);
     }
 
+    // 0 = straight through the exact middle without turning, bigger = more
+    // off-centre or more wandering around inside the block.
+    private float CutRatio()
+    {
+        if (cutPath.Count < 2)
+            return 0f;
+
+        if (!anyDirection)
+        {
+            // x = along the cut, y = sideways from the middle.
+            float axial, lateral, length, halfWidth;
+            Axes(Vector2.zero, out axial, out lateral, out length, out halfWidth);
+
+            float corridor = Mathf.Max(0.05f, halfWidth - playerRadius);
+            float sumOff = 0f, sideways = 0f, backwards = 0f;
+
+            for (int i = 0; i < cutPath.Count; i++)
+            {
+                sumOff += Mathf.Abs(cutPath[i].y);
+
+                if (i > 0)
+                {
+                    sideways += Mathf.Abs(cutPath[i].y - cutPath[i - 1].y);
+                    backwards += Mathf.Max(0f, cutPath[i - 1].x - cutPath[i].x);
+                }
+            }
+
+            float meanOff = sumOff / cutPath.Count / corridor;
+            float turning = sideways / Mathf.Max(0.05f, length) * 0.5f;
+            float retreat = backwards / Mathf.Max(0.05f, length);
+
+            return meanOff + turning + retreat;
+        }
+
+        // Any direction: the ideal is a straight line from where you went in
+        // to where you came out, passing through the block's centre.
+        Vector2 a = cutPath[0];
+        Vector2 b = cutPath[cutPath.Count - 1];
+        Vector2 dir = b - a;
+        float len = dir.magnitude;
+
+        if (len < 0.01f)
+            return 1f;
+
+        dir /= len;
+        Vector2 normal = new Vector2(-dir.y, dir.x);
+
+        Vector2 h = HalfExtents();
+        float room = Mathf.Max(0.1f, Mathf.Min(h.x, h.y) - playerRadius);
+
+        // How far the straight line misses the centre.
+        float centreMiss = Mathf.Abs(Vector2.Dot(-a, normal));
+
+        // How far the real path wandered from that line.
+        float wander = 0f, turned = 0f;
+
+        for (int i = 0; i < cutPath.Count; i++)
+        {
+            wander += Mathf.Abs(Vector2.Dot(cutPath[i] - a, normal));
+
+            if (i > 0)
+                turned += Mathf.Abs(Vector2.Dot(cutPath[i] - cutPath[i - 1], normal));
+        }
+
+        wander /= cutPath.Count;
+
+        return (centreMiss + wander) / room + turned / Mathf.Max(0.05f, len) * 0.5f;
+    }
+
     private void Fail(string message)
     {
         if (resolved)
             return;
 
         resolved = true;
+
+        OffbeatScore.Judge(OffbeatGrade.Miss, transform.position);
 
         Debug.Log(message);
 

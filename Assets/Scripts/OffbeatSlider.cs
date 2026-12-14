@@ -41,6 +41,7 @@ public class OffbeatSlider : MonoBehaviour
     private State state = State.Approach;
     private float t;                   // seconds since the slider appeared
     private float offTime, offTotal;
+    private float distSum;          // sum of (distance from ball centre / ball radius) x time
     private bool broken, finishedWell;
     private float fadeT;
 
@@ -725,8 +726,8 @@ public class OffbeatSlider : MonoBehaviour
 
                 // Graded by how much of the ride you stayed on the ball.
                 float rideTime = total / speed;
-                float onBall = 1f - Mathf.Clamp01(offTotal / Mathf.Max(0.01f, rideTime));
-                OffbeatScore.Judge(OffbeatScore.GradeFromAccuracy(onBall), endPos);
+                float average = distSum / Mathf.Max(0.01f, rideTime);
+                OffbeatScore.Judge(OffbeatScore.GradeFromDistance(average), endPos);
                 Burst(endPos, 24, 5f);
 
                 // Pop: a ring bursts out of the end circle, which flashes
@@ -764,7 +765,13 @@ public class OffbeatSlider : MonoBehaviour
         if (broken || player == null)
             return;
 
-        bool inside = Vector2.Distance(player.position, ball) <= ballRadius;
+        float away = Vector2.Distance(player.position, ball) / ballRadius;
+
+        // Average of how far from the ball's exact middle you were. Off the
+        // ball counts as at least its edge (and up to 1.5 for far off).
+        distSum += Mathf.Min(away, 1.5f) * dt;
+
+        bool inside = away <= 1f;
 
         if (inside)
             offTime = 0f;
