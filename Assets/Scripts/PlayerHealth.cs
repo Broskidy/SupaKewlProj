@@ -73,6 +73,9 @@ public class PlayerHealth : MonoBehaviour
 
     private float invulnerabilityTimer = 0f;
     private float safeTimer = 0f;
+
+    // Set by Geometry Dash while the cube is ghosting after a hit.
+    public bool ExtraFlashing { get; set; }
     private SpriteRenderer[] renderers;
     private bool dead;
     private Texture2D pixel;
@@ -270,7 +273,13 @@ public class PlayerHealth : MonoBehaviour
 
         bool dim = false;
 
-        if (invulnerabilityTimer > 0 && flashCount > 0)
+        if (ExtraFlashing && flashCount > 0)
+        {
+            // Keeps blinking at the normal rate for as long as it is set.
+            float period = invulnerabilityTime / flashCount;
+            dim = (Time.time % period) < period * 0.5f;
+        }
+        else if (invulnerabilityTimer > 0 && flashCount > 0)
         {
             float elapsed = invulnerabilityTime - invulnerabilityTimer;
             float period = invulnerabilityTime / flashCount;

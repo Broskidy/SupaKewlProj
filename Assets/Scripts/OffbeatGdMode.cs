@@ -160,6 +160,10 @@ public class OffbeatGdMode : MonoBehaviour
             return;
 
         active = false;
+        ghost = false;
+
+        if (health != null)
+            health.ExtraFlashing = false;
 
         foreach (Obstacle o in obstacles)
             if (o.root != null) Destroy(o.root);
@@ -779,6 +783,7 @@ public class OffbeatGdMode : MonoBehaviour
             return;
 
         health.MakeSafeFor(0.25f);
+        health.ExtraFlashing = true;
 
         if (!grounded)
             return;
