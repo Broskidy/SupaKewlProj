@@ -15,7 +15,9 @@ public class OffbeatPianoBoard : MonoBehaviour
         Black,
         Landed,
         Missed,
-        Flash        // the white flash for the first instant after landing
+        Flash,       // the white flash for the first instant after landing
+        Body,        // the pink body of a long (hold) tile, above its black head
+        BodyTop      // the rounded top end of a long tile
     }
 
     // Pixels per world unit: the same as the sprites.
@@ -352,8 +354,69 @@ public class OffbeatPianoBoard : MonoBehaviour
     // A chunky tile: stepped corners, a 1 pixel outline, a light edge on the
     // top and left, a dark edge on the bottom and right, scanline stripes
     // and a little glint.
+    // The body of a long tile, like Piano Tiles 2's: the black tile is the
+    // head, and the part you hold is a coloured strip with a bright line
+    // down the middle (and a rounded end). One segment is one full row high so
+    // stacked segments join up.
+    private Sprite MakeBody(bool top)
+    {
+        int w = tileW;
+        int h = tileH + 4;
+        Color32[] px = new Color32[w * h];
+
+        Color32 outline = new Color32(40, 0, 30, 255);
+        Color32 edge = new Color32(255, 170, 215, 255);
+        Color32 fill = new Color32(255, 105, 185, 255);
+        Color32 fill2 = new Color32(245, 90, 175, 255);
+        Color32 line = new Color32(255, 235, 245, 255);
+
+        for (int ty = 0; ty < h; ty++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                int dx = Mathf.Min(x, w - 1 - x);
+                int dy = top ? ty : h;               // only the top end is rounded
+
+                Color32 c;
+
+                if (dx + dy < 2)
+                    c = new Color32(0, 0, 0, 0);
+                else if (dx == 0 || (top && ty == 0))
+                    c = outline;
+                else if (dx == 1)
+                    c = edge;
+                else if (x == w / 2 - 1 || x == w / 2)
+                    c = line;
+                else
+                    c = ((ty / 3) % 2 == 0) ? fill : fill2;
+
+                px[(h - 1 - ty) * w + x] = c;
+            }
+        }
+
+        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Point;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.SetPixels32(px);
+        tex.Apply();
+        owned.Add(tex);
+
+        Sprite sprite = Sprite.Create(
+            tex, new Rect(0, 0, w, h),
+            new Vector2(0.5f, 0.5f), PixelsPerUnit);
+        owned.Add(sprite);
+
+        return sprite;
+    }
+
     private Sprite MakeTile(TileLook look)
     {
+        if (look == TileLook.Body)
+            return MakeBody(false);
+
+        if (look == TileLook.BodyTop)
+            return MakeBody(true);
+
         Color32 outline, fill, fill2, light, dark, glint;
 
         switch (look)
