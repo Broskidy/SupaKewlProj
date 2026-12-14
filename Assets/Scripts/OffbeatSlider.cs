@@ -9,8 +9,7 @@ using UnityEngine;
 //     normal orb), or it is a strike.
 //  2. A ball then slides along the track (straight, arc, bezier or
 //     catmull, with repeats and ticks like osu). The player must keep the
-//     purple pixel inside the white edge of the track (anywhere on it, not
-//     only on the ball).
+//     purple pixel on the ball (inside its outline).
 //  3. Leave the follow circle for too long and the slider breaks (one
 //     strike). Ride it to the end and it adds one to the combo.
 //
@@ -719,7 +718,7 @@ public class OffbeatSlider : MonoBehaviour
         if (broken || player == null)
             return;
 
-        bool inside = InsideTrack(player.position, local);
+        bool inside = Vector2.Distance(player.position, ball) <= ballRadius;
 
         if (inside)
             offTime = 0f;
@@ -761,9 +760,10 @@ public class OffbeatSlider : MonoBehaviour
             }
         }
 
-        bool inside = player != null && InsideTrack(player.position, local);
+        bool inside = player != null &&
+                      Vector2.Distance(player.position, ball) <= ballRadius;
 
-        // The ball flashes red while the player is off the track.
+        // The ball flashes red while the player is off it.
         if (!broken)
             ballSr.color = inside
                 ? Color.white
@@ -857,26 +857,6 @@ public class OffbeatSlider : MonoBehaviour
 
         bodyTex.SetPixels32(bodyPx);
         bodyTex.Apply();
-    }
-
-    // The player is safe anywhere inside the white edge of the track that
-    // is still drawn (not only near the ball). With no repeats the part
-    // behind the ball is gone, so it no longer counts.
-    private bool InsideTrack(Vector2 p, float local)
-    {
-        int from = 0;
-
-        if (spans == 1)
-            from = Mathf.Clamp(
-                Mathf.FloorToInt(local / length * (track.Count - 1)), 0, track.Count - 1);
-
-        float limit = (ballRadius + 0.03f) * (ballRadius + 0.03f);
-
-        for (int i = from; i < track.Count; i++)
-            if ((track[i] - p).sqrMagnitude <= limit)
-                return true;
-
-        return false;
     }
 
     private int lastSpan = -1;
