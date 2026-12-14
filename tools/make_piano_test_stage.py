@@ -86,9 +86,38 @@ def build():
     return tiles
 
 
+BOARD_H = ROWS * ROW_H
+HOLD_PER_ROW = ROW_H / (BOARD_H / FALL)      # seconds a long tile stays on the bottom row, per extra row
+
+
+def add_holds(tiles):
+    """Makes some tiles long (hold). While a long tile slides past you must stay in its
+    column, so the tiles after it must be reachable from the END of the hold; any that are
+    not are left out.  Returns (step, time, column, extra rows)."""
+    out = []
+    n = 0
+    for (s, t, c) in tiles:
+        if out:
+            ps, pt, pc, pe = out[-1]
+            end = pt + pe * HOLD_PER_ROW
+            gap = t - end
+            if pc == c:
+                if gap < MIN_SAME:
+                    continue
+            elif gap < need(pc, c) / SPEED + REACT:
+                continue
+        n += 1
+        extra = 0
+        if n % 6 == 4:
+            extra = 1 + (n // 6) % 2      # 1 or 2 extra rows
+        out.append((s, t, c, extra))
+    return out
+
+
 def check(tiles):
     worst = 9.0
-    for (s0, t0, c0), (s1, t1, c1) in zip(tiles, tiles[1:]):
+    for (s0, t0, c0, e0), (s1, t1, c1, e1) in zip(tiles, tiles[1:]):
+        t0 = t0 + e0 * HOLD_PER_ROW
         if c0 == c1:
             if t1 - t0 < MIN_SAME:
                 return False, t1 - t0 - MIN_SAME
@@ -110,7 +139,8 @@ def entry(a):
         '    rotationSpeed: 180', '    rotateDuringDelay: 1', '    rotateDuringMovement: 1',
         '    safeSide: 0', '    anyDirection: 0', '    circleRadius: 1', '    colourSeconds: 0',
         '    color: 0', '    arrowFacing: 0', '    ddrLaneNumber: 0',
-        '    pianoColumn: %d' % a['col']])
+        '    pianoColumn: %d' % a['col'],
+        '    pianoExtraRows: %d' % a.get('extra', 0)])
 
 
 def write(tiles):
@@ -165,7 +195,7 @@ MonoBehaviour:
     pianoRows: 5
   attacks:
 ''' % (script, length, BLACKOUT, begin, BOARD['cx'], BOARD['cy'], BOARD['w'], BOARD['h'], COLS, ROWS, end_begin)
-    body = '\n'.join(entry(dict(name='Tile %d' % i, start=t - FALL, col=c + 1)) for i, (s, t, c) in enumerate(tiles)) + '\n'
+    body = '\n'.join(entry(dict(name='Tile %d' % i, start=t - FALL, col=c + 1, extra=e)) for i, (s, t, c, e) in enumerate(tiles)) + '\n'
     open(OUT, 'w').write(head + body)
     meta = OUT + '.meta'
     if not os.path.exists(meta):
@@ -177,11 +207,12 @@ MonoBehaviour:
 
 
 if __name__ == '__main__':
-    tiles = build()
+    tiles = add_holds(build())
     ok, slack = check(tiles)
     from collections import Counter
     gaps = Counter(round(b[1] - a[1], 2) for a, b in zip(tiles, tiles[1:]))
-    print('tiles:', len(tiles), '| columns used:', sorted(Counter(c for _, _, c in tiles).items()))
+    print('long tiles:', sum(1 for x in tiles if x[3]))
+    print('tiles:', len(tiles), '| columns used:', sorted(Counter(c for _, _, c, _ in tiles).items()))
     print('gap sizes (s):', sorted(gaps.items())[:8])
     print('every tile reachable at 4 u/s:', ok, '| tightest slack %.2fs' % slack)
     if ok:

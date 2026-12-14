@@ -74,7 +74,7 @@ DDR = dict(pitch=1.2, size=1.0417, inset=0.75)      # the stage's DDR settings (
 DDR_ARENA = dict(cx=0.0, top=3.5, bottom=-3.5)       # arena the lanes live in
 
 
-def ddr(name, tb, lane, speed=7.0):
+def ddr(name, tb, lane, speed=7.0, hold=0.0):
     """A lane arrow that reaches its grey arrow exactly on tb."""
     x = DDR_ARENA['cx'] + (lane - 1.5) * DDR['pitch']
     y0 = DDR_ARENA['bottom'] - 0.2
@@ -82,7 +82,7 @@ def ddr(name, tb, lane, speed=7.0):
     L = y1 - y0
     ATT.append(dict(kind='arrow', name=name, start=tb - L / speed, dur=L / speed, speed=speed,
                     p0=(x, y0), p1=(x, y1), tb=tb, facing=FACING[lane], ddr=lane + 1,
-                    size=DDR['size'], hr=DDR['size'] / 2 + 0.28))
+                    size=DDR['size'], hr=DDR['size'] / 2 + 0.28, hold=hold))
 
 
 def orb(name, tb, x, y, lead=1.4, color=1, r=ORB_R):
@@ -253,7 +253,14 @@ def DDR_DEMO(base=16):
     for k in range(8):
         for lane in ((0, 3) if k % 2 == 0 else (1, 2)):
             ddr('DDR C %d.%d' % (k, lane), T(c + 4 * k), lane, 7.5)
-    return T(c + 4 * 8)
+    # D: hold (freeze) arrows: the long bar blocks its lane; arrows run in the other lanes
+    d0 = c + 4 * 8 + 8
+    for k, (hl, others) in enumerate([(0, (2, 3)), (3, (0, 1)), (1, (2, 3)), (2, (0, 3))]):
+        base = d0 + 24 * k
+        ddr('DDR D %d hold' % k, T(base), hl, 7.5, hold=4.2)
+        for j, ln in enumerate(others):
+            ddr('DDR D %d.%d' % (k, j), T(base + 4 + 4 * j), ln, 7.5)
+    return T(d0 + 24 * 4)
 
 
 PHRASES = [P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14]
@@ -344,16 +351,28 @@ def hazard_masks(dt, n, hazard_r):
     H = np.zeros((n, len(YS), len(XS)), dtype=bool)
     for a in arrows:
         L = np.hypot(a['p1'][0] - a['p0'][0], a['p1'][1] - a['p0'][1])
+        hold = a.get('hold', 0.0)
+        extra = hold / a['speed'] if hold else 0.0          # the tail keeps coming after the head is gone
+        ux, uy = (a['p1'][0] - a['p0'][0]) / L, (a['p1'][1] - a['p0'][1]) / L
         k0 = max(0, int(a['start'] / dt))
-        k1 = min(n - 1, int((a['start'] + a['dur']) / dt) + 1)
+        k1 = min(n - 1, int((a['start'] + a['dur'] + extra) / dt) + 1)
         for k in range(k0, k1 + 1):
             f = (k * dt - a['start']) * a['speed'] / L
-            if f < 0 or f > 1:
+            if f < 0:
                 continue
-            px = a['p0'][0] + (a['p1'][0] - a['p0'][0]) * f
-            py = a['p0'][1] + (a['p1'][1] - a['p0'][1]) * f
-            if abs(px) < 6.8 and -4.2 < py < 6.6:
+            fh = min(f, 1.0)
+            px = a['p0'][0] + (a['p1'][0] - a['p0'][0]) * fh
+            py = a['p0'][1] + (a['p1'][1] - a['p0'][1]) * fh
+            if f <= 1 and abs(px) < 6.8 and -4.2 < py < 6.6:
                 H[k] |= (GX - px) ** 2 + (GY - py) ** 2 <= a.get('hr', hazard_r) ** 2
+            if hold:
+                tail = hold if f <= 1 else hold - (f - 1) * L
+                d = 0.0
+                while d <= tail:
+                    qx, qy = px - ux * d, py - uy * d
+                    if abs(qx) < 6.8 and -4.2 < qy < 6.6:
+                        H[k] |= (GX - qx) ** 2 + (GY - qy) ** 2 <= (a.get('hr', hazard_r) * 0.6) ** 2
+                    d += 0.25
     return H
 
 
@@ -469,6 +488,8 @@ def entry(a):
         s.append('    color: 0')
         s.append('    arrowFacing: %d' % a.get('facing', 0))
         s.append('    ddrLaneNumber: %d' % a.get('ddr', 0))
+        if a.get('hold'):
+            s.append('    ddrHoldLength: %s' % f(a['hold']))
     else:
         s.append('  - attackName: %s' % a['name'])
         s.append('    attackType: 1')

@@ -22,6 +22,10 @@ public class OffbeatStagePlayer : MonoBehaviour
              "normally use the exact shape of their sprite.")]
     public float arrowHitboxSize = 0.9f;
 
+    [Header("DDR hold arrows")]
+    [Tooltip("Colour of the bar behind a hold (freeze) DDR arrow.")]
+    public Color holdTailColour = new Color(0.95f, 0.4f, 0.75f, 0.9f);
+
     [Header("DDR grading (closest the player got to the arrow)")]
     public float ddrPerfectGap = 0.6f;
     public float ddrExcellentGap = 1.1f;
@@ -728,11 +732,13 @@ public class OffbeatStagePlayer : MonoBehaviour
         sr.sortingOrder = -5;
 
         activeAttacks.Add(tile);
-        StartCoroutine(RunPianoTile(tile, sr, column, settings.duration));
+        StartCoroutine(RunPianoTile(tile, sr, column, settings.duration,
+                                    settings.pianoExtraRows));
     }
 
     private IEnumerator RunPianoTile(
-        GameObject tile, SpriteRenderer sr, int column, float duration)
+        GameObject tile, SpriteRenderer sr, int column, float duration,
+        int extraRows)
     {
         float x = pianoBoard.ColumnCentreX(column);
         float colW = pianoBoard.ColumnWidth;
@@ -746,6 +752,14 @@ public class OffbeatStagePlayer : MonoBehaviour
         float endY = bottom + rowH * 0.5f;
         float speed = (startY - endY) / Mathf.Max(0.05f, duration);
 
+        // A long (hold) tile is taller; its LOWER edge follows the same path
+        // a normal tile's does, so its centre sits half the extra height up.
+        int rows = 1 + Mathf.Max(0, extraRows);
+        float lift = (rows - 1) * rowH * 0.5f;
+
+        if (rows > 1)
+            tile.transform.localScale = new Vector3(1f, rows, 1f);
+
         float elapsed = 0f;
 
         while (tile != null && elapsed < duration)
@@ -753,7 +767,7 @@ public class OffbeatStagePlayer : MonoBehaviour
             elapsed += Time.deltaTime;
 
             float y = Mathf.Max(endY, startY - speed * elapsed);
-            tile.transform.position = new Vector3(x, y, 0f);
+            tile.transform.position = new Vector3(x, y + lift, 0f);
 
             yield return null;
         }
@@ -762,7 +776,7 @@ public class OffbeatStagePlayer : MonoBehaviour
             yield break;
 
         // It has landed. Was the player on it?
-        tile.transform.position = new Vector3(x, endY, 0f);
+        tile.transform.position = new Vector3(x, endY + lift, 0f);
 
         bool on = player != null &&
             Mathf.Abs(player.position.x - x) <= colW * 0.5f &&
@@ -793,6 +807,64 @@ public class OffbeatStagePlayer : MonoBehaviour
 
             if (health != null)
                 health.TakeDamage(1);
+        }
+
+        // A long tile: keep standing on it while it slides past the bottom
+        // row. Leaving early breaks the hold.
+        if (rows > 1 && on)
+        {
+            float holdSeconds = (rows - 1) * rowH / speed;
+            float held = 0f;
+            bool broken = false;
+
+            while (tile != null && held < holdSeconds)
+            {
+                held += Time.deltaTime;
+
+                float y = endY - speed * held;
+                tile.transform.position = new Vector3(x, y + lift, 0f);
+
+                bool still = player != null &&
+                    Mathf.Abs(player.position.x - x) <= colW * 0.5f &&
+                    player.position.y >= bottom &&
+                    player.position.y <= bottom + rowH;
+
+                if (!still)
+                {
+                    broken = true;
+                    break;
+                }
+
+                yield return null;
+            }
+
+            if (broken)
+            {
+                on = false;
+
+                if (combo != null)
+                    combo.Miss();
+
+                OffbeatScore.BreakStreak();
+                OffbeatScore.Judge(OffbeatGrade.Miss, new Vector2(x, endY));
+
+                PlayerHealth health = GetPlayerHealth();
+
+                if (health != null)
+                    health.TakeDamage(1);
+            }
+            else if (tile != null)
+            {
+                // Held all the way: a bonus hit.
+                OffbeatScore.Judge(OffbeatGrade.Excellent,
+                                   new Vector2(x, endY));
+            }
+        }
+
+        if (tile != null)
+        {
+            tile.transform.localScale = Vector3.one;
+            tile.transform.position = new Vector3(x, endY, 0f);
         }
 
         yield return StartCoroutine(PianoLanded(tile, sr, on, x, endY));
@@ -1111,7 +1183,107 @@ public class OffbeatStagePlayer : MonoBehaviour
             settings.ddrLaneNumber > 0)
             PrepareReceptors(settings);
 
+        if (settings.attackType == OffbeatAttackType.Arrow &&
+            settings.ddrLaneNumber > 0 && settings.ddrHoldLength > 0f)
+            StartCoroutine(RunHoldTail(instance, settings));
+
         StartCoroutine(RunAttack(instance, settings));
+    }
+
+    // The bar behind a hold (freeze) DDR arrow. It trails the arrow and hurts
+    // wherever it touches. When the arrow reaches the end of its path (and
+    // vanishes) the bar carries on at the same speed until its tail has
+    // passed too, so the lane stays dangerous for the whole hold.
+    private IEnumerator RunHoldTail(GameObject head, OffbeatAttack settings)
+    {
+        GameObject bar = new GameObject("Hold Tail");
+        SpriteRenderer sr = bar.AddComponent<SpriteRenderer>();
+        sr.sprite = WhiteSprite();
+        sr.color = holdTailColour;
+        sr.sortingOrder = -2;
+
+        BoxCollider2D box = bar.AddComponent<BoxCollider2D>();
+        box.isTrigger = true;
+        bar.AddComponent<OffbeatAttackDamage>();
+
+        Rigidbody2D body = bar.AddComponent<Rigidbody2D>();
+        body.bodyType = RigidbodyType2D.Kinematic;
+
+        SetAttackMask(bar, settings.visibleOutsideArena);
+        sr.sortingOrder = -2;
+        activeAttacks.Add(bar);
+
+        float length = settings.ddrHoldLength;
+        float width = Mathf.Abs(settings.size.x) * 0.5f;
+        float speed = Mathf.Max(0.01f, settings.movementSpeed);
+
+        Vector3 prev = head.transform.position;
+        // The arrow's path is a list of points (here: start, end), so its
+        // direction is from the first to the last.
+        Vector2 dir = settings.straightPath != null &&
+                      settings.straightPath.Count > 1
+            ? (settings.straightPath[settings.straightPath.Count - 1] -
+               settings.straightPath[0]).normalized
+            : Vector2.up;
+
+        Vector3 frontPoint = prev;                 // where the arrow's centre is / was
+        float tailBehind = length;                 // distance from front back to the tail end
+
+        while (bar != null)
+        {
+            if (head != null)
+            {
+                Vector3 now = head.transform.position;
+                Vector2 step = now - prev;
+
+                if (step.sqrMagnitude > 1e-8f)
+                    dir = step.normalized;
+
+                prev = now;
+                frontPoint = now;
+            }
+            else
+            {
+                // The arrow is gone: the tail end keeps coming at the same speed.
+                tailBehind -= speed * Time.deltaTime;
+
+                if (tailBehind <= 0f)
+                    break;
+            }
+
+            float len = head != null ? length : tailBehind;
+            Vector3 centre = frontPoint - (Vector3)(dir * (len * 0.5f));
+
+            bar.transform.position = centre;
+            bar.transform.rotation = Quaternion.Euler(
+                0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+            bar.transform.localScale = new Vector3(len, width, 1f);
+
+            yield return null;
+        }
+
+        activeAttacks.Remove(bar);
+
+        if (bar != null)
+            Destroy(bar);
+    }
+
+    private Sprite whiteSquare;
+
+    private Sprite WhiteSprite()
+    {
+        if (whiteSquare == null)
+        {
+            Texture2D tex = new Texture2D(1, 1);
+            tex.SetPixel(0, 0, Color.white);
+            tex.Apply();
+            tex.filterMode = FilterMode.Point;
+
+            whiteSquare = Sprite.Create(
+                tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
+        }
+
+        return whiteSquare;
     }
 
     // DDR lane arrows: make sure the grey arrow row exists and stays on

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Stage 03 - DDR Test
   m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
   stageName: DDR Test
-  stageLength: 27.2
+  stageLength: 42.1
   musicResource: Music/OffbeatTheme
   musicOffset: 0
   arenaBlackoutSeconds: 0.25
@@ -1727,3 +1727,307 @@ MonoBehaviour:
     color: 0
     arrowFacing: 1
     ddrLaneNumber: 3
+  - attackName: DDR D 0 hold
+    attackType: 2
+    startTime: 25.237
+    duration: 1.1133
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.5
+    path: []
+    straightPath:
+    - {x: -2.175, y: -3.7}
+    - {x: -2.175, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 2
+    ddrLaneNumber: 1
+    ddrHoldLength: 4.2
+  - attackName: DDR D 0.0
+    attackType: 2
+    startTime: 25.8095
+    duration: 1.1133
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.5
+    path: []
+    straightPath:
+    - {x: 0.725, y: -3.7}
+    - {x: 0.725, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 1
+    ddrLaneNumber: 3
+  - attackName: DDR D 0.1
+    attackType: 2
+    startTime: 26.3814
+    duration: 1.1133
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.5
+    path: []
+    straightPath:
+    - {x: 2.175, y: -3.7}
+    - {x: 2.175, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 4
+    ddrLaneNumber: 4
+  - attackName: DDR D 1 hold
+    attackType: 2
+    startTime: 28.6698
+    duration: 1.1133
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.5
+    path: []
+    straightPath:
+    - {x: 2.175, y: -3.7}
+    - {x: 2.175, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 4
+    ddrLaneNumber: 4
+    ddrHoldLength: 4.2
+  - attackName: DDR D 1.0
+    attackType: 2
+    startTime: 29.2417
+    duration: 1.1133
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.5
+    path: []
+    straightPath:
+    - {x: -2.175, y: -3.7}
+    - {x: -2.175, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 2
+    ddrLaneNumber: 1
+  - attackName: DDR D 1.1
+    attackType: 2
+    startTime: 29.8134
+    duration: 1.1133
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.5
+    path: []
+    straightPath:
+    - {x: -0.725, y: -3.7}
+    - {x: -0.725, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 3
+    ddrLaneNumber: 2
+  - attackName: DDR D 2 hold
+    attackType: 2
+    startTime: 32.103
+    duration: 1.1133
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.5
+    path: []
+    straightPath:
+    - {x: -0.725, y: -3.7}
+    - {x: -0.725, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 3
+    ddrLaneNumber: 2
+    ddrHoldLength: 4.2
+  - attackName: DDR D 2.0
+    attackType: 2
+    startTime: 32.6747
+    duration: 1.1133
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.5
+    path: []
+    straightPath:
+    - {x: 0.725, y: -3.7}
+    - {x: 0.725, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 1
+    ddrLaneNumber: 3
+  - attackName: DDR D 2.1
+    attackType: 2
+    startTime: 33.2472
+    duration: 1.1133
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.5
+    path: []
+    straightPath:
+    - {x: 2.175, y: -3.7}
+    - {x: 2.175, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 4
+    ddrLaneNumber: 4
+  - attackName: DDR D 3 hold
+    attackType: 2
+    startTime: 35.5373
+    duration: 1.1133
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.5
+    path: []
+    straightPath:
+    - {x: 0.725, y: -3.7}
+    - {x: 0.725, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 1
+    ddrLaneNumber: 3
+    ddrHoldLength: 4.2
+  - attackName: DDR D 3.0
+    attackType: 2
+    startTime: 36.1109
+    duration: 1.1133
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.5
+    path: []
+    straightPath:
+    - {x: -2.175, y: -3.7}
+    - {x: -2.175, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 2
+    ddrLaneNumber: 1
+  - attackName: DDR D 3.1
+    attackType: 2
+    startTime: 36.683
+    duration: 1.1133
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.5
+    path: []
+    straightPath:
+    - {x: 2.175, y: -3.7}
+    - {x: 2.175, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 4
+    ddrLaneNumber: 4

@@ -160,12 +160,24 @@ public class OffbeatAttack
              "grey arrow flashes when this arrow reaches the end of its path.")]
     [Range(0, 4)] public int ddrLaneNumber;
 
+    [Tooltip("DDR lane arrows only. 0 = a normal arrow. More = a hold " +
+             "(freeze) arrow: a long bar trails behind the arrow, and the " +
+             "whole bar hurts, so stay out of the lane until it has passed. " +
+             "This is the bar's length in world units.")]
+    [Min(0f)] public float ddrHoldLength;
+
     [Header("Piano Tile")]
     [Tooltip("Which column the tile falls down (1 = leftmost). Start Time is " +
              "when it appears at the top and Duration is how long it takes " +
              "to reach the bottom: the player must be on it at that moment. " +
              "Needs a Piano Board arena change to be active.")]
     [Range(0, 8)] public int pianoColumn;
+
+    [Tooltip("0 = a normal tile. 1 or more = a long (hold) tile that many " +
+             "rows taller: you must keep standing on it, in the bottom " +
+             "row of its column, until it has slid past. Leaving early " +
+             "is a strike.")]
+    [Range(0, 6)] public int pianoExtraRows;
 
     [Header("Osu Slider")]
     [Tooltip("How the track runs through the Straight Path points " +
