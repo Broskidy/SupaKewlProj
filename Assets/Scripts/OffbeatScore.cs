@@ -23,7 +23,10 @@ public static class OffbeatScore
 
     public static int Total { get; private set; }
 
-    private static readonly int[] Points = { 1000, 800, 600, 400, 100, 0 };
+    // Every hit is worth BasePoints times its grade's multiplier, so the
+    // score goes up in 250s, 150s, 100s, 50s and 20s.
+    private const int BasePoints = 10;
+    private static readonly int[] Multiplier = { 25, 15, 10, 5, 2, 0 };
 
     public static void Success()
     {
@@ -39,7 +42,7 @@ public static class OffbeatScore
     // position = where it happened (the grade pops up there).
     public static void Judge(OffbeatGrade grade, Vector2 position)
     {
-        int points = Points[(int)grade];
+        int points = BasePoints * Multiplier[(int)grade];
         Total += points;
 
         if (OnJudge != null)
