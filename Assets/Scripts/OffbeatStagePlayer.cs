@@ -22,6 +22,12 @@ public class OffbeatStagePlayer : MonoBehaviour
              "normally use the exact shape of their sprite.")]
     public float arrowHitboxSize = 0.9f;
 
+    [Header("DDR grading (closest the player got to the arrow)")]
+    public float ddrPerfectGap = 0.6f;
+    public float ddrExcellentGap = 1.1f;
+    public float ddrNiceGap = 1.7f;
+    public float ddrGoodGap = 2.4f;
+
     [Range(0f, 1f)]
     public float orbBodyAlpha = 0.6f;
 
@@ -1369,10 +1375,10 @@ public class OffbeatStagePlayer : MonoBehaviour
             // The closer the arrow passed to the player, the better.
             OffbeatGrade arrowGrade;
 
-            if (closestGap <= 0.15f) arrowGrade = OffbeatGrade.Perfect;
-            else if (closestGap <= 0.4f) arrowGrade = OffbeatGrade.Excellent;
-            else if (closestGap <= 0.8f) arrowGrade = OffbeatGrade.Nice;
-            else if (closestGap <= 1.3f) arrowGrade = OffbeatGrade.Good;
+            if (closestGap <= ddrPerfectGap) arrowGrade = OffbeatGrade.Perfect;
+            else if (closestGap <= ddrExcellentGap) arrowGrade = OffbeatGrade.Excellent;
+            else if (closestGap <= ddrNiceGap) arrowGrade = OffbeatGrade.Nice;
+            else if (closestGap <= ddrGoodGap) arrowGrade = OffbeatGrade.Good;
             else arrowGrade = OffbeatGrade.Bad;
 
             OffbeatScore.Judge(arrowGrade, instance.transform.position);
