@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18fad8b0cf191d546814fe7ab8392359, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OffbeatStagePlayer
-  stage: {fileID: 11400000, guid: 4dbb22f4703d496c8daf3fbbf3b5fa63, type: 2}
+  stage: {fileID: 11400000, guid: b0c3a86dcd98412bb52c17fd15c471d1, type: 2}
   playOnStart: 1
   blockPrefab: {fileID: 723438302515264932, guid: 008ac47de2ded9e4fa043536898d2247, type: 3}
   circlePrefab: {fileID: 590269170280579880, guid: 7c72ad0a2e5fbf446b9f0a7da594a007, type: 3}
