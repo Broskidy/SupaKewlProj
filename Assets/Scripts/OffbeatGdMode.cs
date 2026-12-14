@@ -29,12 +29,16 @@ public class OffbeatGdMode : MonoBehaviour
     public float shipMaxRiseBlocks = 16f;
     [Tooltip("Fastest the ship can sink, in blocks per second.")]
     public float shipMaxFallBlocks = 12.8f;
-    [Tooltip("Sinking acceleration when W is released, blocks per second squared.")]
-    public float shipReleaseAccelBlocks = 25f;
-    [Tooltip("Rising acceleration while W is held, blocks per second squared.")]
-    public float shipHoldAccelBlocks = 35f;
+    [Tooltip("Base ship acceleration in blocks per second squared: 0.4 x GD gravity 0.9582 = 46.")]
+    public float shipBaseAccelBlocks = 46f;
+    [Tooltip("W released and sinking: base x 0.8.")]
+    public float shipSinkMult = 0.8f;
+    [Tooltip("W released but still rising: base x 1.2 (it slows down faster).")]
+    public float shipRiseReleaseMult = 1.2f;
+    [Tooltip("W held and sinking: base x 1.5 (extra push to stop a fall).")]
+    public float shipHoldFallMult = 1.5f;
     [Tooltip("Shrinks all the ship's up and down movement so it fits this short strip (1 = Geometry Dash's full size, smaller = calmer).")]
-    public float shipVerticalScale = 0.5f;
+    public float shipVerticalScale = 0.6f;
 
     private const float GdBlocksPerSecond = 10.386f;
 
@@ -462,7 +466,9 @@ public class OffbeatGdMode : MonoBehaviour
             // Spaceship: W pushes up, letting go lets it sink.
             float k = scrollSpeed / GdBlocksPerSecond;      // world units per GD block-second
             float sc = shipVerticalScale;
-            float accel = (held ? shipHoldAccelBlocks : -shipReleaseAccelBlocks) * k * k / Tile * sc;
+            float m = held ? (vy < 0f ? shipHoldFallMult : 1f)
+                           : -(vy > 0f ? shipRiseReleaseMult : shipSinkMult);
+            float accel = m * shipBaseAccelBlocks * k * k / Tile * sc;
             vy = Mathf.Clamp(vy + accel * h,
                              -shipMaxFallBlocks * k * sc, shipMaxRiseBlocks * k * sc);
         }

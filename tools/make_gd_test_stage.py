@@ -28,9 +28,9 @@ GRAV, JUMP, PAD, ORB = 40.0, 10.2, 14.0, 10.2
 # Ship: Geometry Dash's own numbers in blocks (see OffbeatGdMode.cs), scaled to the stage speed.
 GD_BPS = 10.386
 _K = 6.0 / GD_BPS                    # SPEED / GD_BPS  (SPEED is set below; 6.0 for every test stage)
-SHIP_SC = 0.5                        # shipVerticalScale
+SHIP_SC = 0.6                        # shipVerticalScale
 SHIP_RISE, SHIP_FALL = 16.0 * _K * SHIP_SC, 12.8 * _K * SHIP_SC
-SHIP_REL, SHIP_HOLD = 25.0 * _K * _K / (32 / 48) * SHIP_SC, 35.0 * _K * _K / (32 / 48) * SHIP_SC
+SHIP_A = 46.0 * _K * _K / (32 / 48) * SHIP_SC
 SHIP_PAD = 13 / 48 - 0.15
 SHIP_HALF_W = 0.2
 SHIP_HALF_H = 13 / 48
@@ -171,7 +171,7 @@ def run_substeps(state, t, held, keydown, near):
     for _ in range(DECIDE):
         pad = SHIP_PAD if ship else 0.0
         if ship:
-            vy = min(SHIP_RISE, max(-SHIP_FALL, vy + (SHIP_HOLD if held else -SHIP_REL) * H))
+            vy = min(SHIP_RISE, max(-SHIP_FALL, vy + SHIP_A * ((1.5 if vy < 0 else 1.0) if held else -(1.2 if vy > 0 else 0.8)) * H))
         elif grounded and held:
             vy, grounded = JUMP, False
         prev = bottom
