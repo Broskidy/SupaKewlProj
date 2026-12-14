@@ -121,44 +121,58 @@ def at(kind, off, **kw):
     return g.add(kind, 0, at=arr + off, **kw)
 
 
-at('Spike', 0.0); at('Spike', 1.2)
-at('TinySpike', 2.5, tiles_w=3)
-at('LittleSpikes', 4.0, tiles_w=3, variant=0)
-at('MediumSpikes', 5.5, tiles_w=2, variant=1)
-at('Block', 7.0); at('Spike', 7.9)
-at('HalfBlock', 9.4, tiles_w=2)
-at('Gap', 11.2, tiles_w=2)
-at('JumpPad', 13.0); at('LittleSpikes', 13.9, tiles_w=3, variant=1)
-at('Pylon', 15.2); at('Pylon', 15.55)
-at('JumpOrb', 16.6, elev=1.6); at('Spike', 16.6)
-# climbing pillars with spike carpet between them
-cum = 18.6
-for kind, w, hh, v in [('LittleSpikes', 3, 1, 0), ('Block', 2, 1, 0), ('MediumSpikes', 2, 1, 1),
-                       ('Block', 2, 2, 0), ('LittleSpikes', 2, 1, 2), ('Block', 2, 3, 0),
-                       ('LittleSpikes', 2, 1, 1), ('Block', 2, 2, 0), ('MediumSpikes', 2, 1, 0),
-                       ('Block', 2, 1, 0)]:
-    g.add(kind, 0, tiles_w=w, tiles_h=hh, variant=v, at=arr + cum + (w / 2) * T)
-    cum += w * T
-# ---- spaceship: portal in, a few gates and spike rows, portal out, a couple of cube spikes
-tp = arr + cum + 1.4
-g.add('PortalShip', 0, at=tp)
-SP = tp + 2.0                                # first gate
+SHIP_ONLY = True        # a long spaceship demo; set False for the cube + short ship version
 
+if not SHIP_ONLY:
+    pass
 
 def gate(off, floor_t, ceil_t, w=2):
     g.add('Block', 0, tiles_w=w, tiles_h=floor_t, at=SP + off)
     g.add('Block', 0, tiles_w=w, tiles_h=ceil_t, ceiling=True, at=SP + off)
 
 
-gate(0.0, 1, 3)
-gate(1.8, 3, 1)
-gate(3.6, 2, 2)
-g.add('Spike', 0, tiles_w=4, at=SP + 5.4)
-g.add('Spike', 0, tiles_w=4, ceiling=True, at=SP + 5.4)
-gate(7.2, 2, 3)
-gate(9.0, 1, 1)
-gate(10.8, 4, 1)
-tq = SP + 12.6
+def spikes(off, w=4):
+    g.add('Spike', 0, tiles_w=w, at=SP + off)
+    g.add('Spike', 0, tiles_w=w, ceiling=True, at=SP + off)
+
+
+tp = arr + 0.5
+g.add('PortalShip', 0, at=tp)
+SP = tp + 2.2
+x = 0.0
+# 1. warm-up: wide gaps
+for f, c in [(1, 2), (2, 1), (1, 2), (2, 1)]:
+    gate(x, f, c); x += 2.0
+x += 0.6
+# 2. staircase up then down
+for f, c in [(1, 3), (2, 2), (3, 1), (2, 2), (1, 3)]:
+    gate(x, f, c); x += 1.8
+x += 0.8
+# 3. spike rows with gates between
+spikes(x); x += 2.2
+gate(x, 2, 2); x += 2.0
+spikes(x, 6); x += 2.4
+gate(x, 3, 2); x += 2.2
+# 4. a long tunnel
+gate(x, 2, 2, w=14); x += 3.4
+gate(x, 1, 3, w=10); x += 3.0
+# 5. slalom
+for f, c in [(1, 4), (4, 1), (1, 4), (4, 1), (2, 3), (3, 2)]:
+    gate(x, f, c); x += 1.6
+x += 0.8
+# 6. columns: a pillar from the floor, then one from the ceiling
+for i in range(5):
+    g.add('Block', 0, tiles_w=2, tiles_h=3, at=SP + x)
+    x += 1.2
+    g.add('Block', 0, tiles_w=2, tiles_h=3, ceiling=True, at=SP + x)
+    x += 1.2
+x += 0.6
+# 7. tight finale: small gaps and spike rows
+for f, c in [(2, 3), (3, 2), (1, 4), (2, 3), (4, 1)]:
+    gate(x, f, c); x += 1.8
+spikes(x, 3); x += 2.0
+gate(x, 2, 3); x += 2.0
+tq = SP + x + 0.6
 g.add('PortalCube', 0, elev=1.4, at=tq)
 g.add('Spike', 0, at=tq + 2.2)
 g.add('Spike', 0, at=tq + 3.4)
