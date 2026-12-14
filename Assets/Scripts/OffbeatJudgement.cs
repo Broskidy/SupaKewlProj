@@ -141,7 +141,7 @@ public class OffbeatJudgement : MonoBehaviour
         scoreLabel.transform.position = new Vector3(centreX, c - 1.75f, 0f);
         scoreNumber.transform.position = new Vector3(centreX, c - 2.6f, 0f);
         bestLabel.transform.position = new Vector3(centreX, c - 3.5f, 0f);
-        bestNumber.transform.position = new Vector3(centreX, c - 4.1f, 0f);
+        bestNumber.transform.position = new Vector3(centreX, c - 4.3f, 0f);
 
         Free(multLabelSprite);
         multLabelSprite = OffbeatPixelFont.Make(
