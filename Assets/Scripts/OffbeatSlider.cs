@@ -40,7 +40,7 @@ public class OffbeatSlider : MonoBehaviour
 
     private State state = State.Approach;
     private float t;                   // seconds since the slider appeared
-    private float offTime;
+    private float offTime, offTotal;
     private bool broken, finishedWell;
     private float fadeT;
 
@@ -677,6 +677,12 @@ public class OffbeatSlider : MonoBehaviour
 
         if (hit)
         {
+            // Graded by how near the middle of the first circle you are.
+            OffbeatScore.Judge(
+                OffbeatScore.GradeFromDistance(
+                    Vector2.Distance(player.position, track[0]) / Mathf.Max(0.01f, headRadius)),
+                track[0]);
+
             if (onHeadHit != null) onHeadHit();
 
             Burst(track[0], 12, 3f);
@@ -693,6 +699,7 @@ public class OffbeatSlider : MonoBehaviour
         }
         else
         {
+            OffbeatScore.Judge(OffbeatGrade.Miss, track[0]);
             Strike();
             Burst(track[0], 5, 2f);
             ringPopping = true;
@@ -715,7 +722,11 @@ public class OffbeatSlider : MonoBehaviour
             if (!broken)
             {
                 finishedWell = true;
-                OffbeatScore.Success();
+
+                // Graded by how much of the ride you stayed on the ball.
+                float rideTime = total / speed;
+                float onBall = 1f - Mathf.Clamp01(offTotal / Mathf.Max(0.01f, rideTime));
+                OffbeatScore.Judge(OffbeatScore.GradeFromAccuracy(onBall), endPos);
                 Burst(endPos, 24, 5f);
 
                 // Pop: a ring bursts out of the end circle, which flashes
@@ -758,11 +769,15 @@ public class OffbeatSlider : MonoBehaviour
         if (inside)
             offTime = 0f;
         else
+        {
             offTime += dt;
+            offTotal += dt;
+        }
 
         if (offTime > LeaveGrace)
         {
             broken = true;
+            OffbeatScore.Judge(OffbeatGrade.Miss, ball);
             Strike();
             Burst(ball, 6, 2.5f);
             ballSr.color = new Color(0.5f, 0.5f, 0.5f, 0.8f);

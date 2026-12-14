@@ -86,6 +86,7 @@ public class OffbeatStagePlayer : MonoBehaviour
     // The Piano Tiles board, created the first time a change asks for it.
     private OffbeatPianoBoard pianoBoard;
     private OffbeatCombo combo;
+    private OffbeatJudgement judgement;
 
     // The Geometry Dash mode, created the first time a change asks for it.
     private OffbeatGdMode gd;
@@ -111,6 +112,11 @@ public class OffbeatStagePlayer : MonoBehaviour
         // The combo counter is there for the whole battle.
         combo = OffbeatCombo.Create();
         combo.Place(arenaMin, arenaMax);
+
+        // Grades (PERFECT ... MISS) and the score.
+        OffbeatScore.ResetScore();
+        judgement = OffbeatJudgement.Create();
+        judgement.Place(arenaMin, arenaMax);
 
         OffbeatScore.OnSuccess += OnScoreSuccess;
 
@@ -155,6 +161,9 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         if (combo != null)
             Destroy(combo.gameObject);
+
+        if (judgement != null)
+            Destroy(judgement.gameObject);
 
         if (arenaMask != null)
             Destroy(arenaMask.gameObject);
@@ -300,6 +309,9 @@ public class OffbeatStagePlayer : MonoBehaviour
         if (combo != null)
             combo.Place(min, max);
 
+        if (judgement != null)
+            judgement.Place(min, max);
+
         if (receptorRow != null)
             receptorRow.Place(min, max);
 
@@ -346,6 +358,11 @@ public class OffbeatStagePlayer : MonoBehaviour
     public void PlayStage()
     {
         StopStage();
+        OffbeatScore.ResetScore();
+
+        if (judgement != null)
+            judgement.ResetAll();
+
         stageRoutine = StartCoroutine(PlayStageRoutine());
     }
 
@@ -651,7 +668,13 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         if (on)
         {
-            OffbeatScore.Success();
+            // Graded by how near the middle of the tile the player was.
+            float nx = Mathf.Abs(player.position.x - x) / (colW * 0.5f);
+            float ny = Mathf.Abs(player.position.y - endY) / (rowH * 0.5f);
+
+            OffbeatScore.Judge(
+                OffbeatScore.GradeFromDistance(Mathf.Max(nx, ny)),
+                new Vector2(x, endY));
         }
         else
         {
@@ -659,6 +682,8 @@ public class OffbeatStagePlayer : MonoBehaviour
             // the player was invulnerable and no strike was taken.)
             if (combo != null)
                 combo.Miss();
+
+            OffbeatScore.Judge(OffbeatGrade.Miss, new Vector2(x, endY));
 
             PlayerHealth health = GetPlayerHealth();
 
@@ -1272,11 +1297,21 @@ public class OffbeatStagePlayer : MonoBehaviour
 
             circleCaught = playerInside;
 
+            Vector2 orbPos = instance.transform.position;
+
             if (playerInside)
-                OffbeatScore.Success();
+            {
+                // Graded by how near the middle of the orb you are.
+                float ratio = Vector2.Distance(player.position, orbPos) /
+                              Mathf.Max(0.01f, settings.circleRadius);
+
+                OffbeatScore.Judge(OffbeatScore.GradeFromDistance(ratio), orbPos);
+            }
 
             if (!playerInside)
             {
+                OffbeatScore.Judge(OffbeatGrade.Miss, orbPos);
+
                 PlayerHealth health = GetPlayerHealth();
 
                 if (health != null)
