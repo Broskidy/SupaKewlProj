@@ -1231,7 +1231,9 @@ public class OffbeatStagePlayer : MonoBehaviour
         activeAttacks.Add(bar);
 
         float length = settings.ddrHoldLength;
-        float width = HoldBarWidthPx / 24f;     // the picture's own width
+        float width = sr.sprite != null
+            ? sr.sprite.rect.width / sr.sprite.pixelsPerUnit : 1f;
+        float headHalf = Mathf.Abs(settings.size.y) * 0.5f;
         float speed = Mathf.Max(0.01f, settings.movementSpeed);
 
         Vector3 prev = head.transform.position;
@@ -1268,8 +1270,11 @@ public class OffbeatStagePlayer : MonoBehaviour
                     break;
             }
 
-            float len = head != null ? length : tailBehind;
-            Vector3 centre = frontPoint - (Vector3)(dir * (len * 0.5f));
+            // The body's front end lines up with the front of the arrow's
+            // picture, so the arrow (drawn on top) covers it.
+            float len = (head != null ? length : tailBehind) + headHalf;
+            Vector3 front = frontPoint + (Vector3)(dir * headHalf);
+            Vector3 centre = front - (Vector3)(dir * (len * 0.5f));
 
             // The picture runs up its own y axis with the rounded end at the
             // bottom (the tail end), so turn it to point along the lane.
@@ -1277,7 +1282,7 @@ public class OffbeatStagePlayer : MonoBehaviour
             bar.transform.rotation = Quaternion.Euler(
                 0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
             sr.size = new Vector2(width, len);
-            box.size = new Vector2(width, len);
+            box.size = new Vector2(width * 0.85f, len);
 
             yield return null;
         }
@@ -1288,12 +1293,13 @@ public class OffbeatStagePlayer : MonoBehaviour
             Destroy(bar);
     }
 
-    // The held part of a hold arrow, drawn like a DDR freeze body: a long strip
-    // as wide as the arrow, with chevrons (in the arrow's own direction)
-    // repeating down its length, and a chamfered tail end. One flat colour:
-    // a LIGHTER shade of the arrow's colour with the arrow's colour for the
-    // chevrons, and the same white outline as the arrows.
-    private const int HoldBarWidthPx = 25;
+    // The held part of a hold arrow, built from the arrow's OWN picture the way
+    // DDR draws a freeze arrow: the arrow stretched out along its length. The
+    // widest row of the arrow is repeated into a long body (with chevrons in
+    // the arrow's direction), while the tip / wings and the stem keep their
+    // shape at the ends. The body is a LIGHTER shade of the arrow's colour; the
+    // arrow's white outline stays. The normal arrow is drawn on top of it as
+    // the head.
     private readonly Dictionary<OffbeatArrowFacing, Sprite> holdBarSprites =
         new Dictionary<OffbeatArrowFacing, Sprite>();
 
@@ -1324,6 +1330,39 @@ public class OffbeatStagePlayer : MonoBehaviour
         }
     }
 
+    // Reads a picture that is not marked readable, by copying it through the
+    // graphics card. Returns the pixels row by row from the TOP row down.
+    private static Color32[] ReadScreenRows(Texture2D tex, out int w, out int h)
+    {
+        w = tex.width;
+        h = tex.height;
+
+        RenderTexture rt = RenderTexture.GetTemporary(
+            w, h, 0, RenderTextureFormat.ARGB32);
+        rt.filterMode = FilterMode.Point;
+        Graphics.Blit(tex, rt);
+
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture.active = rt;
+
+        Texture2D copy = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        copy.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+
+        RenderTexture.active = previous;
+        RenderTexture.ReleaseTemporary(rt);
+
+        Color32[] bottomUp = copy.GetPixels32();
+        Object.Destroy(copy);
+
+        Color32[] rows = new Color32[w * h];
+
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                rows[y * w + x] = bottomUp[(h - 1 - y) * w + x];
+
+        return rows;
+    }
+
     private Sprite HoldBarSprite(OffbeatArrowFacing facing)
     {
         Sprite s;
@@ -1331,107 +1370,142 @@ public class OffbeatStagePlayer : MonoBehaviour
         if (holdBarSprites.TryGetValue(facing, out s) && s != null)
             return s;
 
+        string name = facing == OffbeatArrowFacing.Up ? "up"
+                    : facing == OffbeatArrowFacing.Down ? "down"
+                    : facing == OffbeatArrowFacing.Left ? "left" : "right";
+
+        Sprite arrow = Resources.Load<Sprite>("Attacks/arrow_" + name);
+
+        if (arrow == null)
+            return null;
+
+        int w, h;
+        Color32[] src = ReadScreenRows(arrow.texture, out w, out h);
+
         bool sideways = facing == OffbeatArrowFacing.Left ||
                         facing == OffbeatArrowFacing.Right;
 
-        const int capRows = 6;                  // the chamfered tail end
-        const int topRows = 1;
-        int period = sideways ? 24 : 8;         // one chevron
-        int w = HoldBarWidthPx;
-        int h = capRows + period + topRows;
-        int centre = w / 2;
+        // 1. Find the widest rows of the arrow.
+        int[] count = new int[h];
+        int[] first = new int[h];
+        int[] last = new int[h];
+        int best = 0;
+
+        for (int y = 0; y < h; y++)
+        {
+            first[y] = w;
+            last[y] = -1;
+
+            for (int x = 0; x < w; x++)
+            {
+                if (src[y * w + x].a <= 128)
+                    continue;
+
+                count[y]++;
+                first[y] = Mathf.Min(first[y], x);
+                last[y] = Mathf.Max(last[y], x);
+            }
+
+            best = Mathf.Max(best, count[y]);
+        }
+
+        List<int> widest = new List<int>();
+
+        for (int y = 0; y < h; y++)
+            if (count[y] >= best - 1)
+                widest.Add(y);
+
+        // Up: the lowest widest row (wings stay above it). Down: the highest.
+        // Left / Right: the middle one.
+        int row = facing == OffbeatArrowFacing.Up ? widest[widest.Count - 1]
+                : facing == OffbeatArrowFacing.Down ? widest[0]
+                : widest[widest.Count / 2];
+
+        int period = sideways ? 24 : 8;
+        int newH = h - 1 + period;
+        int left = first[row];
+        int right = last[row];
+        int centre = (left + right) / 2;
 
         Color32 baseColour = ArrowColourOf(facing);
         Color32 white = new Color32(255, 255, 255, 255);
         Color32 light = Color32.Lerp(baseColour, white, 0.6f);
-        Color32[] px = new Color32[w * h];
+        Color32[] rows = new Color32[w * newH];     // top row first
 
-        // 1. Which pixels are inside the shape.
-        bool[] inside = new bool[w * h];
-
-        for (int y = 0; y < h; y++)             // y = 0 is the tail end
+        for (int y = 0; y < newH; y++)
         {
             for (int x = 0; x < w; x++)
             {
-                int dx = Mathf.Min(x, w - 1 - x);
-                inside[y * w + x] = y >= capRows || dx >= (capRows - 1 - y);
-            }
-        }
+                Color32 c;
 
-        // 2. Fill, chevrons, then the outline (an inside pixel with an outside
-        //    neighbour; the top edge continues into the next tile).
-        for (int y = 0; y < h; y++)
-        {
-            for (int x = 0; x < w; x++)
-            {
-                int i = y * w + x;
-
-                if (!inside[i])
+                if (y < row || y >= row + period)
                 {
-                    px[i] = new Color32(0, 0, 0, 0);
-                    continue;
+                    // Rows kept from the arrow: its colour becomes the
+                    // lighter shade, the white outline stays.
+                    int sy = y < row ? y : y - period + 1;
+                    c = src[sy * w + x];
+
+                    if (c.a > 128 && !(c.r > 235 && c.g > 235 && c.b > 235))
+                        c = light;
                 }
-
-                bool edge =
-                    x == 0 || x == w - 1 || y == 0 ||
-                    !inside[i - 1] || !inside[i + 1] ||
-                    (y > 0 && !inside[i - w]);
-
-                if (edge)
+                else if (x < left || x > right)
                 {
-                    px[i] = white;
-                    continue;
+                    c = new Color32(0, 0, 0, 0);
                 }
-
-                bool chevron = false;
-                int dxc = Mathf.Abs(x - centre);
-
-                if (y >= capRows)
+                else if (x == left || x == right)
                 {
-                    int yy = y - capRows;
+                    c = white;
+                }
+                else
+                {
+                    // The repeated body: chevrons in the arrow's direction.
+                    int yy = period - 1 - (y - row);     // counted upwards
+                    int dxc = Mathf.Abs(x - centre);
+                    bool chevron;
 
-                    switch (facing)
+                    if (facing == OffbeatArrowFacing.Up)
+                        chevron = ((yy + dxc / 2) % period) < 3;
+                    else if (facing == OffbeatArrowFacing.Down)
+                        chevron = (((yy - dxc / 2) % period + period)
+                                   % period) < 3;
+                    else
                     {
-                        case OffbeatArrowFacing.Up:
-                            chevron = ((yy + dxc / 2) % period) < 3;
-                            break;
+                        int t = Mathf.Abs((yy % period) - period / 2);
+                        int apex = facing == OffbeatArrowFacing.Left
+                            ? centre - 9 : centre + 9;
+                        int line = facing == OffbeatArrowFacing.Left
+                            ? apex + t : apex - t;
 
-                        case OffbeatArrowFacing.Down:
-                            chevron = (((yy - dxc / 2) % period + period)
-                                       % period) < 3;
-                            break;
-
-                        default:
-                        {
-                            // Left / Right: a "<" or ">" stacked down the strip.
-                            int t = Mathf.Abs((yy % period) - period / 2);
-                            int apex = facing == OffbeatArrowFacing.Left
-                                ? centre - 9 : centre + 9;
-                            int line = facing == OffbeatArrowFacing.Left
-                                ? apex + t : apex - t;
-
-                            chevron = facing == OffbeatArrowFacing.Left
-                                ? (x >= line && x < line + 3)
-                                : (x <= line && x > line - 3);
-                            break;
-                        }
+                        chevron = facing == OffbeatArrowFacing.Left
+                            ? (x >= line && x < line + 3)
+                            : (x <= line && x > line - 3);
                     }
+
+                    c = chevron ? baseColour : light;
                 }
 
-                px[i] = chevron ? baseColour : light;
+                rows[y * w + x] = c;
             }
         }
 
-        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        // Back to bottom-up order for the texture.
+        Color32[] px = new Color32[w * newH];
+
+        for (int y = 0; y < newH; y++)
+            for (int x = 0; x < w; x++)
+                px[(newH - 1 - y) * w + x] = rows[y * w + x];
+
+        Texture2D tex = new Texture2D(w, newH, TextureFormat.RGBA32, false);
         tex.filterMode = FilterMode.Point;
         tex.wrapMode = TextureWrapMode.Clamp;
         tex.SetPixels32(px);
         tex.Apply();
 
-        // The tail end and the two edges stay fixed; the middle repeats.
-        s = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f),
-                          24f, 0, SpriteMeshType.FullRect,
-                          new Vector4(1, capRows, 1, topRows));
+        // The arrow's ends keep their shape; the repeated body in the middle
+        // is what gets tiled to the hold's length.
+        s = Sprite.Create(tex, new Rect(0, 0, w, newH), new Vector2(0.5f, 0.5f),
+                          arrow.pixelsPerUnit, 0, SpriteMeshType.FullRect,
+                          new Vector4(0, h - 1 - row, 0, row));
 
         holdBarSprites[facing] = s;
         return s;

@@ -58,40 +58,44 @@ def shifted(a, delta, prefix):
 attacks, changes = [], []
 t = 1.0
 
-# Set GD_ONLY = False to put the blocks, orbs, sliders, DDR and piano sections back in.
-GD_ONLY = True
+# What the demo contains:
+#   'ddr_piano' - the DDR section (with hold arrows) then the Piano Tiles section (with long tiles)
+#   'gd'        - the long spaceship demo
+#   'all'       - blocks + orbs, sliders, DDR, piano, then the Geometry Dash section
+DEMO = 'ddr_piano'
 
-if not GD_ONLY:
-    # ------------------------------------------------------------ 1. blocks + orbs
-    # (safeSide: 0 top, 1 bottom, 2 left, 3 right; colour: 2 red, 3 blue)
-    t0 = t
-    BLOCKS = [('Block, cut from the top', 0, -3.0, 1.0, 2, 0),
-              ('Block, cut from the left', 2, 3.0, -1.0, 3, 0),
-              ('Block, cut from the bottom', 1, 0.0, 1.5, 2, 0),
-              ('Block, cut from the right', 3, -3.0, -1.5, 3, 0),
-              ('Any-direction block A', 0, -2.5, 0.0, 2, 1),
-              ('Any-direction block B', 0, 3.0, 1.0, 3, 1)]
-    for i, (name, side, x, y, col, anyd) in enumerate(BLOCKS):
-        attacks.append(attack('Demo: ' + name, 0, t0 + i * 4.5, 4.5, x, y, 1.5, 1.5,
-                              safeSide=side, color=col, anyDirection=anyd))
-    t = t0 + len(BLOCKS) * 4.5 + 1.0
-    for i, (x, y, col) in enumerate([(0, 0, 1), (-4, 2, 4), (4, -2, 2), (0, 2, 3), (-3, -2, 1)]):
-        attacks.append(attack('Demo: Orb %d' % (i + 1), 1, t + i * 1.7, 1.5, x, y, 2, 2,
-                              circleRadius=1, color=col))
-    t = t + 5 * 1.7 + 2.5
+if DEMO in ('all', 'ddr_piano'):
+    if DEMO == 'all':
+        # ------------------------------------------------------------ 1. blocks + orbs
+        # (safeSide: 0 top, 1 bottom, 2 left, 3 right; colour: 2 red, 3 blue)
+        t0 = t
+        BLOCKS = [('Block, cut from the top', 0, -3.0, 1.0, 2, 0),
+                  ('Block, cut from the left', 2, 3.0, -1.0, 3, 0),
+                  ('Block, cut from the bottom', 1, 0.0, 1.5, 2, 0),
+                  ('Block, cut from the right', 3, -3.0, -1.5, 3, 0),
+                  ('Any-direction block A', 0, -2.5, 0.0, 2, 1),
+                  ('Any-direction block B', 0, 3.0, 1.0, 3, 1)]
+        for i, (name, side, x, y, col, anyd) in enumerate(BLOCKS):
+            attacks.append(attack('Demo: ' + name, 0, t0 + i * 4.5, 4.5, x, y, 1.5, 1.5,
+                                  safeSide=side, color=col, anyDirection=anyd))
+        t = t0 + len(BLOCKS) * 4.5 + 1.0
+        for i, (x, y, col) in enumerate([(0, 0, 1), (-4, 2, 4), (4, -2, 2), (0, 2, 3), (-3, -2, 1)]):
+            attacks.append(attack('Demo: Orb %d' % (i + 1), 1, t + i * 1.7, 1.5, x, y, 2, 2,
+                                  circleRadius=1, color=col))
+        t = t + 5 * 1.7 + 2.5
 
-    # ------------------------------------------------------------------- 2. sliders
-    sl = load('Stage 07 - Slider Test')
-    keep = [a for a in sl['attacks'] if a['startTime'] < 17.0]
-    delta = t - 2.0
-    for a in keep:
-        attacks.append(shifted(a, delta, 'Demo: '))
-    t = max(a['startTime'] for a in attacks) + 7.0
+        # ------------------------------------------------------------------- 2. sliders
+        sl = load('Stage 07 - Slider Test')
+        keep = [a for a in sl['attacks'] if a['startTime'] < 17.0]
+        delta = t - 2.0
+        for a in keep:
+            attacks.append(shifted(a, delta, 'Demo: '))
+        t = max(a['startTime'] for a in attacks) + 7.0
 
     # ---------------------------------------------------------------------- 3. DDR
     ddr = load('Stage 03 - DDR Test')
     changes.append(change('DDR arena', t, 0, 1, 6, 9))
-    ddr_keep = [a for a in ddr['attacks'] if a['startTime'] < 14.0]
+    ddr_keep = [a for a in ddr['attacks'] if a['startTime'] < (60.0 if DEMO == 'ddr_piano' else 14.0)]
     for a in ddr_keep:
         attacks.append(shifted(a, t, 'Demo: '))
     t_end = t + max(a['startTime'] for a in ddr_keep) + 3.0
@@ -103,88 +107,89 @@ if not GD_ONLY:
     pdelta = t - pch['time']
     c = copy.deepcopy(pch); c['time'] = round(pch['time'] + pdelta, 4); c['label'] = 'Piano board'
     changes.append(c)
-    p_keep = [a for a in pi['attacks'] if a['startTime'] < 14.0]
+    p_keep = [a for a in pi['attacks'] if a['startTime'] < (pch['time'] + 30.0 if DEMO == 'ddr_piano' else 14.0)]
     for a in p_keep:
         attacks.append(shifted(a, pdelta, 'Demo: '))
     t_end = max(a['startTime'] for a in p_keep) + pdelta + 1.7 + 1.5
     t = t_end        # straight into the next arena: one shift, not two
 
 
-# ------------------------------------------------------------- 5. Geometry Dash
-g.OBS.clear()
-begin = t + BLACKOUT                    # the cube starts here
-arr = begin + 2.0
-T = g.TILE / g.SPEED
+if DEMO in ('all', 'gd'):
+    # ------------------------------------------------------------- 5. Geometry Dash
+    g.OBS.clear()
+    begin = t + BLACKOUT                    # the cube starts here
+    arr = begin + 2.0
+    T = g.TILE / g.SPEED
 
 
-def at(kind, off, **kw):
-    return g.add(kind, 0, at=arr + off, **kw)
+    def at(kind, off, **kw):
+        return g.add(kind, 0, at=arr + off, **kw)
 
 
-SHIP_ONLY = True        # a long spaceship demo; set False for the cube + short ship version
+    SHIP_ONLY = True        # a long spaceship demo; set False for the cube + short ship version
 
-if not SHIP_ONLY:
-    pass
+    if not SHIP_ONLY:
+        pass
 
-def gate(off, floor_t, ceil_t, w=2):
-    g.add('Block', 0, tiles_w=w, tiles_h=floor_t, at=SP + off)
-    g.add('Block', 0, tiles_w=w, tiles_h=ceil_t, ceiling=True, at=SP + off)
-
-
-def spikes(off, w=4):
-    g.add('Spike', 0, tiles_w=w, at=SP + off)
-    g.add('Spike', 0, tiles_w=w, ceiling=True, at=SP + off)
+    def gate(off, floor_t, ceil_t, w=2):
+        g.add('Block', 0, tiles_w=w, tiles_h=floor_t, at=SP + off)
+        g.add('Block', 0, tiles_w=w, tiles_h=ceil_t, ceiling=True, at=SP + off)
 
 
-tp = arr + 0.5
-g.add('PortalShip', 0, at=tp)
-SP = tp + 2.2
-x = 0.0
-# 1. warm-up: wide gaps
-for f, c in [(1, 2), (2, 1), (1, 2), (2, 1)]:
-    gate(x, f, c); x += 2.0
-x += 0.6
-# 2. staircase up then down
-for f, c in [(1, 3), (2, 2), (3, 1), (2, 2), (1, 3)]:
-    gate(x, f, c); x += 1.8
-x += 0.8
-# 3. spike rows with gates between
-spikes(x); x += 2.2
-gate(x, 2, 2); x += 2.0
-spikes(x, 6); x += 2.4
-gate(x, 3, 2); x += 2.2
-# 4. a long tunnel
-gate(x, 2, 2, w=14); x += 3.4
-gate(x, 1, 3, w=10); x += 3.0
-# 5. slalom
-for f, c in [(1, 4), (4, 1), (1, 4), (4, 1), (2, 3), (3, 2)]:
-    gate(x, f, c); x += 1.6
-x += 0.8
-# 6. columns: a pillar from the floor, then one from the ceiling
-for i in range(5):
-    g.add('Block', 0, tiles_w=2, tiles_h=3, at=SP + x)
-    x += 1.2
-    g.add('Block', 0, tiles_w=2, tiles_h=3, ceiling=True, at=SP + x)
-    x += 1.2
-x += 0.6
-# 7. tight finale: small gaps and spike rows
-for f, c in [(2, 3), (3, 2), (1, 4), (2, 3), (4, 1)]:
-    gate(x, f, c); x += 1.8
-spikes(x, 3); x += 2.0
-gate(x, 2, 3); x += 2.0
-tq = SP + x + 0.6
-g.add('PortalCube', 0, elev=1.4, at=tq)
-g.add('Spike', 0, at=tq + 2.2)
-g.add('Spike', 0, at=tq + 3.4)
-last = max(o.arrival for o in g.OBS)
-ok, when, widest = g.survivable(begin, last + 0.8)
-print('Geometry Dash section clearable without a strike:', ok)
-assert ok, 'GD demo section is not clearable (stuck at %.2f)' % when
-changes.append(change('Geometry Dash strip', t, 0, 0, 12, 4.5, geometryDash=1, gdSpeed=6))
-for o in sorted(g.OBS, key=lambda o: o.spawn):
-    attacks.append(attack('Demo: GD ' + o.name, 4, o.spawn, 1, 0.0, o.elev, o.tw, o.th,
-                          gdKind=o.kind, gdVariant=o.variant, gdCeiling=1 if o.ceiling else 0))
-t_end = last + 1.2
+    def spikes(off, w=4):
+        g.add('Spike', 0, tiles_w=w, at=SP + off)
+        g.add('Spike', 0, tiles_w=w, ceiling=True, at=SP + off)
+
+
+    tp = arr + 0.5
+    g.add('PortalShip', 0, at=tp)
+    SP = tp + 2.2
+    x = 0.0
+    # 1. warm-up: wide gaps
+    for f, c in [(1, 2), (2, 1), (1, 2), (2, 1)]:
+        gate(x, f, c); x += 2.0
+    x += 0.6
+    # 2. staircase up then down
+    for f, c in [(1, 3), (2, 2), (3, 1), (2, 2), (1, 3)]:
+        gate(x, f, c); x += 1.8
+    x += 0.8
+    # 3. spike rows with gates between
+    spikes(x); x += 2.2
+    gate(x, 2, 2); x += 2.0
+    spikes(x, 6); x += 2.4
+    gate(x, 3, 2); x += 2.2
+    # 4. a long tunnel
+    gate(x, 2, 2, w=14); x += 3.4
+    gate(x, 1, 3, w=10); x += 3.0
+    # 5. slalom
+    for f, c in [(1, 4), (4, 1), (1, 4), (4, 1), (2, 3), (3, 2)]:
+        gate(x, f, c); x += 1.6
+    x += 0.8
+    # 6. columns: a pillar from the floor, then one from the ceiling
+    for i in range(5):
+        g.add('Block', 0, tiles_w=2, tiles_h=3, at=SP + x)
+        x += 1.2
+        g.add('Block', 0, tiles_w=2, tiles_h=3, ceiling=True, at=SP + x)
+        x += 1.2
+    x += 0.6
+    # 7. tight finale: small gaps and spike rows
+    for f, c in [(2, 3), (3, 2), (1, 4), (2, 3), (4, 1)]:
+        gate(x, f, c); x += 1.8
+    spikes(x, 3); x += 2.0
+    gate(x, 2, 3); x += 2.0
+    tq = SP + x + 0.6
+    g.add('PortalCube', 0, elev=1.4, at=tq)
+    g.add('Spike', 0, at=tq + 2.2)
+    g.add('Spike', 0, at=tq + 3.4)
+    last = max(o.arrival for o in g.OBS)
+    ok, when, widest = g.survivable(begin, last + 0.8)
+    print('Geometry Dash section clearable without a strike:', ok)
+    assert ok, 'GD demo section is not clearable (stuck at %.2f)' % when
+    changes.append(change('Geometry Dash strip', t, 0, 0, 12, 4.5, geometryDash=1, gdSpeed=6))
+    for o in sorted(g.OBS, key=lambda o: o.spawn):
+        attacks.append(attack('Demo: GD ' + o.name, 4, o.spawn, 1, 0.0, o.elev, o.tw, o.th,
+                              gdKind=o.kind, gdVariant=o.variant, gdCeiling=1 if o.ceiling else 0))
+    t_end = last + 1.2
 changes.append(change('Back to the normal arena', t_end))
 length = t_end + BLACKOUT + 3.0
 
