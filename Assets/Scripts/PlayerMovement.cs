@@ -7,12 +7,17 @@ public class PlayerMovement : MonoBehaviour
     [Header("Movement")]
     public float moveSpeed = 5f;
 
+    [Tooltip("Holding Space multiplies the speed by this (a slower, " +
+             "more careful move).")]
+    [Range(0.1f, 1f)] public float slowMultiplier = 0.5f;
+
     [Header("Arena Boundaries")]
     public Vector2 minBounds = new Vector2(-5.85f, -3.35f);
     public Vector2 maxBounds = new Vector2(5.85f, 3.35f);
 
     private Rigidbody2D rb;
     private Vector2 movementInput;
+    private bool slow;
 
     void Awake()
     {
@@ -28,12 +33,15 @@ public class PlayerMovement : MonoBehaviour
 
         // Prevent diagonal movement being faster
         movementInput = movementInput.normalized;
+
+        slow = Input.GetKey(KeyCode.Space);
     }
 
     void FixedUpdate()
     {
         Vector2 newPosition = rb.position +
-            movementInput * moveSpeed * Time.fixedDeltaTime;
+            movementInput * moveSpeed * (slow ? slowMultiplier : 1f) *
+            Time.fixedDeltaTime;
 
         // Keep player inside the battle arena
         newPosition.x = Mathf.Clamp(
