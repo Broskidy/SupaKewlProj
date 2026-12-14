@@ -799,6 +799,7 @@ public class OffbeatGdMode : MonoBehaviour
         }
 
         ghost = false;
+        health.ExtraFlashing = false;
     }
 
     private bool OverGap(float half)
