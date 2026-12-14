@@ -32,7 +32,9 @@ public class OffbeatGdMode : MonoBehaviour
     [Tooltip("Sinking acceleration when W is released, blocks per second squared.")]
     public float shipReleaseAccelBlocks = 25f;
     [Tooltip("Rising acceleration while W is held, blocks per second squared.")]
-    public float shipHoldAccelBlocks = 50f;
+    public float shipHoldAccelBlocks = 35f;
+    [Tooltip("Shrinks all the ship's up and down movement so it fits this short strip (1 = Geometry Dash's full size, smaller = calmer).")]
+    public float shipVerticalScale = 0.5f;
 
     private const float GdBlocksPerSecond = 10.386f;
 
@@ -44,7 +46,9 @@ public class OffbeatGdMode : MonoBehaviour
     // The ship picture is taller than the player's hitbox, so the ship
     // stops this far from the floor and ceiling to keep the picture inside.
     public const float ShipPad = 13f / 48f - 0.15f;   // half the ship picture's height minus half the player box
-    public const float ShipHalfW = 16f / 48f;         // half the ship picture's width
+    public const float ShipHalfW = 0.2f;              // half the ship's solid box width (a bit narrower than the picture)
+    public const float ShipHalfH = 13f / 48f;         // half the ship picture's height (solid box)
+    public const float ShipHazardHalf = 0.09f;        // spikes only hurt in this small centre box
 
     public const float PortalW = 23f / 48f;
     public const float PortalH = 76f / 48f;
@@ -457,9 +461,10 @@ public class OffbeatGdMode : MonoBehaviour
         {
             // Spaceship: W pushes up, letting go lets it sink.
             float k = scrollSpeed / GdBlocksPerSecond;      // world units per GD block-second
-            float accel = (held ? shipHoldAccelBlocks : -shipReleaseAccelBlocks) * k * k / Tile;
+            float sc = shipVerticalScale;
+            float accel = (held ? shipHoldAccelBlocks : -shipReleaseAccelBlocks) * k * k / Tile * sc;
             vy = Mathf.Clamp(vy + accel * h,
-                             -shipMaxFallBlocks * k, shipMaxRiseBlocks * k);
+                             -shipMaxFallBlocks * k * sc, shipMaxRiseBlocks * k * sc);
         }
         else if (grounded && held)
         {
@@ -580,7 +585,7 @@ public class OffbeatGdMode : MonoBehaviour
             else if (o.Hazard)
             {
                 bool hazardHit = ship
-                    ? (Mathf.Abs(o.x - playerX) < o.w * 0.5f + ShipHalfW + 0.1f && ShipHitsHazard(o))
+                    ? (Mathf.Abs(o.x - playerX) < o.w * 0.5f + ShipHazardHalf && ShipHitsHazard(o))
                     : (Mathf.Abs(o.x - playerX) < o.w * 0.5f + half &&
                        HazardHit(o, boxL, boxR, boxB, boxT));
 
@@ -956,7 +961,7 @@ public class OffbeatGdMode : MonoBehaviour
     // The hitbox uses the same angle, so what you see is what touches.
     private int ShipBucket()
     {
-        float ang = Mathf.Clamp(Mathf.Atan2(vy, scrollSpeed) * Mathf.Rad2Deg, -60f, 60f);
+        float ang = Mathf.Clamp(Mathf.Atan2(vy / shipVerticalScale, scrollSpeed) * Mathf.Rad2Deg, -60f, 60f);
         return Mathf.FloorToInt(ang / 5f + 0.5f);       // -12 .. 12
     }
 
@@ -1013,7 +1018,7 @@ public class OffbeatGdMode : MonoBehaviour
         if (on)
         {
             float k = scrollSpeed / GdBlocksPerSecond;
-            vy = Mathf.Clamp(vy, -shipMaxFallBlocks * k, shipMaxRiseBlocks * k);
+            vy = Mathf.Clamp(vy, -shipMaxFallBlocks * k * shipVerticalScale, shipMaxRiseBlocks * k * shipVerticalScale);
         }
 
         if (player == null)
@@ -1227,58 +1232,24 @@ public class OffbeatGdMode : MonoBehaviour
         }
     }
 
+    // The ship uses plain boxes like Geometry Dash, not its picture's shape:
+    // a box about as wide as the cockpit and as tall as the picture for
+    // blocks, and a small box in the middle for spikes.
     private bool ShipHitsSolid(Obstacle o)
     {
-        EnsureShipShape();
-        Vector2[] pts = shipAll[ShipBucket() + 12];
         float cy = bottom + PlayerSize * 0.5f;
         float left = o.x - o.w * 0.5f, right = o.x + o.w * 0.5f;
-        float lo = o.bottom + 0.005f, hi = o.Top - 0.005f;
+        float lo = o.bottom + 0.01f, hi = o.Top - 0.01f;
 
-        for (int i = 0; i < pts.Length; i++)
-        {
-            float x = playerX + pts[i].x;
-            float y = cy + pts[i].y;
-
-            if (x > left && x < right && y > lo && y < hi)
-                return true;
-        }
-
-        return false;
+        return playerX + ShipHalfW > left && playerX - ShipHalfW < right &&
+               cy + ShipHalfH > lo && cy - ShipHalfH < hi;
     }
 
     private bool ShipHitsHazard(Obstacle o)
     {
-        if (o.tileMasks == null)
-            return false;
-
-        EnsureShipShape();
-        Vector2[] pts = shipInner[ShipBucket() + 12];
         float cy = bottom + PlayerSize * 0.5f;
-        float left0 = o.x - o.w * 0.5f;
-        int count = 0;
-
-        for (int i = 0; i < pts.Length; i++)
-        {
-            float x = playerX + pts[i].x - left0;
-            float y = cy + pts[i].y;
-            int tile = Mathf.FloorToInt(x / Tile);
-
-            if (tile < 0 || tile >= o.tileMasks.Length || o.tileMasks[tile] == null)
-                continue;
-
-            int col = Mathf.FloorToInt((x - tile * Tile) * PPU);
-            int row = o.ceiling ? Mathf.FloorToInt((y - o.bottom) * PPU)
-                                : Mathf.FloorToInt((o.bottom + Tile - y) * PPU);
-
-            if (col < 0 || col >= o.maskW || row < 0 || row >= o.maskH)
-                continue;
-
-            if (o.tileMasks[tile][row * o.maskW + col])
-                count++;
-        }
-
-        return count >= MinHitPixels;
+        return HazardHit(o, playerX - ShipHazardHalf, playerX + ShipHazardHalf,
+                         cy - ShipHazardHalf, cy + ShipHazardHalf);
     }
 
     // Counts how many solid pixels of the hazard's sprite the cube's box

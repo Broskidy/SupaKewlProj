@@ -28,10 +28,13 @@ GRAV, JUMP, PAD, ORB = 40.0, 10.2, 14.0, 10.2
 # Ship: Geometry Dash's own numbers in blocks (see OffbeatGdMode.cs), scaled to the stage speed.
 GD_BPS = 10.386
 _K = 6.0 / GD_BPS                    # SPEED / GD_BPS  (SPEED is set below; 6.0 for every test stage)
-SHIP_RISE, SHIP_FALL = 16.0 * _K, 12.8 * _K
-SHIP_REL, SHIP_HOLD = 25.0 * _K * _K / (32 / 48), 50.0 * _K * _K / (32 / 48)
+SHIP_SC = 0.5                        # shipVerticalScale
+SHIP_RISE, SHIP_FALL = 16.0 * _K * SHIP_SC, 12.8 * _K * SHIP_SC
+SHIP_REL, SHIP_HOLD = 25.0 * _K * _K / (32 / 48) * SHIP_SC, 35.0 * _K * _K / (32 / 48) * SHIP_SC
 SHIP_PAD = 13 / 48 - 0.15
-SHIP_HALF_W = 16 / 48
+SHIP_HALF_W = 0.2
+SHIP_HALF_H = 13 / 48
+SHIP_HAZ = 0.09
 PORTAL_W, PORTAL_H = 23 / 48, 76 / 48
 LAND_TOL, HIT_INSET, MIN_PIX, ORB_BUF = 0.06, 0.04, 4, 0.08
 SPEED = 6.0
@@ -145,34 +148,17 @@ def ship_shape():
 
 
 def ship_bucket(vy):
-    ang = max(-60.0, min(60.0, math.degrees(math.atan2(vy, SPEED))))
+    ang = max(-60.0, min(60.0, math.degrees(math.atan2(vy / SHIP_SC, SPEED))))
     return math.floor(ang / 5 + 0.5)
 
 
 def ship_hits_solid(o, x, cy, bucket):
-    px, py, _, _ = ship_shape()[bucket]
-    X = PX + px
-    Y = cy + py
-    return bool(np.any((X > x - o.w / 2) & (X < x + o.w / 2) & (Y > o.bottom + 0.005) & (Y < o.bottom + o.h - 0.005)))
+    return (PX + SHIP_HALF_W > x - o.w / 2 and PX - SHIP_HALF_W < x + o.w / 2 and
+            cy + SHIP_HALF_H > o.bottom + 0.01 and cy - SHIP_HALF_H < o.bottom + o.h - 0.01)
 
 
 def ship_hits_hazard(o, x, cy, bucket):
-    _, _, px, py = ship_shape()[bucket]
-    X = PX + px - (x - o.w / 2)
-    Y = cy + py
-    tile = np.floor(X / TILE).astype(int)
-    ok = (tile >= 0) & (tile < len(o.masks))
-    col = np.floor((X - tile * TILE) * PPU).astype(int)
-    if o.ceiling:
-        row = np.floor((Y - o.bottom) * PPU).astype(int)
-    else:
-        row = np.floor((o.bottom + TILE - Y) * PPU).astype(int)
-    ok &= (col >= 0) & (col < 32) & (row >= 0) & (row < 32)
-    if not ok.any():
-        return False
-    stack = np.stack(o.masks)
-    hit = stack[tile[ok], row[ok], col[ok]]
-    return int(hit.sum()) >= MIN_PIX
+    return hazard_hit(o, x, PX - SHIP_HAZ, PX + SHIP_HAZ, cy - SHIP_HAZ, cy + SHIP_HAZ)
 
 
 def run_substeps(state, t, held, keydown, near):
@@ -235,7 +221,7 @@ def run_substeps(state, t, held, keydown, near):
                     return None
             elif k in (0, 1, 2, 3):
                 if ship:
-                    if abs(x - PX) < o.w / 2 + SHIP_HALF_W + 0.1 and ship_hits_hazard(o, x, cy, bucket):
+                    if abs(x - PX) < o.w / 2 + SHIP_HAZ and ship_hits_hazard(o, x, cy, bucket):
                         return None
                 elif abs(x - PX) < o.w / 2 + half and hazard_hit(o, x, bl, br, bb, bt):
                     return None
