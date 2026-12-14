@@ -13,7 +13,7 @@ public class PlayerHealth : MonoBehaviour
     public int strikeSlots = 3;
 
     [Tooltip("Seconds until a strike wears off on its own.")]
-    public float strikeRecoverySeconds = 15f;
+    public float strikeRecoverySeconds = 10f;
 
     [Tooltip("While a recovery boost is running, strikes wear off " +
              "this many times faster.")]
