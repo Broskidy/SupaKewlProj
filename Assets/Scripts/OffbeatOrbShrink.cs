@@ -29,6 +29,8 @@ public class OffbeatOrbShrink : MonoBehaviour
     private SpriteRenderer sr;
     private Color baseColour;
     private bool popping;
+    private float sparkTimer;
+    private Transform playerTransform;
     private Transform ring;
     private SpriteRenderer ringSr;
     private float ringNatural = 2f;
@@ -97,6 +99,54 @@ public class OffbeatOrbShrink : MonoBehaviour
         SetRingScale(startMultiplier);
     }
 
+    // While the player is inside the orb it throws off little pixel stars.
+    private void EmitWhileInside()
+    {
+        if (sr == null || sr.sprite == null)
+            return;
+
+        if (playerTransform == null)
+        {
+            PlayerMovement pm = Object.FindFirstObjectByType<PlayerMovement>();
+
+            if (pm == null)
+                return;
+
+            playerTransform = pm.transform;
+        }
+
+        float radius = finalScale.x * sr.sprite.bounds.size.x * 0.5f;
+
+        if (Vector2.Distance(playerTransform.position, transform.position) > radius)
+        {
+            sparkTimer = 0f;
+            return;
+        }
+
+        sparkTimer += Time.deltaTime;
+
+        while (sparkTimer >= 0.035f)
+        {
+            sparkTimer -= 0.035f;
+
+            float a = Random.value * Mathf.PI * 2f;
+            float r = Random.Range(0.1f, 0.9f) * radius;
+            Vector2 origin = (Vector2)transform.position + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+            Vector2 vel = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Random.Range(0.4f, 1.2f)
+                          + new Vector2(0f, Random.Range(0.3f, 1.0f));
+
+            int pick = Random.Range(0, 3);
+            Color c = pick == 0 ? Color.white
+                    : (pick == 1 ? new Color(1f, 0.1f, 0.72f)
+                                 : new Color(baseColour.r, baseColour.g, baseColour.b, 1f));
+
+            OffbeatSparkBit.Spawn(origin, vel, Random.Range(0.35f, 0.6f), c,
+                                  Random.value < 0.5f ? 1f : 2f,
+                                  sr.sortingOrder + 1,
+                                  sr.maskInteraction == SpriteMaskInteraction.VisibleInsideMask);
+        }
+    }
+
     // The ring's width = mult x the orb's width (the parent's scale
     // already carries the orb's own size).
     private void SetRingScale(float mult)
@@ -120,6 +170,8 @@ public class OffbeatOrbShrink : MonoBehaviour
 
         // The orb stays put; only the ring closes in.
         SetRingScale(m);
+
+        EmitWhileInside();
 
         // Keep the ring on top of whatever sorting the stage gave the orb.
         if (ringSr != null && sr != null)

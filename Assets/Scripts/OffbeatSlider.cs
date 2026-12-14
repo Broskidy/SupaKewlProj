@@ -599,7 +599,7 @@ public class OffbeatSlider : MonoBehaviour
             ringPopT += dt;
             float k = Mathf.Clamp01(ringPopT / 0.2f);
             float natural = ringSprite.bounds.size.x;
-            float w = diameter * Mathf.Lerp(1f, 1.35f, k);
+            float w = diameter * Mathf.Lerp(1f, ringPopGrow, k);
 
             ringSr.transform.localScale = Vector3.one * (w / natural);
             ringSr.color = new Color(1f, 1f, 1f, 1f - k);
@@ -614,7 +614,20 @@ public class OffbeatSlider : MonoBehaviour
         if (state == State.Fading)
         {
             fadeT += dt;
-            float k = Mathf.Clamp01(fadeT / 0.3f);
+            float k = Mathf.Clamp01(fadeT / (finishedWell ? 0.4f : 0.3f));
+
+            if (finishedWell)
+            {
+                float grow = Mathf.Lerp(1f, 1.7f, k);
+
+                if (ballSr != null)
+                    ballSr.transform.localScale = new Vector3(
+                        popBallScale * grow, popBallScale * grow, 1f);
+
+                if (endCapSr != null)
+                    endCapSr.transform.localScale = new Vector3(
+                        popEndScale * grow, popEndScale * grow, 1f);
+            }
 
             for (int i = 0; i < fadeList.Count; i++)
             {
@@ -703,7 +716,29 @@ public class OffbeatSlider : MonoBehaviour
             {
                 finishedWell = true;
                 OffbeatScore.Success();
-                Burst(endPos, 18, 4.5f);
+                Burst(endPos, 24, 5f);
+
+                // Pop: a ring bursts out of the end circle, which flashes
+                // bright while the ball swells and fades.
+                ringSr.enabled = true;
+                ringSr.transform.position = Snap(endPos);
+                ringPopping = true;
+                ringPopT = 0f;
+                ringPopGrow = 1.9f;
+
+                if (endCapSr != null)
+                {
+                    endCapSr.transform.position = Snap(endPos);
+                    endCapSr.enabled = true;
+                    endCapSr.color = Color.white;
+                    int ci = fadeList.IndexOf(endCapSr);
+                    if (ci >= 0) fadeBase[ci] = 1f;
+                }
+
+                ballSr.transform.position = Snap(endPos);
+                ballSr.color = Color.white;
+                popBallScale = ballSr.transform.localScale.x;
+                popEndScale = endCapSr != null ? endCapSr.transform.localScale.x : 1f;
             }
 
             BeginFade();
@@ -881,6 +916,8 @@ public class OffbeatSlider : MonoBehaviour
 
     private int lastSpan = -1;
     private bool ringPopping;
+    private float ringPopGrow = 1.35f;
+    private float popBallScale, popEndScale;
     private float ringPopT;
 
     private void Strike()
