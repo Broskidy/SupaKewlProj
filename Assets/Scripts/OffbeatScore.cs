@@ -31,7 +31,37 @@ public static class OffbeatScore
     // Every hit is worth BasePoints times its grade's multiplier, so the
     // score goes up in 250s, 150s, 100s, 50s and 20s.
     private const int BasePoints = 10;
-    private static readonly int[] Multiplier = { 25, 15, 10, 5, 2, 0 };
+    private static readonly int[] GradeMultiplier = { 25, 15, 10, 5, 2, 0 };
+
+    // The combo multiplier: x1, then +1 for every 10 clean hits in a row.
+    // Every point earned is multiplied by it. A strike drops it back to x1.
+    public static int ComboMultiplier { get { return 1 + Streak / 10; } }
+
+    // Best score on the current stage (saved on the device), and what it was
+    // when this run started, so the HUD can tell when it is being beaten.
+    public static int High { get; private set; }
+    public static int HighAtStart { get; private set; }
+    private static string highKey = "";
+
+    // Call when a stage starts. Each stage keeps its own best score.
+    public static void LoadHigh(string stageName)
+    {
+        highKey = "OffbeatHigh_" + stageName;
+        High = PlayerPrefs.GetInt(highKey, 0);
+        HighAtStart = High;
+    }
+
+    // Writes the best score to disk (call when a run ends).
+    public static void SaveHigh()
+    {
+        if (highKey.Length == 0)
+            return;
+
+        if (High > PlayerPrefs.GetInt(highKey, 0))
+            PlayerPrefs.SetInt(highKey, High);
+
+        PlayerPrefs.Save();
+    }
 
     public static void Success()
     {
@@ -56,24 +86,33 @@ public static class OffbeatScore
     // through the combo: 50 x a multiplier that grows by 1 every 10 in a row.
     public static void ComboHit()
     {
+        AddPoints(50);      // uses the multiplier from before this hit
         Success();
-
-        AddPoints(50 * (1 + Streak / 10));
     }
 
-    public static void AddPoints(int points)
+    // Adds points times the combo multiplier. Returns what was really added.
+    public static int AddPoints(int points)
     {
+        points *= ComboMultiplier;
         Total += points;
+
+        if (Total > High)
+            High = Total;
 
         if (OnPoints != null)
             OnPoints();
+
+        return points;
     }
 
     // position = where it happened (the grade pops up there).
     public static void Judge(OffbeatGrade grade, Vector2 position)
     {
-        int points = BasePoints * Multiplier[(int)grade];
+        int points = BasePoints * GradeMultiplier[(int)grade] * ComboMultiplier;
         Total += points;
+
+        if (Total > High)
+            High = Total;
 
         if (OnJudge != null)
             OnJudge(grade, position, points);

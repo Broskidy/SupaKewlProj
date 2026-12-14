@@ -91,8 +91,7 @@ ddr_keep = [a for a in ddr['attacks'] if a['startTime'] < 14.0]
 for a in ddr_keep:
     attacks.append(shifted(a, t, 'Demo: '))
 t_end = t + max(a['startTime'] for a in ddr_keep) + 3.0
-changes.append(change('Back to the normal arena', t_end))
-t = t_end + 2.0
+t = t_end        # straight into the next arena: one shift, not two
 
 # ------------------------------------------------------------------- 4. Piano
 pi = load('Stage 05 - Piano Tiles Test')
@@ -104,8 +103,7 @@ p_keep = [a for a in pi['attacks'] if a['startTime'] < 14.0]
 for a in p_keep:
     attacks.append(shifted(a, pdelta, 'Demo: '))
 t_end = max(a['startTime'] for a in p_keep) + pdelta + 1.7 + 1.5
-changes.append(change('Back to the normal arena', t_end))
-t = t_end + 2.0
+t = t_end        # straight into the next arena: one shift, not two
 
 # ------------------------------------------------------------- 5. Geometry Dash
 g.OBS.clear()

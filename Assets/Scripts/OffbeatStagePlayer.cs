@@ -152,6 +152,7 @@ public class OffbeatStagePlayer : MonoBehaviour
             Destroy(pianoBoard.gameObject);
 
         OffbeatScore.OnSuccess -= OnScoreSuccess;
+        OffbeatScore.SaveHigh();
 
         if (gd != null)
             Destroy(gd.gameObject);
@@ -360,7 +361,9 @@ public class OffbeatStagePlayer : MonoBehaviour
     public void PlayStage()
     {
         StopStage();
+        OffbeatScore.SaveHigh();
         OffbeatScore.ResetScore();
+        OffbeatScore.LoadHigh(stage != null ? stage.name : "none");
 
         if (judgement != null)
             judgement.ResetAll();
@@ -557,6 +560,7 @@ public class OffbeatStagePlayer : MonoBehaviour
         }
 
         stageRoutine = null;
+        OffbeatScore.SaveHigh();
     }
 
     // ------------------------------------------------------ geometry dash

@@ -87,7 +87,10 @@ public class OffbeatCombo : MonoBehaviour
 
         availableWidth = Mathf.Max(1.2f, rightEdge - arenaMax.x - 0.4f);
         centreX = arenaMax.x + 0.2f + availableWidth * 0.5f;
-        topY = Mathf.Min(arenaMax.y - 2.2f, centreY + 1.6f);
+        // Hangs from the camera (not the arena) so the HUD column stays in
+        // the same place and on screen however small the arena gets.
+        topY = cam != null ? centreY + 1.9f
+                           : Mathf.Min(arenaMax.y - 2.2f, centreY + 1.6f);
 
         home = new Vector3(centreX, topY, 0f);
         transform.position = home;

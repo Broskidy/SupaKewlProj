@@ -41,6 +41,14 @@ public class OffbeatJudgement : MonoBehaviour
     private int shownDrawn = -1;
     private float scorePop;
 
+    // Multiplier and best-score counters.
+    private SpriteRenderer multLabel, multValue, bestLabel, bestNumber;
+    private Sprite multLabelSprite, multValueSprite, bestLabelSprite, bestNumberSprite;
+    private int multDrawn = -1, bestDrawn = -1;
+    private bool beatingDrawn;
+    private float multPop;
+    private static readonly Color32 Pink = new Color32(255, 26, 184, 255);
+
     public static OffbeatJudgement Create()
     {
         GameObject go = new GameObject("Offbeat Judgement");
@@ -56,6 +64,10 @@ public class OffbeatJudgement : MonoBehaviour
 
         scoreLabel = MakeRenderer("Score Label");
         scoreNumber = MakeRenderer("Score Number");
+        multLabel = MakeRenderer("Mult Label");
+        multValue = MakeRenderer("Mult Value");
+        bestLabel = MakeRenderer("Best Label");
+        bestNumber = MakeRenderer("Best Number");
 
         OffbeatScore.OnJudge += OnJudge;
         OffbeatScore.OnPoints += OnPoints;
@@ -85,6 +97,67 @@ public class OffbeatJudgement : MonoBehaviour
 
         Free(scoreLabelSprite);
         Free(scoreNumberSprite);
+        Free(multLabelSprite);
+        Free(multValueSprite);
+        Free(bestLabelSprite);
+        Free(bestNumberSprite);
+
+        foreach (Popup p in popups)
+            if (p.go != null) Destroy(p.go);
+    }
+
+    private static void Free(Sprite s)
+    {
+        if (s == null) return;
+        Destroy(s.texture);
+        Destroy(s);
+    }
+
+    // Puts SCORE below the combo, in the space to the right of the arena.
+    public void Place(Vector2 arenaMin, Vector2 arenaMax)
+    {
+        float rightEdge = arenaMax.x + 4f;
+        float centreY = (arenaMin.y + arenaMax.y) * 0.5f;
+
+        Camera cam = Camera.main;
+
+        if (cam != null)
+        {
+            rightEdge = cam.transform.position.x + cam.orthographicSize * cam.aspect;
+            centreY = cam.transform.position.y;
+        }
+
+        availableWidth = Mathf.Max(1.2f, rightEdge - arenaMax.x - 0.4f);
+        float centreX = arenaMax.x + 0.2f + availableWidth * 0.5f;
+
+        // The whole panel hangs from the camera, not the arena, so it keeps
+        // the same spot (and stays on screen) when the arena shrinks.
+        // From the top: COMBO (OffbeatCombo), MULT, SCORE, BEST.
+        float c = cam != null ? cam.transform.position.y : centreY;
+
+        multLabel.transform.position = new Vector3(centreX, c + 0.2f, 0f);
+        multValue.transform.position = new Vector3(centreX, c - 0.6f, 0f);
+        scoreLabel.transform.position = new Vector3(centreX, c - 1.5f, 0f);
+        scoreNumber.transform.position = new Vector3(centreX, c - 2.4f, 0f);
+        bestLabel.transform.position = new Vector3(centreX, c - 3.3f, 0f);
+        bestNumber.transform.position = new Vector3(centreX, c - 3.95f, 0f);
+
+        Free(multLabelSprite);
+        multLabelSprite = OffbeatPixelFont.Make(
+            "MULT", White, Shadow, FitScale(4, new[] { 2, 1 }));
+        multLabel.sprite = multLabelSprite;
+
+        Free(bestLabelSprite);
+        bestLabelSprite = OffbeatPixelFont.Make(
+            "BEST", White, Shadow, FitScale(4, new[] { 2, 1 }));
+        bestLabel.sprite = bestLabelSprite;
+
+        Free(scoreLabelSprite);
+        Free(scoreNumberSprite);
+        Free(multLabelSprite);
+        Free(multValueSprite);
+        Free(bestLabelSprite);
+        Free(bestNumberSprite);
 
         foreach (Popup p in popups)
             if (p.go != null) Destroy(p.go);
@@ -126,7 +199,9 @@ public class OffbeatJudgement : MonoBehaviour
             "SCORE", White, Shadow, FitScale(5, new[] { 2, 1 }));
         scoreLabel.sprite = scoreLabelSprite;
 
-        shownDrawn = -1;       // redraw the number at the right size
+        shownDrawn = -1;       // redraw the numbers at the right size
+        multDrawn = -1;
+        bestDrawn = -1;
     }
 
     private int FitScale(int letters, int[] scales)
@@ -147,6 +222,8 @@ public class OffbeatJudgement : MonoBehaviour
     {
         shown = 0f;
         shownDrawn = -1;
+        multDrawn = -1;
+        bestDrawn = -1;
 
         foreach (Popup p in popups)
             if (p.go != null) Destroy(p.go);
@@ -237,5 +314,44 @@ public class OffbeatJudgement : MonoBehaviour
             scorePop = Mathf.Max(0f, scorePop - Time.deltaTime * 6f);
 
         scoreNumber.transform.localScale = Vector3.one * (1f + 0.25f * scorePop);
+
+        // Multiplier: x1, x2 ... grows every 10 hits in a row.
+        int mult = OffbeatScore.ComboMultiplier;
+
+        if (mult != multDrawn)
+        {
+            if (mult > multDrawn && multDrawn > 0)
+                multPop = 1f;
+
+            multDrawn = mult;
+            Free(multValueSprite);
+            string text = "X" + mult;
+            multValueSprite = OffbeatPixelFont.Make(
+                text, mult > 1 ? Pink : White, Shadow,
+                FitScale(text.Length, new[] { 3, 2, 1 }));
+            multValue.sprite = multValueSprite;
+        }
+
+        if (multPop > 0f)
+            multPop = Mathf.Max(0f, multPop - Time.deltaTime * 5f);
+
+        multValue.transform.localScale = Vector3.one * (1f + 0.4f * multPop);
+
+        // Best score: the saved one, or the live score once it is beaten.
+        int start = OffbeatScore.HighAtStart;
+        int best = Mathf.Max(start, whole);
+        bool beating = start > 0 && whole > start;
+
+        if (best != bestDrawn || beating != beatingDrawn)
+        {
+            bestDrawn = best;
+            beatingDrawn = beating;
+            Free(bestNumberSprite);
+            string digits = best.ToString();
+            bestNumberSprite = OffbeatPixelFont.Make(
+                digits, beating ? Pink : White, Shadow,
+                FitScale(digits.Length, new[] { 2, 1 }));
+            bestNumber.sprite = bestNumberSprite;
+        }
     }
 }
