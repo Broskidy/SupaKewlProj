@@ -11,6 +11,9 @@ only for development; Unity ignores this folder (it is outside `Assets`).
   nothing left behind, the yellow on a long tile fades in/out cleanly, and nothing throws.
   It also replays what recordings of the game showed (an arrow touched by the player, the flash
   showing in the very frame the arrow goes, the grey arrow not swelling around a landed arrow).
+  It also checks arrows that hit the player (a lane arrow gives one MISS and a burst of sparks; a hold arrow
+  gives one MISS, goes grey, stops hurting and gets no grade), and that every Piano sprite has a material of
+  its own (without one Unity can draw the yellow of a long tile with the black tile's texture).
 
 * `check_strips.py` compares the held-arrow strips the game builds with your drawings
   (nothing may appear that isn't in the drawing; top and tail arrows intact):

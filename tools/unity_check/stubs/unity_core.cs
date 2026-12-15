@@ -412,6 +412,8 @@ namespace UnityEngine
     public sealed class GameObject : Object
     {
         internal List<Component> components = new List<Component>();
+        // Every game object ever made (the simulation counts the ones it is interested in).
+        public static readonly List<GameObject> all = new List<GameObject>();
         public GameObject() { Init(); }
         public GameObject(string name) { this.name = name; Init(); }
         public GameObject(string name, params Type[] components) { this.name = name; Init(); }
@@ -422,6 +424,7 @@ namespace UnityEngine
             t.scaleInit();
             components.Add(t);
             transform = t;
+            all.Add(this);
         }
         public Transform transform { get; private set; }
         public bool activeSelf { get; }

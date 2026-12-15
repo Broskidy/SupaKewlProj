@@ -725,7 +725,7 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         GameObject tile = new GameObject("Piano Tile");
         SpriteRenderer sr = tile.AddComponent<SpriteRenderer>();
-        sr.sprite = pianoBoard.TileSprite(OffbeatPianoBoard.TileLook.Black);
+        PianoSprite(sr, pianoBoard.TileSprite(OffbeatPianoBoard.TileLook.Black));
         sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
         sr.sortingOrder = -5;
 
@@ -751,6 +751,21 @@ public class OffbeatStagePlayer : MonoBehaviour
         holdFillSprite = Sprite.Create(
             tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0f), 1f);
         return holdFillSprite;
+    }
+
+    // Puts a sprite on a Piano renderer together with its own material that
+    // holds the sprite's texture, like every other attack does. Without this,
+    // sprites that Unity draws in the same batch can end up all showing the
+    // texture of just one of them: the yellow "held" fill of a long tile was
+    // drawn with the black tile's texture, so it turned into a dark layer
+    // the moment the tile's bottom reached the bottom of the board.
+    private static void PianoSprite(SpriteRenderer sr, Sprite sprite)
+    {
+        sr.sprite = sprite;
+
+        if (sprite != null && sprite.texture != null)
+            OffbeatAttackSkin.AssignMaterial(
+                sr, sprite.texture, "piano_" + sprite.texture.GetHashCode());
     }
 
     // Every Piano tile that is still in play, so a tile can tell whether it
@@ -850,7 +865,7 @@ public class OffbeatStagePlayer : MonoBehaviour
         int rows = 1 + Mathf.Max(0, extraRows);
 
         if (rows > 1)
-            sr.sprite = pianoBoard.LongTileSprite(rows);
+            PianoSprite(sr, pianoBoard.LongTileSprite(rows));
 
         Sprite spr = sr.sprite;
         float halfW = spr.bounds.size.x * 0.5f;
@@ -923,7 +938,7 @@ public class OffbeatStagePlayer : MonoBehaviour
                         fill = new GameObject("Hold Fill");
                         fill.transform.SetParent(tile.transform, false);
                         SpriteRenderer fsr = fill.AddComponent<SpriteRenderer>();
-                        fsr.sprite = HoldFillSprite();
+                        PianoSprite(fsr, HoldFillSprite());
                         fsr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
                         fsr.sortingOrder = sr.sortingOrder + 1;
                         fsr.enabled = false;
@@ -932,7 +947,7 @@ public class OffbeatStagePlayer : MonoBehaviour
                         fillEdge = new GameObject("Hold Fill Edge");
                         fillEdge.transform.SetParent(tile.transform, false);
                         SpriteRenderer esr = fillEdge.AddComponent<SpriteRenderer>();
-                        esr.sprite = HoldFillSprite();
+                        PianoSprite(esr, HoldFillSprite());
                         esr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
                         esr.sortingOrder = sr.sortingOrder + 2;
                         esr.enabled = false;
@@ -975,6 +990,13 @@ public class OffbeatStagePlayer : MonoBehaviour
                     sr.color = new Color(0.55f, 0.55f, 0.6f, 1f);
                     PianoStrike(new Vector2(x, endY));
 
+                    // The yellow fades where it is, on the tile, so put it
+                    // back to the tile's real lower end first (it was held
+                    // inside the board while you were holding).
+                    if (fill != null && fillEdge != null)
+                        PlaceHoldFill(fill, fillEdge, x, spr.bounds.size.x,
+                                      tb, litTop, Mathf.Clamp01(heldFor / 0.08f));
+
                     if (fill != null)
                         StartCoroutine(FadeOutAndDestroy(fill, 0.12f));
 
@@ -996,8 +1018,11 @@ public class OffbeatStagePlayer : MonoBehaviour
                                         1f - Mathf.Exp(-25f * Time.deltaTime));
                     litTop = Mathf.Min(litTop, tt);
 
+                    // Only the part inside the board is lit (the tile's
+                    // lower end is below the board once it has slid past).
                     PlaceHoldFill(fill, fillEdge, x, spr.bounds.size.x,
-                                  tb, litTop, Mathf.Clamp01(heldFor / 0.08f));
+                                  Mathf.Max(tb, bottom), litTop,
+                                  Mathf.Clamp01(heldFor / 0.08f));
                 }
             }
 
@@ -1023,7 +1048,8 @@ public class OffbeatStagePlayer : MonoBehaviour
         {
             // Held all the way: the whole tile is lit when it finishes.
             PlaceHoldFill(fill, fillEdge, x, spr.bounds.size.x,
-                          y + spr.bounds.min.y, y + spr.bounds.max.y, 1f);
+                          Mathf.Max(y + spr.bounds.min.y, bottom),
+                          y + spr.bounds.max.y, 1f);
         }
 
         if (rows > 1)
@@ -1150,15 +1176,15 @@ public class OffbeatStagePlayer : MonoBehaviour
     {
         StartCoroutine(PianoBeam(x, on));
 
-        sr.sprite = pianoBoard.TileSprite(OffbeatPianoBoard.TileLook.Flash);
+        PianoSprite(sr, pianoBoard.TileSprite(OffbeatPianoBoard.TileLook.Flash));
         yield return new WaitForSeconds(0.05f);
 
         if (tile == null)
             yield break;
 
-        sr.sprite = pianoBoard.TileSprite(on
+        PianoSprite(sr, pianoBoard.TileSprite(on
             ? OffbeatPianoBoard.TileLook.Landed
-            : OffbeatPianoBoard.TileLook.Missed);
+            : OffbeatPianoBoard.TileLook.Missed));
 
         // A hit is held for a blink, a miss shakes for longer.
         float hold = on ? 0.07f : 0.22f;
@@ -1196,7 +1222,7 @@ public class OffbeatStagePlayer : MonoBehaviour
         g.transform.localScale = new Vector3(widthScale, 0.1f, 1f);
 
         SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
-        sr.sprite = pianoBoard.BeamSprite();
+        PianoSprite(sr, pianoBoard.BeamSprite());
         sr.sortingOrder = -18;
 
         Color colour = on
@@ -1271,11 +1297,11 @@ public class OffbeatStagePlayer : MonoBehaviour
             ts[i] = g.transform;
             srs[i] = sr;
             vel[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed;
-            srs[i].sprite = pianoBoard.Spark(
+            PianoSprite(srs[i], pianoBoard.Spark(
                 dot ? 3 : 7,
                 on ? OffbeatPianoBoard.SparkColour.Pink
                    : OffbeatPianoBoard.SparkColour.Red,
-                dot);
+                dot));
         }
 
         StartCoroutine(PianoSparks(ts, srs, vel, isDot, on));
@@ -1332,11 +1358,11 @@ public class OffbeatStagePlayer : MonoBehaviour
                 if (isDot[i])
                 {
                     srs[i].enabled = k < 0.75f;
-                    srs[i].sprite = pianoBoard.Spark(3, colour, true);
+                    PianoSprite(srs[i], pianoBoard.Spark(3, colour, true));
                 }
                 else
                 {
-                    srs[i].sprite = pianoBoard.Spark(starSize, colour, false);
+                    PianoSprite(srs[i], pianoBoard.Spark(starSize, colour, false));
                 }
             }
 
@@ -1455,12 +1481,13 @@ public class OffbeatStagePlayer : MonoBehaviour
         {
             // The old arrow script removes its arrow the moment the player
             // touches it (PrepareAttack only switches it off, but Unity still
-            // sends it the touch). A hold arrow must stay: the hold carries
-            // on, and the player just takes the strike.
+            // sends it the touch). A hold arrow must stay (the hold carries
+            // on and just turns grey), but the script still tells us about
+            // the touch so the hit can be graded as a MISS.
             ArrowHazard touchRemoval = instance.GetComponent<ArrowHazard>();
 
             if (touchRemoval != null)
-                Destroy(touchRemoval);
+                touchRemoval.removeOnTouch = false;
 
             StartCoroutine(RunHoldTail(instance, settings));
         }
@@ -1484,6 +1511,9 @@ public class OffbeatStagePlayer : MonoBehaviour
     // The body hurts wherever it touches, so the lane stays dangerous for the
     // whole hold.
     private const float HoldPixelsPerUnit = 24f;
+
+    // A hold the player ran into: its body and arrows go grey.
+    private static readonly Color HoldDroppedTint = new Color(0.5f, 0.5f, 0.55f, 1f);
     private const float HoldArrowPixels = 25f;      // a lane arrow picture is 25 x 25
 
     // How much bigger than its picture the arrow is drawn. The body and the
@@ -1539,13 +1569,24 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         BoxCollider2D box = bar.AddComponent<BoxCollider2D>();
         box.isTrigger = true;
-        bar.AddComponent<OffbeatAttackDamage>();
+        OffbeatAttackDamage barDamage = bar.AddComponent<OffbeatAttackDamage>();
+
+        // The player running into the arrow or the body: the hold is a MISS.
+        bool struck = false;
+        barDamage.Touched = () => struck = true;
+
+        ArrowHazard headHazard = head != null ? head.GetComponent<ArrowHazard>() : null;
+
+        if (headHazard != null)
+            headHazard.Touched += h => struck = true;
 
         Rigidbody2D body = bar.AddComponent<Rigidbody2D>();
         body.bodyType = RigidbodyType2D.Kinematic;
 
         SetAttackMask(bar, settings.visibleOutsideArena);
         sr.sortingOrder = -4;       // under the grey arrows (-3)
+        OffbeatAttackSkin.AssignMaterial(
+            sr, strip.tex, "holdstrip_" + strip.tex.GetHashCode());
         activeAttacks.Add(bar);
 
         float pixel = sy / HoldPixelsPerUnit;                         // one picture pixel, in world units
@@ -1572,9 +1613,34 @@ public class OffbeatStagePlayer : MonoBehaviour
         float closestHoldGap = float.MaxValue;     // for the one grade at the end
         bool finished = false;                     // the whole hold went through
         bool touched = false;                      // the player was touching the hold
+        bool broken = false;                       // the player ran into it: a MISS, then grey
 
         while (bar != null)
         {
+            // The player ran into the arrow or its body: one MISS and the
+            // sparks, and the hold turns grey and stops hurting (a dropped
+            // freeze in DDR). It keeps sliding into the grey arrow, but no
+            // grade and no flash come at the end.
+            if (struck && !broken)
+            {
+                broken = true;
+                touched = true;
+
+                Vector2 at = player != null ? (Vector2)player.position : (Vector2)frontPoint;
+                ArrowStruck(at, facing);
+
+                box.enabled = false;
+
+                if (head != null)
+                {
+                    foreach (Collider2D c in head.GetComponentsInChildren<Collider2D>())
+                        c.enabled = false;
+
+                    foreach (SpriteRenderer r in head.GetComponentsInChildren<SpriteRenderer>())
+                        r.color = HoldDroppedTint;
+                }
+            }
+
             // Same arithmetic as RunAttack's clock.
             elapsed += Time.deltaTime;
 
@@ -1621,12 +1687,17 @@ public class OffbeatStagePlayer : MonoBehaviour
                     {
                         pinned.transform.localScale = new Vector3(sx, sy, 1f);
                         psr.sprite = strip.HeadIcon();
+                        OffbeatAttackSkin.AssignMaterial(
+                            psr, strip.tex, "holdstrip_" + strip.tex.GetHashCode());
                     }
 
                     SetAttackMask(pinned, settings.visibleOutsideArena);
                     psr.sortingOrder = -1;             // on top of the grey arrow
                     activeAttacks.Add(pinned);
                 }
+
+                if (broken)
+                    pinned.GetComponent<SpriteRenderer>().color = HoldDroppedTint;
 
                 // The body keeps scrolling up into the grey arrow, until the
                 // tail end arrives. The picture slides smoothly; only the part
@@ -1679,6 +1750,7 @@ public class OffbeatStagePlayer : MonoBehaviour
             }
 
             sr.sprite = strip.Crop(rows);
+            sr.color = broken ? HoldDroppedTint : Color.white;
             bar.transform.position = top;
             bar.transform.rotation = Quaternion.Euler(
                 0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
@@ -1694,7 +1766,7 @@ public class OffbeatStagePlayer : MonoBehaviour
         // One grade and one flash, when the whole hold has gone into the grey
         // arrow. Not if everything was cleared before that, and not if the
         // player was touching it (an arrow that hurts you gets no grade).
-        if (finished && !touched && closestHoldGap < float.MaxValue)
+        if (finished && !touched && !broken && closestHoldGap < float.MaxValue)
         {
             OffbeatGrade g;
             if (closestHoldGap <= ddrPerfectGap) g = OffbeatGrade.Perfect;
@@ -2197,7 +2269,20 @@ public class OffbeatStagePlayer : MonoBehaviour
         bool gradeByGap = settings.attackType == OffbeatAttackType.Arrow &&
                           settings.ddrLaneNumber > 0;
 
-        while (instance != null &&
+        // A lane arrow the player runs into is a MISS (a hold arrow tells
+        // RunHoldTail about it instead).
+        bool struck = false;
+        Vector3 lastPos = instance.transform.position;
+
+        if (gradeByGap && settings.ddrHoldLength <= 0f)
+        {
+            ArrowHazard hazard = instance.GetComponent<ArrowHazard>();
+
+            if (hazard != null)
+                hazard.Touched += h => struck = true;
+        }
+
+        while (instance != null && !struck &&
                (endsAtPathEnd
                    ? movementElapsed < GetTravelTime(pathLength, settings.movementSpeed)
                    : elapsed < endTime))
@@ -2270,7 +2355,20 @@ public class OffbeatStagePlayer : MonoBehaviour
                 }
             }
 
+            lastPos = instance.transform.position;
+
             yield return null;
+        }
+
+        if (struck)
+        {
+            ArrowStruck(lastPos, HoldFacingFor(settings));
+
+            if (instance != null)
+                Destroy(instance);
+
+            activeAttacks.Remove(instance);
+            yield break;
         }
 
         bool circleCaught = false;
@@ -2365,6 +2463,55 @@ public class OffbeatStagePlayer : MonoBehaviour
         }
 
         activeAttacks.Remove(instance);
+    }
+
+    // The colours of the four lane arrows.
+    private static Color DdrColour(OffbeatArrowFacing f)
+    {
+        switch (f)
+        {
+            case OffbeatArrowFacing.Up: return new Color32(0xF7, 0x18, 0x18, 255);
+            case OffbeatArrowFacing.Down: return new Color32(0x0B, 0x12, 0xFD, 255);
+            case OffbeatArrowFacing.Left: return new Color32(0x59, 0xFD, 0x0B, 255);
+            default: return new Color32(0xF6, 0xF9, 0x07, 255);
+        }
+    }
+
+    // The player ran into a lane arrow: a MISS word, the combo breaks, and
+    // the arrow bursts into pixel sparks (its own colour, white and red).
+    private void ArrowStruck(Vector2 at, OffbeatArrowFacing facing)
+    {
+        OffbeatScore.BreakStreak();
+
+        if (combo != null)
+            combo.Miss();
+
+        OffbeatScore.Judge(OffbeatGrade.Miss, at);
+        ArrowHitBurst(at, DdrColour(facing));
+    }
+
+    private void ArrowHitBurst(Vector2 at, Color lane)
+    {
+        const int bits = 18;
+
+        for (int i = 0; i < bits; i++)
+        {
+            float angle = (i + Random.value) / bits * Mathf.PI * 2f;
+            float speed = Random.Range(2.5f, 7f);
+            float pick = Random.value;
+
+            Color c = pick < 0.5f ? lane
+                    : (pick < 0.8f ? Color.white : new Color(1f, 0.2f, 0.2f));
+
+            OffbeatSparkBit.Spawn(
+                at,
+                new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed,
+                Random.Range(0.3f, 0.55f),
+                c,
+                Random.value < 0.5f ? 1f : 2f,
+                2,
+                true);
+        }
     }
 
     // Red and blue circles give the player a colour. Green, yellow and

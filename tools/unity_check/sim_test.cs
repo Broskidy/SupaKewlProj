@@ -52,12 +52,20 @@ public static class SimMain
         public int sprites;           // how many head-like arrows are visible (real head + pinned)
         public bool held;
         public float laneScale, flashA;   // the grey arrow's lane (swell) and how visible its coloured flash is
+        public float barTint = 1f, headTint = 1f, pinnedTint = 1f; public bool boxOn = true;   // grey after a hit
     }
 
     public static int failures = 0;
     public static bool debug = false;
     static string exportName = null, exportLabel = null;
     static Texture2D stripTex = null;
+    static Collider2D playerCollider;
+    static void Trigger(MonoBehaviour target)
+    {
+        if (playerCollider == null || playerCollider.gameObject == null) playerCollider = new GameObject("Player").AddComponent<BoxCollider2D>();
+        target.GetType().GetMethod("OnTriggerEnter2D", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(target, new object[] { playerCollider });
+    }
+
     static void Check(bool ok, string msg) { if (!ok) { failures++; Console.WriteLine("   FAIL: " + msg); } }
 
     static List<(OffbeatGrade g, Vector2 p)> grades = new List<(OffbeatGrade, Vector2)>();
@@ -65,7 +73,8 @@ public static class SimMain
     // order: true = tail coroutine started AFTER the arrow's (sees where the arrow has just moved to)
     static void Scenario(string label, OffbeatArrowFacing facing, int lane, float holdLen, Func<int, float> dtOf,
                          bool tailAfterArrow, float playerY, float playerX,
-                         Action<int, GameObject> hook = null, int expectGrades = 1, float playerDx = 0.9f, bool strict = true)
+                         Action<int, GameObject> hook = null, int expectGrades = 1, float playerDx = 0.9f, bool strict = true,
+                         string hit = null, int hitFrame = 30)
     {
         var sp = new OffbeatStagePlayer();
         sp.player = new GameObject("Player").transform;
@@ -98,7 +107,10 @@ public static class SimMain
         var skin = new GameObject("Skin"); skin.transform.SetParent(head.transform, false);
         var sr0 = skin.AddComponent<SpriteRenderer>();
         sr0.sprite = OffbeatAttackSkin.ArrowSprite(facing);
+        var hz = head.AddComponent<ArrowHazard>();     // as on the real arrow; SpawnAttack stops it removing a hold arrow
+        hz.removeOnTouch = false;
         var act = new List<GameObject>();
+        int sparksBefore = GameObject.all.FindAll(g => g != null && g.name == "Spark Bit").Count;
 
         grades.Clear();
         Action<OffbeatGrade, Vector2, int> onJ = (g, p, pts) => grades.Add((g, p));
@@ -129,6 +141,17 @@ public static class SimMain
             Time.deltaTime = dt; Time.time += dt; Time.frameCount = fn;
             rrUpdate.Invoke(rr, null);                 // Unity runs every Update before the coroutines resume
             if (hook != null) hook(fn, head);
+            if (hit != null && fn == hitFrame)         // the touch arrives in the physics step, before the coroutines
+            {
+                // the real OnTriggerEnter2D of the real scripts, as Unity calls them when the player's collider touches
+                if ((hit == "head" || hit == "both") && head != null) Trigger(hz);
+                if (hit == "body" || hit == "both")
+                {
+                    var b = GameObject.all.Find(g => g != null && g.name == "Hold Tail");
+                    var dmg = b != null ? b.GetComponent<OffbeatAttackDamage>() : null;
+                    if (dmg != null) Trigger(dmg);
+                }
+            }
             for (int i = 0; i < 2; i++)
             {
                 if (done[i]) continue;
@@ -149,7 +172,9 @@ public static class SimMain
                 f.rows = (int)sr.sprite.rect.height;
                 f.pixel = bar.transform.localScale.y / 24f;
             }
-            if (pinned != null) f.pinnedY = pinned.transform.position.y;
+            if (pinned != null) { f.pinnedY = pinned.transform.position.y; f.pinnedTint = pinned.GetComponent<SpriteRenderer>().color.r; }
+            if (bar != null) { f.barTint = bar.GetComponent<SpriteRenderer>().color.r; f.boxOn = bar.GetComponent<BoxCollider2D>().enabled; }
+            if (head != null) f.headTint = sr0.color.r;
             f.sprites = (f.headAlive ? 1 : 0) + (f.pinnedAlive ? 1 : 0);
             f.held = (float)GetF(rr, "visibleUntil") > Time.time;
             f.laneScale = laneTf[lane].localScale.x;
@@ -264,7 +289,7 @@ public static class SimMain
         Check(maxSwell < 0.0005f, "the grey arrow swells before the hold has ended (frame " + swf + ")");
 
         bool anyFlash = frames.Exists(q => q.flashA > 0.01f);
-        if (expectGrades == 1)
+        if (expectGrades == 1 && hit == null)
         {
             Check(endFrame >= 0 && endFrame < frames.Count && frames[endFrame].flashA > 0.99f,
                   "no flash in the frame the arrow goes (flash alpha " + (endFrame >= 0 && endFrame < frames.Count ? frames[endFrame].flashA.ToString("0.00") : "n/a") + ")");
@@ -273,6 +298,23 @@ public static class SimMain
         else
         {
             Check(!anyFlash, "a hold that gave no grade still flashed");
+        }
+
+        if (hit != null)
+        {
+            int sparks = GameObject.all.FindAll(g => g != null && g.name == "Spark Bit").Count - sparksBefore;
+            Console.WriteLine("   ran into it (" + hit + " at frame " + hitFrame + "): grades " + string.Join(",", grades.ConvertAll(g => g.g.ToString())) + ", " + sparks + " sparks");
+            Check(grades.Count == 1 && grades[0].g == OffbeatGrade.Miss, "a hold the player ran into should give exactly one MISS, got " + string.Join(",", grades.ConvertAll(g => g.g.ToString())));
+            Check(sparks >= 12, "the hit made only " + sparks + " sparks");
+            foreach (var q in frames)
+            {
+                bool after = q.n > hitFrame;     // the strike is handled when the coroutine resumes in the hit frame
+                if (q.n >= hitFrame + 1 && q.barAlive) { Check(q.barTint < 0.6f, "frame " + q.n + ": the body is not grey after the hit"); Check(!q.boxOn, "frame " + q.n + ": the body still hurts after the hit"); }
+                if (q.n >= hitFrame + 1 && q.headAlive) Check(q.headTint < 0.6f, "frame " + q.n + ": the arrow is not grey after the hit");
+                if (q.n >= hitFrame + 1 && q.pinnedAlive) Check(q.pinnedTint < 0.6f, "frame " + q.n + ": the arrow on the grey arrow is not grey after the hit");
+                if (q.n < hitFrame && q.barAlive) { Check(q.barTint > 0.99f && q.boxOn, "frame " + q.n + ": the body changed before the hit"); }
+            }
+            Check(frames.FindIndex(q => q.pinnedAlive) >= 0, "after the hit the hold should still slide into its grey arrow");
         }
 
         // (g) duration of the pinned phase vs expected
@@ -296,26 +338,29 @@ public static class SimMain
         var board = OffbeatPianoBoard.Create();
         board.Show(new Vector2(-2.52f, -3.5f), new Vector2(2.52f, 5.5f), 4, 4);
         SetF(sp, "pianoBoard", board);
+        { var paper = (SpriteRenderer)GetF(board, "paper"); Check(paper.sharedMaterial != null && paper.sharedMaterial.mainTexture == (Texture)paper.sprite.texture, "the board's paper has no material of its own"); }
         int column = 1;
         float x = board.ColumnCentreX(column);
         sp.player.position = new Vector3(x, playerY, 0);
 
-        var tile = new GameObject("Piano Tile");
-        var sr = tile.AddComponent<SpriteRenderer>();
-        sr.sprite = board.TileSprite(OffbeatPianoBoard.TileLook.Black);
-        sr.sortingOrder = -5;
+        UnityEngine.Input.held.Clear(); UnityEngine.Input.pressed.Clear();
+        Time.time = 0; Time.deltaTime = 1f / 60f;
+        int allStart = GameObject.all.Count;
+        // spawned the way the game does it (SpawnPianoTile makes the tile and starts RunPianoTile)
         var active = (List<GameObject>)GetF(sp, "activeAttacks");
-        active.Add(tile);
+        var pa = new OffbeatAttack();
+        pa.attackType = OffbeatAttackType.PianoTile; pa.pianoColumn = column + 1; pa.duration = duration; pa.pianoExtraRows = extraRows;
+        typeof(OffbeatStagePlayer).GetMethod("SpawnPianoTile", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(sp, new object[] { pa });
+        var tile = active[active.Count - 1];
+        var sr = tile.GetComponent<SpriteRenderer>();
 
         grades.Clear();
         Action<OffbeatGrade, Vector2, int> onJ = (g, p, pts) => grades.Add((g, p));
         OffbeatScore.OnJudge += onJ;
 
-        UnityEngine.Input.held.Clear(); UnityEngine.Input.pressed.Clear();
-        Time.time = 0; Time.deltaTime = 1f / 60f;
-        var m = typeof(OffbeatStagePlayer).GetMethod("RunPianoTile", BindingFlags.NonPublic | BindingFlags.Instance);
-        var co = sp.StartCoroutine((IEnumerator)m.Invoke(sp, new object[] { tile, sr, column, duration, extraRows }));
 
+        int matChecked = 0, matBad = 0, belowBoard = 0;
+        int effChecked = 0, effBad = 0;
         var fr = new List<PF>();
         bool tapped = false; int tapFrame = -1;
         float releaseAfter = 0.9f;
@@ -349,13 +394,28 @@ public static class SimMain
                 var spr = tile.GetComponent<SpriteRenderer>();
                 f.tileY = tile.transform.position.y; f.tileC = spr.color; f.tileA = spr.color.a;
                 f.tb = f.tileY + spr.sprite.bounds.min.y; f.tt = f.tileY + spr.sprite.bounds.max.y;
+                // every Piano sprite has its own material holding its own texture (otherwise Unity can batch the
+                // yellow with the black tile and draw it with the tile's texture)
+                matChecked++;
+                if (spr.sharedMaterial == null || spr.sharedMaterial.mainTexture != (Texture)spr.sprite.texture) matBad++;
                 foreach (var ch in tile.transform.children)
                 {
                     if (ch.gameObject.destroyed) continue;
                     var r = ch.gameObject.GetComponent<SpriteRenderer>();
+                    matChecked++;
+                    if (r.sharedMaterial == null || r.sharedMaterial.mainTexture != (Texture)r.sprite.texture || r.sharedMaterial == spr.sharedMaterial) matBad++;
+                    if (ch.gameObject.name == "Hold Fill" && r.enabled && spr.color.r > 0.99f && ch.gameObject.transform.position.y < board.Min.y - 1e-4f) belowBoard++;
                     if (ch.gameObject.name == "Hold Fill") { f.fillAlive = true; f.fillOn = r.enabled; f.fillBottom = ch.gameObject.transform.position.y; f.fillH = ch.gameObject.transform.localScale.y; f.fillA = r.color.a; }
                     if (ch.gameObject.name == "Hold Fill Edge") { f.edgeAlive = true; f.edgeOn = r.enabled; f.edgeA = r.color.a; }
                 }
+            }
+            for (int gi = allStart; gi < GameObject.all.Count; gi++)
+            {
+                var g = GameObject.all[gi];
+                if (g == null || (g.name != "Piano Beam" && g.name != "Piano Spark")) continue;
+                var r = g.GetComponent<SpriteRenderer>();
+                effChecked++;
+                if (r == null || r.sprite == null || r.sharedMaterial == null || r.sharedMaterial.mainTexture != (Texture)r.sprite.texture) effBad++;
             }
             fr.Add(f);
             if (tile == null && Scheduler.list.Count == 0) break;
@@ -367,9 +427,20 @@ public static class SimMain
         Check(Scheduler.exceptions == 0, "coroutine exceptions: " + Scheduler.exceptions);
         Check(tile == null, "tile left behind");
 
-        // 1. the lit part always starts at the bottom of the tile: no dark gap under the yellow
+        if (debug && behaviour == "hold" && extraRows == 3)
+            foreach (var f in fr) if (f.tileAlive && f.fillAlive && f.n % 4 == 0 && f.tb < -3.0f && f.tb > -4.6f)
+                Console.WriteLine("   [dbg] f" + f.n + " tb=" + f.tb.ToString("0.00") + " tt=" + f.tt.ToString("0.00") + " fillBottom=" + f.fillBottom.ToString("0.00") + " fillH=" + f.fillH.ToString("0.00") + " fillOn=" + f.fillOn + " edgeOn=" + f.edgeOn + " tileA=" + f.tileA.ToString("0.00"));
+        Console.WriteLine("   renderers checked for their own material: " + matChecked + ", wrong: " + matBad + "; yellow reaching below the board: " + belowBoard);
+        Console.WriteLine("   beam / spark sprites checked: " + effChecked + ", wrong: " + effBad);
+        Check(effBad == 0, effBad + " Piano beam/spark sprite(s) without their own material");
+        Check(matBad == 0, matBad + " Piano sprite(s) share a material / have the wrong texture (the yellow can be drawn black)");
+        Check(belowBoard == 0, "the yellow starts below the bottom of the board in " + belowBoard + " frame(s)");
+
+        if (debug && behaviour == "release") foreach (var f in fr) if (f.n >= 150 && f.n <= 170 && f.tileAlive) Console.WriteLine("   [dbg2] f" + f.n + " tb=" + f.tb.ToString("0.000") + " fillBottom=" + f.fillBottom.ToString("0.000") + " fillOn=" + f.fillOn + " alive=" + f.fillAlive + " tileY=" + f.tileY.ToString("0.000"));
+        // 1. the lit part always starts at the bottom of the tile (or of the board, once the tile has slid past it):
+        //    no dark gap under the yellow
         float worstGap = 0; int gf = -1;
-        foreach (var f in fr) if (f.tileAlive && f.fillAlive && f.fillOn) { float g = Mathf.Abs(f.fillBottom - f.tb); if (g > worstGap) { worstGap = g; gf = f.n; } }
+        foreach (var f in fr) if (f.tileAlive && f.fillAlive && f.fillOn) { float g = Mathf.Abs(f.fillBottom - (f.tileC.r > 0.99f ? Mathf.Max(f.tb, board.Min.y) : f.tb)); if (g > worstGap) { worstGap = g; gf = f.n; } }
         Console.WriteLine("   worst gap between the bottom of the yellow and the bottom of the tile: " + worstGap.ToString("0.0000") + " u (frame " + gf + ")");
         if (extraRows > 0 && tapped) Check(worstGap < 0.002f, "dark gap under the yellow");
 
@@ -399,7 +470,8 @@ public static class SimMain
             Check(grades.Count == 2 && grades[1].g == OffbeatGrade.Excellent, "expected tap grade + hold bonus");
             // whole tile lit at the end
             var lf = fr[Math.Max(0, lastFill - 6)];
-            Check(Mathf.Abs(lf.fillH - (lf.tt - lf.tb)) < 0.05f, "whole tile isn't lit at the end (" + lf.fillH + " vs " + (lf.tt - lf.tb) + ")");
+            float wantH = lf.tt - Mathf.Max(lf.tb, board.Min.y);   // the part of the tile that is inside the board
+            Check(Mathf.Abs(lf.fillH - wantH) < 0.05f, "whole tile isn't lit at the end (" + lf.fillH + " vs " + wantH + ")");
         }
         if (behaviour == "release" && extraRows > 0)
         {
@@ -477,6 +549,92 @@ public static class SimMain
         Console.WriteLine("== normal arrow: gone at frame " + goneAt + ", flash alpha in that frame " + flashThatFrame.ToString("0.00") + ", grades " + grades.Count);
         Check(goneAt > 0 && flashThatFrame > 0.99f, "normal arrow: bare grey arrow in the frame the arrow goes");
         Check(grades.Count == 1, "normal arrow: expected one grade");
+    }
+
+    // ------------------------------------------------------- arrows that hit the player
+    // A lane arrow the player runs into gives a MISS and bursts into sparks; a hold arrow gives the same
+    // MISS once, goes grey and stops hurting, and gets no grade at the end.
+    static void NormalArrowHit(string label, bool destroyedBeforeResume, bool touchTwice)
+    {
+        var sp = new OffbeatStagePlayer();
+        sp.player = new GameObject("Player").transform;
+        sp.player.position = new Vector3(3f, 0f, 0f);
+        var rr = OffbeatReceptorRow.Create(1.45f, 1.4f, 0.75f);
+        rr.Place(new Vector2(-3, -3.5f), new Vector2(3, 5.5f));
+        SetF(sp, "receptorRow", rr);
+        SetF(sp, "arenaMin", new Vector2(-3, -3.5f));
+        SetF(sp, "arenaMax", new Vector2(3, 5.5f));
+        var st = new OffbeatAttack();
+        st.attackType = OffbeatAttackType.Arrow; st.size = new Vector2(1.4f, 1.4f);
+        st.straightPath = new List<Vector2> { new Vector2(0.725f, -3.7f), new Vector2(0.725f, 4.65f) };
+        st.movementType = OffbeatMovementType.Straight; st.movementSpeed = 7.5f;
+        st.ddrLaneNumber = 3; st.ddrHoldLength = 0f; st.arrowFacing = OffbeatArrowFacing.Up;
+        var head = new GameObject("Arrow"); head.transform.position = new Vector3(0.725f, -3.7f, 0);
+        var hz = head.AddComponent<ArrowHazard>();           // removeOnTouch stays true, like a normal arrow
+        var active = (List<GameObject>)GetF(sp, "activeAttacks"); active.Add(head);
+        grades.Clear();
+        Action<OffbeatGrade, Vector2, int> onJ = (g, p, pts) => grades.Add((g, p));
+        OffbeatScore.OnJudge += onJ;
+        var upd = typeof(OffbeatReceptorRow).GetMethod("Update", BindingFlags.NonPublic | BindingFlags.Instance);
+        var colourSr = (SpriteRenderer[])GetF(rr, "colour");
+        var co = (IEnumerator)typeof(OffbeatStagePlayer).GetMethod("RunAttack", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(sp, new object[] { head, st });
+        rr.KeepVisibleFor(20f);
+        int sparksBefore = GameObject.all.FindAll(g => g != null && g.name == "Spark Bit").Count;
+        Time.time = 0; int hitFrame = 30, endedAt = -1; float maxFlash = 0; float missY = float.NaN;
+        for (int n = 0; n < 600; n++)
+        {
+            Time.deltaTime = 1f / 60f; Time.time += Time.deltaTime; Time.frameCount = n;
+            upd.Invoke(rr, null);
+            if (n == hitFrame)
+            {
+                Trigger(hz);
+                if (touchTwice) Trigger(hz);
+                if (destroyedBeforeResume) UnityEngine.Object.FlushDestroyed();   // Unity removed it before the coroutine got to run
+            }
+            bool ok = co.MoveNext();
+            UnityEngine.Object.FlushDestroyed();
+            maxFlash = Mathf.Max(maxFlash, colourSr[2].color.a);
+            if (!ok) { endedAt = n; break; }
+        }
+        OffbeatScore.OnJudge -= onJ;
+        int sparks = GameObject.all.FindAll(g => g != null && g.name == "Spark Bit").Count - sparksBefore;
+        Console.WriteLine("== normal arrow hit (" + label + "): coroutine ended at frame " + endedAt + ", grades " + string.Join(",", grades.ConvertAll(g => g.g.ToString())) + ", " + sparks + " sparks, grey arrow flash " + maxFlash.ToString("0.00") + ", arrow gone " + (head == null));
+        Check(endedAt == hitFrame, label + ": the arrow should end in the frame it is hit (frame " + endedAt + ")");
+        Check(grades.Count == 1 && grades[0].g == OffbeatGrade.Miss, label + ": expected one MISS, got " + string.Join(",", grades.ConvertAll(g => g.g.ToString())));
+        Check(grades.Count == 1 && grades[0].p.y > -3.7f && grades[0].p.y < 4.65f, label + ": the MISS word should appear where the arrow was");
+        Check(sparks >= 12, label + ": the hit made only " + sparks + " sparks");
+        Check(maxFlash < 0.01f, label + ": the grey arrow flashed for an arrow that was hit");
+        Check(head == null, label + ": the arrow is still there");
+        Check(!active.Contains(head) || head == null, label + ": arrow left in the attack list");
+    }
+
+    static void HazardKeepsHold()
+    {
+        // the real ArrowHazard: a normal arrow is removed on touch, a hold arrow stays (and both say they were touched)
+        var a = new GameObject("a"); var ha = a.AddComponent<ArrowHazard>(); int ta = 0; ha.Touched += h => ta++;
+        var b = new GameObject("b"); var hb = b.AddComponent<ArrowHazard>(); hb.removeOnTouch = false; int tb = 0; hb.Touched += h => tb++;
+        Trigger(ha); Trigger(hb);
+        UnityEngine.Object.FlushDestroyed();
+        Console.WriteLine("== ArrowHazard: normal arrow touched " + ta + "x, alive " + (a != null) + "; hold arrow touched " + tb + "x, alive " + (b != null));
+        Check(ta == 1 && a == null, "a normal arrow should report the touch and be removed");
+        Check(tb == 1 && b != null, "a hold arrow should report the touch and stay");
+    }
+
+    static void ArrowHitCases()
+    {
+        Func<int, float> d60 = i => 1f / 60f;
+        Func<int, float> d30 = i => 1f / 30f;
+        float lx = 0.725f;
+        Console.WriteLine("################ arrows that hit the player ################");
+        NormalArrowHit("normal", false, false);
+        NormalArrowHit("removed before the coroutine runs", true, false);
+        NormalArrowHit("touched twice", false, true);
+        HazardKeepsHold();
+        Scenario("hit: arrow going up", OffbeatArrowFacing.Up, 2, 4.5f, d60, true, -1f, lx, expectGrades: 1, playerDx: 0f, hit: "head", hitFrame: 25);
+        Scenario("hit: body at the top", OffbeatArrowFacing.Left, 0, 6f, d60, true, 3.5f, -2.175f, expectGrades: 1, playerDx: 0f, hit: "body", hitFrame: 90);
+        Scenario("hit: body while the arrow sits on the grey arrow", OffbeatArrowFacing.Right, 3, 9f, d60, false, 3.5f, 2.175f, expectGrades: 1, playerDx: 0f, hit: "body", hitFrame: 120);
+        Scenario("hit: arrow and body in the same frame", OffbeatArrowFacing.Down, 1, 5f, d60, true, 0f, -0.725f, expectGrades: 1, playerDx: 0f, hit: "both", hitFrame: 40);
+        Scenario("hit at 30 fps", OffbeatArrowFacing.Up, 2, 6f, d30, true, 1f, lx, expectGrades: 1, playerDx: 0f, hit: "head", hitFrame: 20);
     }
 
     static void HoldEdgeCases()
@@ -583,6 +741,7 @@ public static class SimMain
         PianoScenario("tap only (single tile)", 0, "single", -1.0f, 2.4f);
         PianoScenario("never tapped (long)", 3, "miss", -1.0f, 2.4f);
         HoldEdgeCases();
+        ArrowHitCases();
         Console.WriteLine("\nFAILURES: " + failures);
     }
 }

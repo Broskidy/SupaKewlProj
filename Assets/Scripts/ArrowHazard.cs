@@ -12,6 +12,14 @@ public class ArrowHazard : MonoBehaviour
     public int damage = 1;
     public PlayerHealth playerHealth;
 
+    // Told when the player touches this arrow (the stage player listens, to
+    // give a lane arrow its MISS). Unity sends the touch even when this
+    // script is switched off.
+    public System.Action<ArrowHazard> Touched;
+
+    // False for an arrow that must stay when touched (a DDR hold).
+    public bool removeOnTouch = true;
+
     private Rigidbody2D rb;
     private float timer;
 
@@ -53,6 +61,10 @@ public class ArrowHazard : MonoBehaviour
             playerHealth.TakeDamage(damage);
         }
 
-        Destroy(gameObject);
+        if (Touched != null)
+            Touched(this);
+
+        if (removeOnTouch)
+            Destroy(gameObject);
     }
 }

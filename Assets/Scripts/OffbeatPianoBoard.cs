@@ -299,6 +299,11 @@ public class OffbeatPianoBoard : MonoBehaviour
 
         paper.sprite = paperSprite;
 
+        // Its own material, like every other sprite (see PianoSprite in
+        // OffbeatStagePlayer): batched sprites must not share one texture.
+        OffbeatAttackSkin.AssignMaterial(
+            paper, paperTexture, "piano_" + paperTexture.GetHashCode());
+
         // Stretch the (whole pixels) texture to the exact arena size.
         Vector2 centre = (min + max) * 0.5f;
         paper.transform.position = new Vector3(centre.x, centre.y, 0f);

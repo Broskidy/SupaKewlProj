@@ -133,7 +133,10 @@ namespace UnityEngine
     {
         public bool enabled { get; set; } = true;
         public Material material { get; set; }
-        public Material sharedMaterial { get; set; }
+        private static readonly Material defaultMaterial = new Material((Shader)null);
+        private Material sharedMat;
+        // Unity gives every renderer the shared default sprite material.
+        public Material sharedMaterial { get { return sharedMat ?? defaultMaterial; } set { sharedMat = value; } }
         public Material[] materials { get; set; }
         public Material[] sharedMaterials { get; set; }
         public int sortingOrder { get; set; }
