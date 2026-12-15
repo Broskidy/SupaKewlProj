@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Stage 08 - Attack Demo
   m_EditorClassIdentifier: Assembly-CSharp::OffbeatStage
   stageName: Attack Demo
-  stageLength: 76.6
+  stageLength: 96.0
   musicResource: Music/OffbeatTheme
   musicOffset: 0
   arenaBlackoutSeconds: 0.25
@@ -33,7 +33,7 @@ MonoBehaviour:
     geometryDash: 0
     gdSpeed: 6
   - label: Piano board
-    time: 40.683
+    time: 60.037
     blackout: 1
     center: {x: 0, y: 1}
     size: {x: 5.04, y: 9}
@@ -41,7 +41,7 @@ MonoBehaviour:
     pianoColumns: 4
     pianoRows: 4
   - label: Back to the normal arena
-    time: 73.3776
+    time: 92.7316
     blackout: 1
     center: {x: 0.0, y: 0.0}
     size: {x: 12.0, y: 7.0}
@@ -1751,7 +1751,7 @@ MonoBehaviour:
     color: 0
     arrowFacing: 1
     ddrLaneNumber: 3
-  - attackName: 'Demo: DDR D 0 hold'
+  - attackName: 'Demo: DDR hold 1 (len 1.5)'
     attackType: 2
     startTime: 26.237
     duration: 1.1133
@@ -1776,35 +1776,10 @@ MonoBehaviour:
     color: 0
     arrowFacing: 2
     ddrLaneNumber: 1
-    ddrHoldLength: 4.2
-  - attackName: 'Demo: DDR D 0.0'
+    ddrHoldLength: 1.5
+  - attackName: 'Demo: DDR hold 2 (len 3.0)'
     attackType: 2
-    startTime: 26.8095
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: 0.725, y: -3.7}
-    - {x: 0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 1
-    ddrLaneNumber: 3
-  - attackName: 'Demo: DDR D 0.1'
-    attackType: 2
-    startTime: 27.3814
+    startTime: 30.637
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1827,60 +1802,10 @@ MonoBehaviour:
     color: 0
     arrowFacing: 4
     ddrLaneNumber: 4
-  - attackName: 'Demo: DDR D 1 hold'
+    ddrHoldLength: 3.0
+  - attackName: 'Demo: DDR hold 3 (len 5.0)'
     attackType: 2
-    startTime: 29.6698
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
-    ddrHoldLength: 4.2
-  - attackName: 'Demo: DDR D 1.0'
-    attackType: 2
-    startTime: 30.2417
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-  - attackName: 'Demo: DDR D 1.1'
-    attackType: 2
-    startTime: 30.8134
+    startTime: 35.037
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1903,35 +1828,10 @@ MonoBehaviour:
     color: 0
     arrowFacing: 3
     ddrLaneNumber: 2
-  - attackName: 'Demo: DDR D 2 hold'
+    ddrHoldLength: 5.0
+  - attackName: 'Demo: DDR hold 4 (len 2.0)'
     attackType: 2
-    startTime: 33.103
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-    ddrHoldLength: 4.2
-  - attackName: 'Demo: DDR D 2.0'
-    attackType: 2
-    startTime: 33.6747
+    startTime: 39.437
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1954,9 +1854,10 @@ MonoBehaviour:
     color: 0
     arrowFacing: 1
     ddrLaneNumber: 3
-  - attackName: 'Demo: DDR D 2.1'
+    ddrHoldLength: 2.0
+  - attackName: 'Demo: DDR hold 5 (len 7.0)'
     attackType: 2
-    startTime: 34.2472
+    startTime: 43.837
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1979,35 +1880,10 @@ MonoBehaviour:
     color: 0
     arrowFacing: 4
     ddrLaneNumber: 4
-  - attackName: 'Demo: DDR D 3 hold'
+    ddrHoldLength: 7.0
+  - attackName: 'Demo: DDR hold 6 (len 4.0)'
     attackType: 2
-    startTime: 36.5373
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: 0.725, y: -3.7}
-    - {x: 0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    circleRadius: 1
-    color: 0
-    arrowFacing: 1
-    ddrLaneNumber: 3
-    ddrHoldLength: 4.2
-  - attackName: 'Demo: DDR D 3.0'
-    attackType: 2
-    startTime: 37.1109
+    startTime: 48.237
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2030,9 +1906,10 @@ MonoBehaviour:
     color: 0
     arrowFacing: 2
     ddrLaneNumber: 1
-  - attackName: 'Demo: DDR D 3.1'
+    ddrHoldLength: 4.0
+  - attackName: 'Demo: DDR hold 7 (len 2.5)'
     attackType: 2
-    startTime: 37.683
+    startTime: 52.637
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2042,8 +1919,8 @@ MonoBehaviour:
     movementSpeed: 7.5
     path: []
     straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
+    - {x: 0.725, y: -3.7}
+    - {x: 0.725, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -2053,11 +1930,38 @@ MonoBehaviour:
     safeSide: 0
     circleRadius: 1
     color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
+    arrowFacing: 1
+    ddrLaneNumber: 3
+    ddrHoldLength: 2.5
+  - attackName: 'Demo: DDR hold 8 (len 9.0)'
+    attackType: 2
+    startTime: 57.037
+    duration: 1.1133
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.5
+    path: []
+    straightPath:
+    - {x: -0.725, y: -3.7}
+    - {x: -0.725, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    circleRadius: 1
+    color: 0
+    arrowFacing: 3
+    ddrLaneNumber: 2
+    ddrHoldLength: 9.0
   - attackName: 'Demo: Tile 0'
     attackType: 3
-    startTime: 43.5603
+    startTime: 62.9143
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2084,7 +1988,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 1'
     attackType: 3
-    startTime: 43.8467
+    startTime: 63.2007
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2111,7 +2015,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 2'
     attackType: 3
-    startTime: 44.1338
+    startTime: 63.4878
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2138,7 +2042,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 3'
     attackType: 3
-    startTime: 44.7063
+    startTime: 64.0603
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2165,7 +2069,7 @@ MonoBehaviour:
     pianoExtraRows: 1
   - attackName: 'Demo: Tile 4'
     attackType: 3
-    startTime: 45.8533
+    startTime: 65.2073
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2192,7 +2096,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 5'
     attackType: 3
-    startTime: 46.1402
+    startTime: 65.4942
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2219,7 +2123,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 6'
     attackType: 3
-    startTime: 46.4261
+    startTime: 65.7801
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2246,7 +2150,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 7'
     attackType: 3
-    startTime: 46.7123
+    startTime: 66.0663
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2273,7 +2177,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 8'
     attackType: 3
-    startTime: 46.9987
+    startTime: 66.3527
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2300,7 +2204,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 9'
     attackType: 3
-    startTime: 47.5709
+    startTime: 66.9249
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2327,7 +2231,7 @@ MonoBehaviour:
     pianoExtraRows: 2
   - attackName: 'Demo: Tile 10'
     attackType: 3
-    startTime: 49.2876
+    startTime: 68.6416
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2354,7 +2258,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 11'
     attackType: 3
-    startTime: 49.8593
+    startTime: 69.2133
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2381,7 +2285,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 12'
     attackType: 3
-    startTime: 50.434
+    startTime: 69.788
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2408,7 +2312,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 13'
     attackType: 3
-    startTime: 50.72
+    startTime: 70.074
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2435,7 +2339,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 14'
     attackType: 3
-    startTime: 51.2917
+    startTime: 70.6457
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2462,7 +2366,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 15'
     attackType: 3
-    startTime: 51.5784
+    startTime: 70.9324
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2489,7 +2393,7 @@ MonoBehaviour:
     pianoExtraRows: 1
   - attackName: 'Demo: Tile 16'
     attackType: 3
-    startTime: 52.7234
+    startTime: 72.0774
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2516,7 +2420,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 17'
     attackType: 3
-    startTime: 53.0101
+    startTime: 72.3641
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2543,7 +2447,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 18'
     attackType: 3
-    startTime: 53.8695
+    startTime: 73.2235
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2570,7 +2474,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 19'
     attackType: 3
-    startTime: 54.1561
+    startTime: 73.5101
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2597,7 +2501,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 20'
     attackType: 3
-    startTime: 54.4423
+    startTime: 73.7963
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2624,7 +2528,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 21'
     attackType: 3
-    startTime: 54.7283
+    startTime: 74.0823
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2651,7 +2555,7 @@ MonoBehaviour:
     pianoExtraRows: 2
   - attackName: 'Demo: Tile 22'
     attackType: 3
-    startTime: 56.4454
+    startTime: 75.7994
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2678,7 +2582,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 23'
     attackType: 3
-    startTime: 56.7314
+    startTime: 76.0854
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2705,7 +2609,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 24'
     attackType: 3
-    startTime: 57.3035
+    startTime: 76.6575
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2732,7 +2636,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 25'
     attackType: 3
-    startTime: 57.876
+    startTime: 77.23
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2759,7 +2663,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 26'
     attackType: 3
-    startTime: 58.4479
+    startTime: 77.8019
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2786,7 +2690,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 27'
     attackType: 3
-    startTime: 59.306
+    startTime: 78.66
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2813,7 +2717,7 @@ MonoBehaviour:
     pianoExtraRows: 1
   - attackName: 'Demo: Tile 28'
     attackType: 3
-    startTime: 60.1643
+    startTime: 79.5183
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2840,7 +2744,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 29'
     attackType: 3
-    startTime: 60.4505
+    startTime: 79.8045
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2867,7 +2771,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 30'
     attackType: 3
-    startTime: 60.7368
+    startTime: 80.0908
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2894,7 +2798,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 31'
     attackType: 3
-    startTime: 61.023
+    startTime: 80.377
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2921,7 +2825,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 32'
     attackType: 3
-    startTime: 61.3089
+    startTime: 80.6629
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2948,7 +2852,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 33'
     attackType: 3
-    startTime: 61.596
+    startTime: 80.95
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2975,7 +2879,7 @@ MonoBehaviour:
     pianoExtraRows: 2
   - attackName: 'Demo: Tile 34'
     attackType: 3
-    startTime: 63.0258
+    startTime: 82.3798
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3002,7 +2906,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 35'
     attackType: 3
-    startTime: 63.5983
+    startTime: 82.9523
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3029,7 +2933,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 36'
     attackType: 3
-    startTime: 64.1702
+    startTime: 83.5242
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3056,7 +2960,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 37'
     attackType: 3
-    startTime: 64.4561
+    startTime: 83.8101
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3083,7 +2987,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 38'
     attackType: 3
-    startTime: 64.742
+    startTime: 84.096
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3110,7 +3014,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 39'
     attackType: 3
-    startTime: 65.0278
+    startTime: 84.3818
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3137,7 +3041,7 @@ MonoBehaviour:
     pianoExtraRows: 1
   - attackName: 'Demo: Tile 40'
     attackType: 3
-    startTime: 65.8863
+    startTime: 85.2403
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3164,7 +3068,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 41'
     attackType: 3
-    startTime: 66.1722
+    startTime: 85.5262
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3191,7 +3095,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 42'
     attackType: 3
-    startTime: 66.4586
+    startTime: 85.8126
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3218,7 +3122,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 43'
     attackType: 3
-    startTime: 66.7446
+    startTime: 86.0986
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3245,7 +3149,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 44'
     attackType: 3
-    startTime: 67.0305
+    startTime: 86.3845
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3272,7 +3176,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 45'
     attackType: 3
-    startTime: 67.6022
+    startTime: 86.9562
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3299,7 +3203,7 @@ MonoBehaviour:
     pianoExtraRows: 2
   - attackName: 'Demo: Tile 46'
     attackType: 3
-    startTime: 69.3196
+    startTime: 88.6736
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3326,7 +3230,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 47'
     attackType: 3
-    startTime: 69.6059
+    startTime: 88.9599
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3353,7 +3257,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 48'
     attackType: 3
-    startTime: 69.8918
+    startTime: 89.2458
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3380,7 +3284,7 @@ MonoBehaviour:
     pianoExtraRows: 0
   - attackName: 'Demo: Tile 49'
     attackType: 3
-    startTime: 70.1776
+    startTime: 89.5316
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
