@@ -829,7 +829,7 @@ public class OffbeatStagePlayer : MonoBehaviour
     // been hit yet; tapping any other tile is a strike, and so is letting a
     // tile reach the bottom untapped. The grade depends on how near the
     // middle of the tile you were. A long tile has to be kept pressed (Space
-    // held, pixel on the tile) until its tail has gone past the bottom.
+    // held, pixel on the tile) until its tail has slid past your pixel.
     private IEnumerator RunPianoTile(
         GameObject tile, SpriteRenderer sr, int column, float duration,
         int extraRows)
@@ -934,6 +934,11 @@ public class OffbeatStagePlayer : MonoBehaviour
             }
             else if (!broken)
             {
+                // The tile slides down under your pixel, like a finger on the
+                // real thing: once its tail has gone past you, you're done.
+                if (player != null && player.position.y > tt)
+                    break;
+
                 if (!touching || !Input.GetKey(KeyCode.Space))
                 {
                     // Let go of a long tile too early.
