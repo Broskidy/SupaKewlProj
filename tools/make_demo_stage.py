@@ -207,7 +207,8 @@ if DEMO in ('all', 'gd'):
     ok, when, widest = g.survivable(begin, last + 0.8)
     print('Geometry Dash section clearable without a strike:', ok)
     assert ok, 'GD demo section is not clearable (stuck at %.2f)' % when
-    changes.append(change('Geometry Dash strip', t, 0, 0, 12, 4.5, geometryDash=1, gdSpeed=6))
+    changes.append(change('Geometry Dash strip', t, 0, 0, 12, 4.5, geometryDash=1, gdSpeed=6,
+                          gdBeatSeconds=round(g.BEAT, 5), gdBeatOffset=round(g.BEAT_OFFSET, 4)))
     for o in sorted(g.OBS, key=lambda o: o.spawn):
         attacks.append(attack('Demo: GD ' + o.name, 4, o.spawn, 1, 0.0, o.elev, o.tw, o.th,
                               gdKind=o.kind, gdVariant=o.variant, gdCeiling=1 if o.ceiling else 0))

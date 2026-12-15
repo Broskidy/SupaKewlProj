@@ -54,10 +54,43 @@ public class OffbeatBlockSplit : MonoBehaviour
     private int lastSetRow = -1;
 
     private float open;
+    private float alpha = 1f;
+    private float tint = 1f;
 
     public float Open
     {
         get { return open; }
+    }
+
+    // How see-through the pieces are now (1 = solid).
+    public float Alpha
+    {
+        get { return alpha; }
+    }
+
+    // The block's own colour (red or blue), for the sparks of a slice.
+    public Color SparkColour
+    {
+        get
+        {
+            string n = whole != null ? whole.name : "";
+
+            if (n.Contains("blue"))
+                return new Color(0.2f, 0.4f, 1f);
+
+            return new Color(0.95f, 0.12f, 0.18f);
+        }
+    }
+
+    // True when the block is only drawn inside the arena.
+    public bool ClipsToArena
+    {
+        get
+        {
+            SpriteRenderer any = GetComponentInChildren<SpriteRenderer>(true);
+            return any != null &&
+                   any.maskInteraction == SpriteMaskInteraction.VisibleInsideMask;
+        }
     }
 
     public void Initialize(Sprite sprite)
@@ -185,25 +218,47 @@ public class OffbeatBlockSplit : MonoBehaviour
         }
     }
 
-    public void SetAlpha(float alpha)
+    // 1 = solid, 0 = gone. Only touches the pieces when the value changes.
+    public void SetAlpha(float value)
     {
-        Tint(leftPieces, alpha);
-        Tint(rightPieces, alpha);
+        value = Mathf.Clamp01(value);
+
+        if (Mathf.Abs(value - alpha) < 0.001f)
+            return;
+
+        alpha = value;
+        Paint();
     }
 
-    private static void Tint(SpriteRenderer[] pieces, float alpha)
+    // 1 = the block's own colour, lower = darker grey (a failed cut).
+    public void SetGrey(float value)
+    {
+        value = Mathf.Clamp01(value);
+
+        if (Mathf.Abs(value - tint) < 0.001f)
+            return;
+
+        tint = value;
+        Paint();
+    }
+
+    private void Paint()
+    {
+        Colour(leftPieces);
+        Colour(rightPieces);
+    }
+
+    private void Colour(SpriteRenderer[] pieces)
     {
         if (pieces == null)
             return;
 
+        Color c = new Color(tint, tint, tint, alpha);
+
         foreach (SpriteRenderer sr in pieces)
         {
-            if (sr == null)
-                continue;
-
-            Color c = sr.color;
-            c.a = alpha;
-            sr.color = c;
+            if (sr != null)
+                sr.color = c;
         }
     }
 

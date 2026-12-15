@@ -300,7 +300,8 @@ namespace UnityEngine
             if (o.destroyed) return;
             o.destroyed = true;
             var g = o as GameObject;
-            if (g != null) { foreach (var c in g.components) c.destroyed = true; foreach (var ch in g.transform.children) Kill(ch.gameObject); }
+            // (object): the == operator above already counts the object just marked as null
+            if ((object)g != null) { foreach (var c in g.components) c.destroyed = true; foreach (var ch in g.transform.children) Kill(ch.gameObject); }
         }
         public static void DontDestroyOnLoad(Object o) { }
         public static T Instantiate<T>(T o) where T : Object => o;
@@ -427,12 +428,12 @@ namespace UnityEngine
             all.Add(this);
         }
         public Transform transform { get; private set; }
-        public bool activeSelf { get; }
-        public bool activeInHierarchy { get; }
+        public bool activeSelf { get; private set; } = true;
+        public bool activeInHierarchy => activeSelf && !destroyed;
         public int layer { get; set; }
         public string tag { get; set; }
         public Scene scene { get; }
-        public void SetActive(bool b) { }
+        public void SetActive(bool b) { activeSelf = b; }
         public T AddComponent<T>() where T : Component
         {
             T c = Activator.CreateInstance<T>();
@@ -458,7 +459,7 @@ namespace UnityEngine
         public bool CompareTag(string t) => true;
         public static GameObject Find(string n) => null;
         public static GameObject FindWithTag(string t) => null;
-        public static GameObject FindGameObjectWithTag(string t) => null;
+        public static GameObject FindGameObjectWithTag(string t) => all.Find(g => g != null && !g.destroyed && g.tag == t);
         public static GameObject[] FindGameObjectsWithTag(string t) => null;
         public static GameObject CreatePrimitive(PrimitiveType t) => null;
         public void SendMessage(string m) { }
@@ -630,12 +631,16 @@ namespace UnityEngine
 
     public static class Random
     {
-        public static float value { get; }
+        // Off (every number is the same, so runs repeat exactly) unless a test calls Seed.
+        private static System.Random real;
+        public static void Seed(int seed) { real = new System.Random(seed); }
+        public static void Unseed() { real = null; }
+        public static float value => real == null ? 0f : (float)real.NextDouble();
         public static Vector2 insideUnitCircle { get; }
         public static Vector3 insideUnitSphere { get; }
         public static Vector2 onUnitCircle => default(Vector2);
-        public static float Range(float a, float b) => a;
-        public static int Range(int a, int b) => a;
+        public static float Range(float a, float b) => real == null ? a : a + (b - a) * (float)real.NextDouble();
+        public static int Range(int a, int b) => real == null ? a : real.Next(a, b);
         public static void InitState(int s) { }
         public static Quaternion rotation { get; }
         public static Color ColorHSV() => Color.white;

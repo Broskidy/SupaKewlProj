@@ -4,7 +4,8 @@ using UnityEngine;
 
 // An Osu slider.
 //
-//  1. The first circle appears with a ring closing in on it. When the ring
+//  1. The first circle appears (everything fades in, like osu) with a ring
+//     closing in on it. When the ring
 //     reaches the circle the player must be touching the circle (like a
 //     normal orb), or it is a strike.
 //  2. A ball then slides along the track (straight, arc, bezier or
@@ -44,6 +45,9 @@ public class OffbeatSlider : MonoBehaviour
     private float distSum;          // sum of (distance from ball centre / ball radius) x time
     private bool broken, finishedWell;
     private float fadeT;
+    private float appearTime;          // seconds everything takes to fade in
+    private float appear;              // 0 just appeared .. 1 fully faded in
+    private bool appearDone;
 
     private readonly List<GameObject> owned = new List<GameObject>();
     private readonly List<UnityEngine.Object> assets = new List<UnityEngine.Object>();
@@ -102,10 +106,40 @@ public class OffbeatSlider : MonoBehaviour
         spans = Mathf.Max(0, s.sliderRepeats) + 1;
         colour = ColourOf(s.color);
 
+        appearTime = Mathf.Min(0.3f, approach * 0.35f);
+
         BuildTrack();
         BuildSprites();
         BuildVisuals();
         UpdateVisuals(0f);
+        ApplyAppear();
+    }
+
+    // Everything fades in as it appears, like an osu slider: the track, the
+    // first circle, the arrows and the closing ring come up together. (A slider
+    // that is spawned late has already faded in part of the way.)
+    private void ApplyAppear()
+    {
+        if (appearDone)
+            return;
+
+        appear = appearTime <= 0.001f ? 1f : Mathf.Clamp01(t / appearTime);
+
+        for (int i = 0; i < fadeList.Count; i++)
+        {
+            if (fadeList[i] == null)
+                continue;
+
+            Color c = fadeList[i].color;
+            c.a = fadeBase[i] * appear;
+            fadeList[i].color = c;
+        }
+
+        if (ringSr != null && !ringPopping)
+            ringSr.color = new Color(1f, 1f, 1f, appear);
+
+        if (appear >= 1f)
+            appearDone = true;
     }
 
     private static Color ColourOf(OffbeatAttackColor c)
@@ -647,6 +681,7 @@ public class OffbeatSlider : MonoBehaviour
 
         if (state == State.Approach)
         {
+            ApplyAppear();
             UpdateApproach();
             return;
         }
@@ -666,7 +701,7 @@ public class OffbeatSlider : MonoBehaviour
         if (left < 0.3f && headSr != null)
         {
             Color c = headSr.color;
-            c.a = (Mathf.FloorToInt(left * 14f) % 2 == 0) ? 0.9f : 0.35f;
+            c.a = ((Mathf.FloorToInt(left * 14f) % 2 == 0) ? 0.9f : 0.35f) * appear;
             headSr.color = c;
         }
 

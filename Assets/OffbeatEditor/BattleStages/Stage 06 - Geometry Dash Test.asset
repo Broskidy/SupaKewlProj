@@ -29,6 +29,8 @@ MonoBehaviour:
     size: {x: 12, y: 4.5}
     geometryDash: 1
     gdSpeed: 6
+    gdBeatSeconds: 0.57182
+    gdBeatOffset: 0.0483
   - label: Back to the normal arena
     time: 47.0266
     blackout: 1

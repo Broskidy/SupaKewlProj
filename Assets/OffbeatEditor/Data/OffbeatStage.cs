@@ -242,6 +242,15 @@ public class OffbeatArenaChange
     [Tooltip("How fast obstacles scroll, in world units per second.")]
     public float gdSpeed = 6f;
 
+    [Tooltip("Geometry Dash: seconds from one beat of the song to the next " +
+             "(0 = no pulsing). The floor glow and the background flash on " +
+             "every beat.")]
+    public float gdBeatSeconds = 0f;
+
+    [Tooltip("Geometry Dash: the stage time, in seconds, of any one beat of " +
+             "the song (the first is fine).")]
+    public float gdBeatOffset = 0f;
+
     [Header("Moving Arena")]
     [Tooltip("0 = the arena snaps (with a blackout if ticked). More than 0 = " +
              "the arena slides smoothly to the new position and size over " +

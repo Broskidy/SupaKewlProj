@@ -4,12 +4,17 @@ using UnityEngine;
 // size exactly when its timer ends. The player must be inside the
 // orb at that moment.
 //
-// In the last warnSeconds the orb blinks, so you can see it's about to go.
-// When the timer ends, Pop() plays the ending: a bright burst if the player
-// was inside, or a quick small fade if they missed.
+// Like an osu circle it fades in when it appears (the orb and its ring come up
+// together), and in the last warnSeconds the orb blinks, so you can see it's
+// about to go. When the timer ends, Pop() plays the ending: a bright burst if
+// the player was inside, or a quick small fade if they missed.
 public class OffbeatOrbShrink : MonoBehaviour
 {
     public float duration = 1.8f;
+
+    [Tooltip("The orb and its ring fade in over this many seconds when " +
+             "they appear (never longer than a third of the orb's time).")]
+    public float fadeInSeconds = 0.3f;
 
     [Tooltip("The ring starts this many times wider than the orb and " +
              "closes in on its outline.")]
@@ -43,7 +48,14 @@ public class OffbeatOrbShrink : MonoBehaviour
         sr = GetComponent<SpriteRenderer>();
 
         if (sr != null)
+        {
             baseColour = sr.color;
+
+            // It fades in, so not even its first frame is at full strength.
+            Color c = baseColour;
+            c.a = 0f;
+            sr.color = c;
+        }
     }
 
     void Start()
@@ -90,7 +102,7 @@ public class OffbeatOrbShrink : MonoBehaviour
 
         ringSr = g.AddComponent<SpriteRenderer>();
         ringSr.sprite = ringSprite;
-        ringSr.color = Color.white;
+        ringSr.color = new Color(1f, 1f, 1f, FadeAmount());
         ringSr.sortingLayerID = sr.sortingLayerID;
         ringSr.sortingOrder = sr.sortingOrder + 1;
         ringSr.maskInteraction = sr.maskInteraction;
@@ -167,6 +179,17 @@ public class OffbeatOrbShrink : MonoBehaviour
         ring.localScale = new Vector3(k, k, 1f);
     }
 
+    // 0 when it has just appeared, 1 once it has faded in.
+    private float FadeAmount()
+    {
+        float length = Mathf.Min(fadeInSeconds, duration * 0.35f);
+
+        if (length <= 0.001f)
+            return 1f;
+
+        return Mathf.Clamp01(elapsed / length);
+    }
+
     void Update()
     {
         if (popping)
@@ -177,8 +200,13 @@ public class OffbeatOrbShrink : MonoBehaviour
         float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, duration));
         float m = Mathf.Lerp(startMultiplier, 1f, t);
 
+        float fade = FadeAmount();
+
         // The orb stays put; only the ring closes in.
         SetRingScale(m);
+
+        if (ringSr != null)
+            ringSr.color = new Color(1f, 1f, 1f, fade);
 
         EmitWhileInside();
 
@@ -194,11 +222,12 @@ public class OffbeatOrbShrink : MonoBehaviour
         {
             float left = duration - elapsed;
             Color c = baseColour;
+            c.a = baseColour.a * fade;
 
             if (left <= warnSeconds)
             {
                 bool bright = Mathf.FloorToInt(left * blinkRate) % 2 == 0;
-                c.a = bright ? 1f : baseColour.a * 0.3f;
+                c.a = (bright ? 1f : baseColour.a * 0.3f) * fade;
             }
 
             sr.color = c;

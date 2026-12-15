@@ -356,6 +356,9 @@ public static class OffbeatAttackSkin
         OffbeatBlockSplit split = skin.AddComponent<OffbeatBlockSplit>();
         split.Initialize(sprite);
 
+        // It fades in (DirectionalBlock), so it starts out invisible.
+        split.SetAlpha(0f);
+
         // A block that can be cut from any side is turned later, when the
         // player first touches it.
         float angle = s.anyDirection

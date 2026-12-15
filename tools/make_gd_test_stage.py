@@ -15,6 +15,9 @@ from PIL import Image
 import make_offbeat_stage as m              # beat map only (m.T)
 
 ROOT = m.ROOT
+# The song's beat (a straight-line fit through every measured 16th-note time): the floor glow pulses on it.
+_slope, _icpt = np.polyfit(np.arange(len(m.TIMES)), m.TIMES, 1)
+BEAT, BEAT_OFFSET = 4 * float(_slope), float(_icpt)
 OUT = os.path.join(ROOT, 'Assets/OffbeatEditor/BattleStages/Stage 06 - Geometry Dash Test.asset')
 REF = os.path.join(ROOT, 'Assets/OffbeatEditor/BattleStages/Stage 03 - DDR Test.asset')
 GD = os.path.join(ROOT, 'Assets/Resources/GD')
@@ -24,7 +27,16 @@ PPU = 48.0
 TILE = 32 / 48
 PS = 0.3
 FLOOR_H = 0.5
-GRAV, JUMP, PAD, ORB = 40.0, 10.2, 14.0, 10.2
+SPEED = 6.0
+# Cube: Geometry Dash's own jump (2.17 blocks high, 4.48 blocks long; a yellow pad throws 16/11.18 times as
+# fast as a jump, an orb gives a jump's push), scaled to the stage speed. Same formulas as ApplyJumpPhysics.
+JUMP_H_BLOCKS, JUMP_L_BLOCKS, PAD_POWER, ORB_POWER = 2.17, 4.48, 16 / 11.18, 1.0
+_APEX = JUMP_H_BLOCKS * TILE
+_AIR = JUMP_L_BLOCKS * TILE / SPEED
+GRAV = 8 * _APEX / (_AIR * _AIR)
+JUMP = 4 * _APEX / _AIR
+PAD = JUMP * PAD_POWER
+ORB = JUMP * ORB_POWER
 # Ship: Geometry Dash's own numbers in blocks (see OffbeatGdMode.cs), scaled to the stage speed.
 GD_BPS = 10.386
 _K = 6.0 / GD_BPS                    # SPEED / GD_BPS  (SPEED is set below; 6.0 for every test stage)
@@ -36,8 +48,7 @@ SHIP_HALF_W = 0.15
 SHIP_HALF_H = 0.2
 SHIP_HAZ = 0.09
 PORTAL_W, PORTAL_H = 23 / 48, 76 / 48
-LAND_TOL, HIT_INSET, MIN_PIX, ORB_BUF = 0.06, 0.04, 4, 0.08
-SPEED = 6.0
+LAND_TOL, SHIP_LAND_TOL, HIT_INSET, MIN_PIX, ORB_BUF = 0.1, 0.06, 0.04, 4, 0.08
 ARENA = dict(cx=0.0, cy=0.0, w=12.0, h=4.5)
 MINX, MAXX = -6.0, 6.0
 MINY, MAXY = -2.25, 2.25
@@ -153,7 +164,7 @@ def ship_bucket(vy):
 
 
 def ship_hits_solid(o, x, cy, bucket):
-    return (PX + SHIP_HALF_W > x - o.w / 2 and PX - SHIP_HALF_W < x + o.w / 2 and
+    return (PX + SHIP_HALF_W > x - o.w / 2 + 0.01 and PX - SHIP_HALF_W < x + o.w / 2 - 0.01 and
             cy + SHIP_HALF_H > o.bottom + 0.01 and cy - SHIP_HALF_H < o.bottom + o.h - 0.01)
 
 
@@ -170,10 +181,11 @@ def run_substeps(state, t, held, keydown, near):
         buf = ORB_BUF
     for _ in range(DECIDE):
         pad = SHIP_PAD if ship else 0.0
+        tol = SHIP_LAND_TOL if ship else LAND_TOL
         if ship:
             vy = min(SHIP_RISE, max(-SHIP_FALL, vy + SHIP_A * ((1.5 if vy < 0 else 1.0) if held else -(1.2 if vy > 0 else 0.8)) * H))
         elif grounded and held:
-            vy, grounded = JUMP, False
+            vy, grounded = JUMP + GRAV * H * 0.5, False     # (the half step makes up for gravity acting first)
         prev = bottom
         if not ship:
             vy -= GRAV * H
@@ -188,12 +200,12 @@ def run_substeps(state, t, held, keydown, near):
         for o, x in xs:
             if o.kind in (4, 5) and not o.ceiling and o.id not in used:
                 lw = SHIP_HALF_W if ship else half
-                if PX + lw > x - o.w / 2 + 0.01 and PX - lw < x + o.w / 2 - 0.01 and prev >= o.bottom + o.h - LAND_TOL:
+                if PX + lw > x - o.w / 2 + 0.01 and PX - lw < x + o.w / 2 - 0.01 and prev >= o.bottom + o.h - tol:
                     land = max(land, o.bottom + o.h)
         if land > -1e8:
             land += pad
         landed = False
-        if vy <= 0 and bottom <= land and prev >= land - LAND_TOL:
+        if vy <= 0 and bottom <= land and prev >= land - tol:
             bottom, vy, landed = land, 0.0, True
         grounded = landed
         if ship and bottom < FLOOR_TOP + pad:
@@ -217,7 +229,7 @@ def run_substeps(state, t, held, keydown, near):
                 if ship:
                     if ship_hits_solid(o, x, cy, bucket):
                         return None
-                elif PX + half > x - o.w / 2 and PX - half < x + o.w / 2 and bottom < o.bottom + o.h - 0.01 and bottom + PS > o.bottom + 0.01:
+                elif PX + half > x - o.w / 2 + 0.01 and PX - half < x + o.w / 2 - 0.01 and bottom < o.bottom + o.h - 0.01 and bottom + PS > o.bottom + 0.01:
                     return None
             elif k in (0, 1, 2, 3):
                 if ship:
@@ -239,12 +251,12 @@ def run_substeps(state, t, held, keydown, near):
                 pass                                       # pads and orbs don't work in the ship
             elif k == 6:
                 if abs(x - PX) < TILE / 2 + half * 0.5 and bottom <= o.bottom + 6 / PPU + 0.02 and vy <= 0.5:
-                    used.add(o.id); vy, grounded = PAD, False
+                    used.add(o.id); vy, grounded = PAD + GRAV * H * 0.5, False
             elif k == 7:
                 cx, cy, r = x, o.bottom + o.h / 2, 0.30
                 dx = max(abs(PX - cx) - half, 0.0); dy = max(abs(bottom + half - cy) - half, 0.0)
                 if dx * dx + dy * dy <= r * r and buf > 0:
-                    buf = 0.0; used.add(o.id); vy, grounded = ORB, False
+                    buf = 0.0; used.add(o.id); vy, grounded = ORB + GRAV * H * 0.5, False
     return (bottom, vy, grounded, frozenset(used), buf, ship), t
 
 
@@ -402,6 +414,8 @@ MonoBehaviour:
     size: {x: %g, y: %g}
     geometryDash: 1
     gdSpeed: %g
+    gdBeatSeconds: %.5f
+    gdBeatOffset: %.4f
   - label: Back to the normal arena
     time: %.4f
     blackout: 1
@@ -409,7 +423,7 @@ MonoBehaviour:
     size: {x: 12, y: 7}
     geometryDash: 0
   attacks:
-''' % (script, length, BLACKOUT, begin, ARENA['cx'], ARENA['cy'], ARENA['w'], ARENA['h'], SPEED, end_begin)
+''' % (script, length, BLACKOUT, begin, ARENA['cx'], ARENA['cy'], ARENA['w'], ARENA['h'], SPEED, BEAT, BEAT_OFFSET, end_begin)
     body = []
     for o in sorted(OBS, key=lambda o: o.spawn):
         body.append('\n'.join([

@@ -608,6 +608,9 @@ public class OffbeatStagePlayer : MonoBehaviour
                 elapsed += Time.deltaTime;
             }
 
+            if (gd != null && gd.IsActive)
+                gd.StageTime = elapsed;
+
             yield return null;
         }
 
@@ -675,6 +678,23 @@ public class OffbeatStagePlayer : MonoBehaviour
 
             gd.Begin(arenaMin, arenaMax, player, GetPlayerHealth(),
                      change.gdSpeed);
+            gd.SetBeat(change.gdBeatSeconds, change.gdBeatOffset);
+
+            // The bar over the arena runs from here to the next change that
+            // turns Geometry Dash off (or the end of the stage).
+            float start = change.time;
+
+            if (change.blackout && stage.arenaBlackoutSeconds > 0f &&
+                change.glideSeconds <= 0f)
+                start += stage.arenaBlackoutSeconds;
+
+            float end = stage.stageLength;
+
+            foreach (OffbeatArenaChange c in stage.arenaChanges)
+                if (!c.geometryDash && c.time > change.time && c.time < end)
+                    end = c.time;
+
+            gd.SetPhase(start, end);
         }
         else if (gd != null && gd.IsActive)
         {

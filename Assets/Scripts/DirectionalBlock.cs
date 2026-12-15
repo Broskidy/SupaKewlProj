@@ -51,13 +51,30 @@ public class DirectionalBlock : MonoBehaviour
     [Tooltip("Seconds the halves take to fly apart and fade after a cut.")]
     public float finishTime = 0.5f;
 
+    [Header("Look")]
+    [Tooltip("Seconds the block takes to fade in when it appears.")]
+    public float appearSeconds = 0.25f;
+
+    [Tooltip("The block blinks during its last this many seconds if it " +
+             "has not been cut, so you can see its time is nearly up.")]
+    public float warnSeconds = 0.4f;
+
+    [Tooltip("Blinks per second while its time is nearly up.")]
+    public float blinkRate = 12f;
+
+    [Tooltip("Seconds a block that was failed takes to go grey and fade.")]
+    public float fizzleSeconds = 0.3f;
+
     private enum CutState
     {
         NotEntered,   // waiting for the player to go in
         Cutting       // player is cutting through, the right way
     }
 
+    private const int sliceSparks = 16;
+
     private float timer;
+    private float age;
     private bool resolved;
     private CutState state = CutState.NotEntered;
 
@@ -115,6 +132,7 @@ public class DirectionalBlock : MonoBehaviour
         if (resolved)
             return;
 
+        age += Time.deltaTime;
         timer -= Time.deltaTime;
 
         if (timer <= 0)
@@ -125,6 +143,31 @@ public class DirectionalBlock : MonoBehaviour
 
         if (playerTransform != null)
             TrackPlayer();
+
+        // After tracking, so a block the player has just gone into stops
+        // blinking in the same frame.
+        if (!resolved)
+            UpdateLook();
+    }
+
+    // The block fades in when it appears, and blinks when its time is nearly
+    // up (as long as nobody is cutting it).
+    private void UpdateLook()
+    {
+        if (split == null)
+            return;
+
+        float alpha = appearSeconds <= 0.001f
+            ? 1f
+            : Mathf.Clamp01(age / appearSeconds);
+
+        if (state == CutState.NotEntered && timer <= warnSeconds)
+        {
+            bool bright = Mathf.FloorToInt(timer * blinkRate) % 2 == 0;
+            alpha *= bright ? 1f : 0.35f;
+        }
+
+        split.SetAlpha(alpha);
     }
 
     void FixedUpdate()
@@ -458,13 +501,68 @@ public class DirectionalBlock : MonoBehaviour
         OffbeatScore.Judge(
             OffbeatScore.GradeFromDistance(CutRatio()), transform.position);
 
+        SliceBurst();
         StartCoroutine(FinishRoutine());
+    }
+
+    // The way the player went through the block: from the safe side to the
+    // far side (for an any-direction block, from where they went in to where
+    // they came out).
+    private Vector2 CutDirection()
+    {
+        if (anyDirection && cutPath.Count >= 2)
+        {
+            Vector2 d = cutPath[cutPath.Count - 1] - cutPath[0];
+
+            if (d.sqrMagnitude > 0.0001f)
+                return d.normalized;
+        }
+
+        switch (safeSide)
+        {
+            case BlockSide.Top: return Vector2.down;
+            case BlockSide.Bottom: return Vector2.up;
+            case BlockSide.Left: return Vector2.right;
+            default: return Vector2.left;
+        }
+    }
+
+    // Sparks fly off sideways along the whole cut, in the block's colour with
+    // some white, like the sparks of a Beat Saber slice.
+    private void SliceBurst()
+    {
+        Vector2 centre = transform.position;
+        Vector2 along = CutDirection();
+        Vector2 across = new Vector2(-along.y, along.x);
+
+        Vector2 h = HalfExtents();
+        float reach = Mathf.Abs(along.x) * h.x + Mathf.Abs(along.y) * h.y;
+
+        Color body = split != null ? split.SparkColour : Color.white;
+        bool clip = split == null || split.ClipsToArena;
+
+        for (int i = 0; i < sliceSparks; i++)
+        {
+            float where = Random.Range(-0.9f, 0.9f) * reach;
+            float side = Random.value < 0.5f ? -1f : 1f;
+
+            Vector2 at = centre + along * where;
+            Vector2 vel = across * side * Random.Range(1.5f, 5f) +
+                          along * Random.Range(0.3f, 2.5f);
+
+            Color c = Random.value < 0.35f ? Color.white : body;
+
+            OffbeatSparkBit.Spawn(
+                at, vel, Random.Range(0.3f, 0.55f), c,
+                Random.value < 0.5f ? 1f : 2f, 2, clip);
+        }
     }
 
     // Halves swing fully open and fade, then the block is removed.
     private IEnumerator FinishRoutine()
     {
         float start = split != null ? split.Open : 0f;
+        float solid = split != null ? split.Alpha : 1f;
         float t = 0f;
 
         while (t < finishTime)
@@ -475,8 +573,28 @@ public class DirectionalBlock : MonoBehaviour
             if (split != null)
             {
                 split.SetOpen(Mathf.Lerp(start, split.finishOpen, k));
-                split.SetAlpha(1f - k);
+                split.SetAlpha(solid * (1f - k));
             }
+
+            yield return null;
+        }
+
+        Destroy(gameObject);
+    }
+
+    // A block that was failed goes grey and fades, instead of vanishing.
+    private IEnumerator FizzleRoutine()
+    {
+        float solid = split.Alpha;
+        float t = 0f;
+
+        while (t < fizzleSeconds)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / Mathf.Max(0.01f, fizzleSeconds));
+
+            split.SetGrey(Mathf.Lerp(1f, 0.4f, Mathf.Min(1f, k * 3f)));
+            split.SetAlpha(solid * (1f - k));
 
             yield return null;
         }
@@ -572,7 +690,11 @@ public class DirectionalBlock : MonoBehaviour
         if (health != null)
             health.TakeDamage(damage);
 
-        Destroy(gameObject);
+        // Goes grey and fades (the stage clears it later if it can't).
+        if (split != null)
+            StartCoroutine(FizzleRoutine());
+        else
+            Destroy(gameObject);
     }
 
     // Kept so the old side hitboxes (now switched off) still compile.

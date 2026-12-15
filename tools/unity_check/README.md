@@ -1,6 +1,6 @@
 # Checking the scripts without Unity
 
-Claude can't open Unity, so these two scripts stand in for it as far as possible. They are
+Claude can't open Unity, so these scripts stand in for it as far as possible. They are
 only for development; Unity ignores this folder (it is outside `Assets`).
 
 * `check.sh` compiles all game scripts with the real C# compiler against small stand-ins for
@@ -14,6 +14,27 @@ only for development; Unity ignores this folder (it is outside `Assets`).
   It also checks arrows that hit the player (a lane arrow gives one MISS and a burst of sparks; a hold arrow
   gives one MISS, goes grey, stops hurting and gets no grade), and that every Piano sprite has a material of
   its own (without one Unity can draw the yellow of a long tile with the black tile's texture).
+
+* `gd_sim.sh` runs the real Geometry Dash phase (`OffbeatGdMode.cs`) frame by frame
+  (`gd_test.cs`) and checks it: the jump's height, length and turn (and that they stay the
+  same at other speeds), pads and orbs, how wide the safe "jump now" window is for each
+  obstacle, landing on blocks, holes, the cube easing flat after a jump, dust / pad ribbon /
+  crash shards, the progress bar, the beat pulse, and that the first pad / orb / portal sparkle
+  of the phase cannot throw (the `NullReferenceException` seen in a recording).
+  It ends with `FAILURES: 0`.  `./gd_sim.sh bitmap Block 1 2` prints which "jump now" frames get
+  through one obstacle (kind, tiles wide, tiles high, picture variant).
+* `gd_parity.py` asks both the stage generator (`tools/make_gd_test_stage.py`, which proves a
+  stage can be played without a strike using its own copy of the cube's physics) and the real
+  game code which "jump now" frames get through each obstacle, and fails if they differ by more
+  than one frame.  Run it after changing either: `python3 -I gd_parity.py`.
+
+* `osu_bs_sim.sh` runs the real osu orb (`OffbeatOrbShrink.cs`), osu slider (`OffbeatSlider.cs`)
+  and Beat Saber block (`DirectionalBlock.cs`, `OffbeatBlockSplit.cs`) code frame by frame
+  (`osu_bs_test.cs`): orbs, sliders and blocks fade in when they appear, orbs and blocks blink
+  just before they run out, a sliced block throws sparks along the cut in its own colour, a
+  failed block goes grey and fades instead of vanishing, and the grades and strikes (perfect
+  ride, missed first circle, leaving the ball, wrong side, nobody cutting it) are still right.
+  It ends with `FAILURES: 0`.
 
 * `check_receptor.py` checks that the grey arrow of the DDR row lies exactly under the lane
   arrows (nothing of it may show past the edge of an arrow sitting on it):
