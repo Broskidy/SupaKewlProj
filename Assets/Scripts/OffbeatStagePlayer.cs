@@ -1467,6 +1467,10 @@ public class OffbeatStagePlayer : MonoBehaviour
             : Vector2.up;
 
         Vector3 frontPoint = prev;                 // where the arrow's centre is / was
+        GameObject pinned = null;                  // the arrow staying on the grey arrow while the body runs in
+        Vector3 pinPoint = settings.straightPath != null && settings.straightPath.Count > 0
+            ? (Vector3)settings.straightPath[settings.straightPath.Count - 1]
+            : prev;
         float tailBehind = fullLen - headHalf;     // front point back to the tail end
 
         while (bar != null)
@@ -1485,8 +1489,24 @@ public class OffbeatStagePlayer : MonoBehaviour
             }
             else
             {
-                // The arrow is gone: the tail end keeps coming at the same speed.
+                // The arrow has reached its grey arrow. Like the real DDR it
+                // stays there (on top of the grey arrow) while the body keeps
+                // scrolling up into it, until the tail end arrives.
+                frontPoint = pinPoint;
                 tailBehind -= speed * Time.deltaTime;
+
+                if (pinned == null && tailBehind > 0f)
+                {
+                    pinned = new GameObject("Hold Head");
+                    pinned.transform.localScale = new Vector3(sx, sy, 1f);
+                    pinned.transform.position = pinPoint;
+                    SpriteRenderer psr = pinned.AddComponent<SpriteRenderer>();
+                    psr.sprite = strip.HeadIcon();
+                    psr.sortingOrder = -1;
+                    SetAttackMask(pinned, settings.visibleOutsideArena);
+                    psr.sortingOrder = -1;
+                    activeAttacks.Add(pinned);
+                }
 
                 if (tailBehind <= 0f)
                     break;
@@ -1521,6 +1541,12 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         if (bar != null)
             Destroy(bar);
+
+        if (pinned != null)
+        {
+            activeAttacks.Remove(pinned);
+            Destroy(pinned);
+        }
     }
 
     private const float HoldPixelsPerUnit = 24f;
@@ -1583,6 +1609,19 @@ public class OffbeatStagePlayer : MonoBehaviour
         public int w, h;
         public float pivotX;
         private readonly Dictionary<int, Sprite> crops = new Dictionary<int, Sprite>();
+
+        private Sprite headIcon;
+
+        // Just the arrow at the top of the picture (25 rows), centred on itself.
+        public Sprite HeadIcon()
+        {
+            if (headIcon == null)
+                headIcon = Sprite.Create(
+                    tex, new Rect(0, h - 25, w, 25), new Vector2(pivotX / w, 0.5f),
+                    HoldPixelsPerUnit, 0, SpriteMeshType.FullRect);
+
+            return headIcon;
+        }
 
         public Sprite Crop(int rows)
         {
