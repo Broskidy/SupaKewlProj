@@ -563,9 +563,13 @@ def orb_options(B, tb, colour, k=3, secs=4.0):
     return out
 
 
-def block_options(B, tb, colour, style, step, k=4, hardest=True):
+HARDEST = False      # False: among the routes that work, take the more comfortable one (the density is the challenge)
+
+
+def block_options(B, tb, colour, style, step, k=4, hardest=None):
     """Up to k different builders with a block cut at tb (appears LEAD_STEPS before the beat), each one checked
     with the full block rules."""
+    hardest = HARDEST if hardest is None else hardest
     cands = []
     leads = [tb - T(step - n) for n in LEAD_STEPS]
     for (x, y, tilt, any_dir, (w, h)) in B.block_candidates(style=style):

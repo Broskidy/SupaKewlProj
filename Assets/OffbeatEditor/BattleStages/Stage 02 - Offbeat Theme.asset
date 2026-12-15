@@ -920,7 +920,7 @@ MonoBehaviour:
     startTime: 15.8652
     duration: 0.9
     movementStartDelay: 0
-    position: {x: -2.513, y: 0.248}
+    position: {x: -2.073, y: -0.606}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -953,7 +953,7 @@ MonoBehaviour:
     startTime: 16.7652
     duration: 1.2445
     movementStartDelay: 0
-    position: {x: -0.266, y: 0.85}
+    position: {x: -0.763, y: 0.704}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -980,13 +980,46 @@ MonoBehaviour:
     gdCeiling: 0
     sliderShape: 0
     sliderRepeats: 0
-    blockAngle: 105.0
+    blockAngle: 135.0
   - attackName: 03 Saber stream block 2
     attackType: 0
     startTime: 17.3373
     duration: 1.2444
     movementStartDelay: 0
-    position: {x: 0.635, y: -1.039}
+    position: {x: 1.704, y: 1.319}
+    size: {x: 1.2, y: 1.2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 2
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    blockAngle: 90.0
+  - attackName: 03 Saber stream block 3
+    attackType: 0
+    startTime: 17.9097
+    duration: 1.2452
+    movementStartDelay: 0
+    position: {x: 2.574, y: -0.545}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -1014,12 +1047,12 @@ MonoBehaviour:
     sliderShape: 0
     sliderRepeats: 0
     blockAngle: 0.0
-  - attackName: 03 Saber stream block 3
+  - attackName: 03 Saber stream block 4
     attackType: 0
-    startTime: 18.4817
-    duration: 1.245
+    startTime: 19.0549
+    duration: 1.244
     movementStartDelay: 0
-    position: {x: -1.004, y: -0.27}
+    position: {x: 1.262, y: -0.103}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -1046,13 +1079,13 @@ MonoBehaviour:
     gdCeiling: 0
     sliderShape: 0
     sliderRepeats: 0
-    blockAngle: -120.0
-  - attackName: 03 Saber stream block 4
+    blockAngle: -135.0
+  - attackName: 03 Saber stream block 5
     attackType: 0
     startTime: 19.6267
     duration: 1.2446
     movementStartDelay: 0
-    position: {x: 0.704, y: 0.367}
+    position: {x: -1.21, y: 0.512}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -1079,13 +1112,46 @@ MonoBehaviour:
     gdCeiling: 0
     sliderShape: 0
     sliderRepeats: 0
-    blockAngle: 75.0
-  - attackName: 03 Saber stream block 5
+    blockAngle: -90.0
+  - attackName: 03 Saber stream orb 21.34
+    attackType: 1
+    startTime: 20.4435
+    duration: 0.9
+    movementStartDelay: 0
+    position: {x: 0.661, y: -1.153}
+    size: {x: 2.0, y: 2.0}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 7.5
+    color: 3
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    blockAngle: 0
+  - attackName: 03 Saber stream block 6
     attackType: 0
-    startTime: 20.7713
+    startTime: 21.3435
     duration: 1.244
     movementStartDelay: 0
-    position: {x: -0.038, y: -1.276}
+    position: {x: -1.236, y: -1.153}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -1102,7 +1168,7 @@ MonoBehaviour:
     anyDirection: 0
     circleRadius: 1
     colourSeconds: 0
-    color: 2
+    color: 3
     arrowFacing: 0
     ddrLaneNumber: 0
     pianoColumn: 0
@@ -1112,7 +1178,7 @@ MonoBehaviour:
     gdCeiling: 0
     sliderShape: 0
     sliderRepeats: 0
-    blockAngle: -45.0
+    blockAngle: -90.0
   - attackName: 04 Piano stairs 179
     attackType: 3
     startTime: 23.9355
@@ -2605,7 +2671,7 @@ MonoBehaviour:
     startTime: 67.6753
     duration: 1.2436
     movementStartDelay: 0
-    position: {x: 4.233, y: -0.477}
+    position: {x: 1.274, y: 1.425}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -2632,13 +2698,46 @@ MonoBehaviour:
     gdCeiling: 0
     sliderShape: 0
     sliderRepeats: 0
-    blockAngle: 15.0
+    blockAngle: -90.0
   - attackName: 10 Saber stream II block 2
+    attackType: 0
+    startTime: 68.2472
+    duration: 1.2434
+    movementStartDelay: 0
+    position: {x: -1.463, y: 1.425}
+    size: {x: 1.2, y: 1.2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 3
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    blockAngle: -90.0
+  - attackName: 10 Saber stream II block 3
     attackType: 0
     startTime: 68.8189
     duration: 1.243
     movementStartDelay: 0
-    position: {x: 2.297, y: -2.495}
+    position: {x: -3.666, y: 0.092}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -2665,13 +2764,13 @@ MonoBehaviour:
     gdCeiling: 0
     sliderShape: 0
     sliderRepeats: 0
-    blockAngle: -60.0
-  - attackName: 10 Saber stream II block 3
+    blockAngle: -45.0
+  - attackName: 10 Saber stream II block 4
     attackType: 0
     startTime: 69.3906
     duration: 1.243
     movementStartDelay: 0
-    position: {x: 0.341, y: -1.813}
+    position: {x: -4.281, y: -2.385}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -2698,13 +2797,13 @@ MonoBehaviour:
     gdCeiling: 0
     sliderShape: 0
     sliderRepeats: 0
-    blockAngle: -135.0
-  - attackName: 10 Saber stream II block 4
+    blockAngle: 0.0
+  - attackName: 10 Saber stream II block 5
     attackType: 0
     startTime: 70.5336
     duration: 1.2436
     movementStartDelay: 0
-    position: {x: -2.509, y: -1.797}
+    position: {x: -2.967, y: -1.941}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -2731,13 +2830,79 @@ MonoBehaviour:
     gdCeiling: 0
     sliderShape: 0
     sliderRepeats: 0
-    blockAngle: -60.0
-  - attackName: 10 Saber stream II block 5
+    blockAngle: 135.0
+  - attackName: 10 Saber stream II orb 72.25
+    attackType: 1
+    startTime: 71.349
+    duration: 0.9
+    movementStartDelay: 0
+    position: {x: -1.285, y: 1.894}
+    size: {x: 2.0, y: 2.0}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 7.5
+    color: 2
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    blockAngle: 0
+  - attackName: 10 Saber stream II block 6
     attackType: 0
-    startTime: 71.6772
+    startTime: 72.249
+    duration: 1.2448
+    movementStartDelay: 0
+    position: {x: 0.038, y: 0.571}
+    size: {x: 1.2, y: 1.2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 2
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    blockAngle: 45.0
+  - attackName: 10 Saber stream II block 7
+    attackType: 0
+    startTime: 72.8214
     duration: 1.2442
     movementStartDelay: 0
-    position: {x: -3.146, y: -0.1}
+    position: {x: 2.511, y: -0.044}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -2754,7 +2919,7 @@ MonoBehaviour:
     anyDirection: 0
     circleRadius: 1
     colourSeconds: 0
-    color: 3
+    color: 2
     arrowFacing: 0
     ddrLaneNumber: 0
     pianoColumn: 0
@@ -2764,7 +2929,7 @@ MonoBehaviour:
     gdCeiling: 0
     sliderShape: 0
     sliderRepeats: 0
-    blockAngle: 165.0
+    blockAngle: 105.0
   - attackName: 11 Burst 533
     attackType: 1
     startTime: 75.4525
@@ -4397,7 +4562,7 @@ MonoBehaviour:
     startTime: 115.1266
     duration: 1.2424
     movementStartDelay: 0
-    position: {x: 0.931, y: -1.964}
+    position: {x: 1.251, y: -1.644}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -4424,13 +4589,13 @@ MonoBehaviour:
     gdCeiling: 0
     sliderShape: 0
     sliderRepeats: 0
-    blockAngle: -60.0
+    blockAngle: -45.0
   - attackName: 17 Saber stream III block 2
     attackType: 0
     startTime: 115.6978
     duration: 1.2429
     movementStartDelay: 0
-    position: {x: -1.191, y: -1.116}
+    position: {x: -0.7, y: -0.923}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -4460,10 +4625,10 @@ MonoBehaviour:
     blockAngle: -135.0
   - attackName: 17 Saber stream III block 3
     attackType: 0
-    startTime: 116.8407
-    duration: 1.2427
+    startTime: 116.269
+    duration: 1.2433
     movementStartDelay: 0
-    position: {x: -1.226, y: 1.663}
+    position: {x: -1.315, y: 1.547}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -4490,13 +4655,46 @@ MonoBehaviour:
     gdCeiling: 0
     sliderShape: 0
     sliderRepeats: 0
-    blockAngle: 150.0
+    blockAngle: -180.0
   - attackName: 17 Saber stream III block 4
+    attackType: 0
+    startTime: 116.8407
+    duration: 1.2427
+    movementStartDelay: 0
+    position: {x: 0.543, y: 2.417}
+    size: {x: 1.2, y: 1.2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 2
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    blockAngle: 90.0
+  - attackName: 17 Saber stream III block 5
     attackType: 0
     startTime: 118.5539
     duration: 1.2434
     movementStartDelay: 0
-    position: {x: 1.585, y: 1.717}
+    position: {x: 1.413, y: 0.55}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -4523,40 +4721,7 @@ MonoBehaviour:
     gdCeiling: 0
     sliderShape: 0
     sliderRepeats: 0
-    blockAngle: 60.0
-  - attackName: 17 Saber stream III block 5
-    attackType: 0
-    startTime: 119.6973
-    duration: 1.2423
-    movementStartDelay: 0
-    position: {x: 2.792, y: -1.047}
-    size: {x: 1.2, y: 1.2}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 2
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    blockAngle: 30.0
+    blockAngle: 0.0
   - attackName: 18 DDR fast stairs 861 L1
     attackType: 2
     startTime: 122.1436
