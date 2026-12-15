@@ -1467,15 +1467,17 @@ public class OffbeatStagePlayer : MonoBehaviour
             : Vector2.up;
 
         Vector3 frontPoint = prev;                 // where the arrow's centre is / was
-        float gradeClock = 0f;
         GameObject pinned = null;                  // the arrow staying on the grey arrow while the body runs in
-        Vector3 pinPoint = settings.straightPath != null && settings.straightPath.Count > 0
-            ? (Vector3)settings.straightPath[settings.straightPath.Count - 1]
-            : prev;
-        float tailBehind = fullLen - headHalf;     // front point back to the tail end
+        float moved = 0f;                          // how far the body has scrolled since the arrow stopped
+        float closestHoldGap = float.MaxValue;     // for the one grade at the end
+        bool finished = false;
+        float bodyW = strip.w / HoldPixelsPerUnit * sx;
 
         while (bar != null)
         {
+            Vector3 top;
+            int rows;
+
             if (head != null)
             {
                 Vector3 now = head.transform.position;
@@ -1486,75 +1488,67 @@ public class OffbeatStagePlayer : MonoBehaviour
 
                 prev = now;
                 frontPoint = now;
-                tailBehind = fullLen - headHalf;
+
+                // The whole picture, riding with the arrow.
+                rows = strip.h;
+                top = frontPoint + (Vector3)(dir * headHalf);
             }
             else
             {
                 // The arrow has reached its grey arrow. Like the real DDR it
                 // stays there (on top of the grey arrow) while the body keeps
-                // scrolling up into it, until the tail end arrives.
-                frontPoint = pinPoint;
-                tailBehind -= speed * Time.deltaTime;
+                // scrolling up into it, until the tail end arrives. The picture
+                // slides smoothly; only the part above the middle of the grey
+                // arrow (hidden under the grey arrow) is cut off, in whole pixels.
+                if (moved == 0f && settings.straightPath != null && settings.straightPath.Count > 0)
+                {
+                    // Stop exactly on the end of the path (the last frame the
+                    // arrow was seen can be a few pixels short of it).
+                    Vector3 pathEnd = settings.straightPath[settings.straightPath.Count - 1];
 
-                if (pinned == null && tailBehind > 0f)
+                    if ((pathEnd - frontPoint).sqrMagnitude < 0.25f)
+                        frontPoint = pathEnd;
+                }
+
+                moved += speed * Time.deltaTime;
+
+                float aboveCentre = headHalf + moved;                // top of the picture, past the centre
+                float pixel = sy / HoldPixelsPerUnit;
+                int cut = Mathf.Max(0, Mathf.CeilToInt(aboveCentre / pixel - 0.0001f));
+                rows = strip.h - cut;
+
+                if (rows <= 0)
+                    break;
+
+                top = frontPoint + (Vector3)(dir * (aboveCentre - cut * pixel));
+
+                if (pinned == null)
                 {
                     pinned = new GameObject("Hold Head");
                     pinned.transform.localScale = new Vector3(sx, sy, 1f);
-                    pinned.transform.position = pinPoint;
+                    pinned.transform.position = frontPoint;
                     SpriteRenderer psr = pinned.AddComponent<SpriteRenderer>();
                     psr.sprite = strip.HeadIcon();
-                    psr.sortingOrder = -1;
                     SetAttackMask(pinned, settings.visibleOutsideArena);
                     psr.sortingOrder = -1;
                     activeAttacks.Add(pinned);
                 }
-
-                if (tailBehind <= 0f)
-                    break;
             }
 
-            // How much of the strip is left (it shrinks into the end of the
-            // path once the arrow has gone).
-            // Like the real DDR: once the arrow has reached its grey arrow the
-            // body only runs down to the middle of the grey arrow (which is
-            // drawn on top of it) and shrinks into it; it never pokes above.
-            float topOff = head != null ? headHalf : 0f;
-            float visible = tailBehind + topOff;
-            int rows = Mathf.Clamp(
-                Mathf.RoundToInt(visible / sy * HoldPixelsPerUnit), 1, strip.h);
+            // How near the player is to the body (for the grade at the end).
+            if (player != null)
+            {
+                float tailLen = rows * (sy / HoldPixelsPerUnit);
+                Vector2 rel = (Vector2)player.position - (Vector2)top;
+                float along = Vector2.Dot(rel, -dir);
+                float across = Mathf.Abs(rel.x * dir.y - rel.y * dir.x);
+                float alongGap = along < 0f ? -along : Mathf.Max(0f, along - tailLen);
+                float acrossGap = Mathf.Max(0f, across - bodyW * 0.5f);
+                closestHoldGap = Mathf.Min(closestHoldGap,
+                    Mathf.Sqrt(alongGap * alongGap + acrossGap * acrossGap) - 0.15f);
+            }
 
             sr.sprite = strip.Crop(rows);
-
-            // While the body is running through the grey arrow it keeps giving
-            // a grade (every quarter second), by how close the player is to it,
-            // until the whole hold has gone through.
-            if (head == null && player != null && tailBehind > 0f)
-            {
-                gradeClock += Time.deltaTime;
-
-                if (gradeClock >= 0.25f)
-                {
-                    gradeClock = 0f;
-
-                    Vector2 rel = (Vector2)player.position - (Vector2)pinPoint;
-                    float along = Vector2.Dot(rel, -dir);                 // down the body
-                    float across = Mathf.Abs(rel.x * dir.y - rel.y * dir.x);
-                    float alongGap = along < 0f ? -along : Mathf.Max(0f, along - tailBehind);
-                    float acrossGap = Mathf.Max(0f, across - strip.w / HoldPixelsPerUnit * sx * 0.5f);
-                    float holdGap = Mathf.Sqrt(alongGap * alongGap + acrossGap * acrossGap) - 0.15f;
-
-                    OffbeatGrade g;
-                    if (holdGap <= ddrPerfectGap) g = OffbeatGrade.Perfect;
-                    else if (holdGap <= ddrExcellentGap) g = OffbeatGrade.Excellent;
-                    else if (holdGap <= ddrNiceGap) g = OffbeatGrade.Nice;
-                    else if (holdGap <= ddrGoodGap) g = OffbeatGrade.Good;
-                    else g = OffbeatGrade.Bad;
-
-                    OffbeatScore.Judge(g, pinPoint);
-                }
-            }
-
-            Vector3 top = frontPoint + (Vector3)(dir * topOff);
             bar.transform.position = top;
             bar.transform.rotation = Quaternion.Euler(
                 0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
@@ -1565,6 +1559,24 @@ public class OffbeatStagePlayer : MonoBehaviour
             box.offset = new Vector2(0f, -lenWorld * 0.5f);
 
             yield return null;
+        }
+
+        finished = bar != null;
+
+        // One grade, when the whole hold has gone through the grey arrow.
+        if (finished && closestHoldGap < float.MaxValue)
+        {
+            OffbeatGrade g;
+            if (closestHoldGap <= ddrPerfectGap) g = OffbeatGrade.Perfect;
+            else if (closestHoldGap <= ddrExcellentGap) g = OffbeatGrade.Excellent;
+            else if (closestHoldGap <= ddrNiceGap) g = OffbeatGrade.Nice;
+            else if (closestHoldGap <= ddrGoodGap) g = OffbeatGrade.Good;
+            else g = OffbeatGrade.Bad;
+
+            OffbeatScore.Judge(g, frontPoint);
+
+            if (receptorRow != null && settings.ddrLaneNumber > 0)
+                receptorRow.Flash(settings.ddrLaneNumber - 1);
         }
 
         activeAttacks.Remove(bar);
