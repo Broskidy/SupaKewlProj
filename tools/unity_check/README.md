@@ -54,9 +54,12 @@ The stand-ins only contain what the scripts use. If a script starts using a new 
 
 ## The phase 1 stage (Stage 02 - Offbeat Theme)
 
-`tools/make_phase1_stage.py` builds the whole first phase (the first 2:20 of the song) as 24
-short patterns, each one kind of attack, each followed by a blackout and a new box.  Every pattern
-is proved fair before it is kept (see the top of that file).  Run it with `--write` to write the
-stage asset and point the scene at it, then read the written file back with
-`python3 -I tools/check_stage_file.py` (field names and ranges against `OffbeatStage.cs`, no
-pattern overlapping the next, nothing on screen before its arena has appeared).
+`tools/make_phase1_stage.py` builds the whole first phase (the first 2:20 of the song) as 20
+short patterns, each one real minigame and nothing else (Osu orbs, Osu sliders, Beat Saber blocks,
+DDR, Piano Tiles, Geometry Dash - no invented "arrow wall" attacks), each followed by a blackout
+and a new box.  Every pattern is built on the song's own beat and proved fair before it is kept
+(see the top of that file).  Run it with `--write` to write the stage asset and point the scene at
+it, then read the written file back with `python3 -I tools/check_stage_file.py` (field names and
+ranges against `OffbeatStage.cs`, no pattern overlapping the next, nothing on screen before its arena
+has appeared, one attack kind per pattern, only real DDR lane arrows, no orbs lying on top of each
+other, and every hit on the song's 16th-note grid).

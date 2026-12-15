@@ -38,6 +38,7 @@ def piano_window(t_apply, t_end):
 def build_piano(seg, t_apply, t_end, level, style, name, who=rh.LOW, min_gap=2, seed=0, hold_every=0,
                 max_extra=2, verbose=False):
     rng = random.Random(seed)
+    build_piano._dir = 1
     lo, hi = piano_window(t_apply, t_end - (max_extra * HOLD_PER_ROW if hold_every else 0))
     steps = events_between(lo, hi, level, who, min_gap)
     tiles = []          # (step, arrival, column 0..3, extra rows)
@@ -57,11 +58,16 @@ def build_piano(seg, t_apply, t_end, level, style, name, who=rh.LOW, min_gap=2, 
             if style == 'far':
                 top = max(abs(c - pc) for c in ok)
                 pool = [c for c in ok if abs(c - pc) == top]
-            elif style == 'stairs':
-                want = (pc + (1 if (k // 3) % 2 == 0 else -1)) % COLS
+            elif style == 'stairs':       # 1 2 3 4 3 2 1 ... one column at a time, bouncing off the edges
+                dr = getattr(build_piano, '_dir', 1)
+                want = pc + dr
+                if want < 0 or want >= COLS:
+                    dr = -dr
+                    want = pc + dr
+                build_piano._dir = dr
                 pool = [want] if want in ok else ok
-            elif style == 'trill':
-                a, b = (0, 3) if (k // 8) % 2 == 0 else (1, 2)
+            elif style == 'trill':        # two neighbouring columns alternate for a bar, then the pair moves on
+                a, b = ((0, 1), (2, 3), (1, 2), (0, 1), (2, 3), (1, 2), (0, 2), (1, 3))[(k // 8) % 8]
                 want = b if pc == a else a
                 pool = [want] if want in ok else ok
             elif style == 'edge':

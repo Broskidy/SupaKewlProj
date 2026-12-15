@@ -62,7 +62,7 @@ def try_chunks(begin, limit, s_first, plan, verbose=False):
 
 
 # ----------------------------------------------------------------------------- cube run
-def cube_chunks():
+def cube_chunks(width_scale=1.0):
     A = g.add
     sp1 = (8, lambda s: A('Spike', s), 'spike')
     sp2 = (12, lambda s: (A('Spike', s), A('Spike', s + 4)), 'double spike')
@@ -83,8 +83,11 @@ def cube_chunks():
                                          ('Block', 2, 2, 0), ('LittleSpikes', 2, 1, 2), ('Block', 2, 3, 0),
                                          ('LittleSpikes', 2, 1, 1), ('Block', 2, 2, 0), ('MediumSpikes', 2, 1, 0),
                                          ('Block', 2, 1, 0)]), 'climbing pillars')
-    return dict(sp1=sp1, sp2=sp2, sp3=sp3, tiny=tiny, carpet=carpet, medium=medium, blk=blk, blk3=blk3,
-                half=half, gap2=gap2, gap3=gap3, gap_sp=gap_sp, pad=pad, orb=orb, stair=stair, pillars=pillars)
+    C = dict(sp1=sp1, sp2=sp2, sp3=sp3, tiny=tiny, carpet=carpet, medium=medium, blk=blk, blk3=blk3,
+             half=half, gap2=gap2, gap3=gap3, gap_sp=gap_sp, pad=pad, orb=orb, stair=stair, pillars=pillars)
+    if width_scale != 1.0:      # closer together: the exact simulator still has to find a strike-free run
+        C = {k: (max(6, int(round(w * width_scale))), fn, lab) for k, (w, fn, lab) in C.items()}
+    return C
 
 
 def _scene(step, parts):
@@ -95,9 +98,9 @@ def _scene(step, parts):
         cum += w
 
 
-def build_cube(seg, t_apply, t_end, order, name='GD', verbose=False):
+def build_cube(seg, t_apply, t_end, order, name='GD', verbose=False, width_scale=1.0):
     """order = list of chunk names (a name may be followed by fall-backs, e.g. 'sp3|sp2|sp1')."""
-    C = cube_chunks()
+    C = cube_chunks(width_scale)
     begin = t_apply
     s_first = first_pulse_step(begin + 2.0)
     plan = [[C[n] for n in item.split('|')] for item in order]

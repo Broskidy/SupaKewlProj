@@ -3,17 +3,29 @@
 abrupt patterns in the style of a Sans fight: the screen goes black, the box changes shape, a new
 attack starts, and a few seconds later it all changes again.
 
-Every pattern is ONE kind of attack (never mixed), lasts between 2 and 12 seconds, and ends before
-the next blackout.  Every pattern is built on the song's own beat (hits come from the drums that
-are actually playing, see phase1_rhythm.py) and is only kept where the fairness proof finds a way
-through it (see phase1_check.py / phase1_blocks.py / make_gd_test_stage.py):
+Every pattern is ONE of the real minigames and nothing else - no invented attacks:
 
-  arrows / DDR / orbs   a way through from ANY spot in the box, at a player 12% slower than the real one
-  blocks                a route that cuts every block from the right side with the right colour,
-                        lands every colour orb and never touches an uncut block
-  sliders               every head reachable in time, the ball slower than the keys can follow
-  piano                 every tile reachable from the last one in time
-  geometry dash         the game's own jump / ship physics, simulated, finds a strike-free run
+  Osu orbs      circles laid out as an osu map does it: a shape you can follow (flowing stream, zig-zag,
+                triangle / square / star, spiral, big jumps), spread over the whole box, never on top of
+                each other, one circle per real kick / snare hit
+  Osu sliders   a chain of sliders, each one starting close to where the last one ended
+  Beat Saber    blocks that appear on a beat and run out on a beat, in a flowing line, cut in the
+                direction they point (tilted any amount), red and blue with colour orbs in between
+  DDR           arrows rising through four lanes onto the grey arrows: mostly single steps (stairs,
+                trills), a jump on an accent, holds
+  Piano Tiles   tiles falling through four columns, long tiles held
+  Geometry Dash the cube / the real obstacles on the beat grid
+
+Each pattern is built on the song's own beat (hits come from the drums that are actually playing, see
+phase1_rhythm.py) and is only kept where the fairness proof finds a way through it
+(phase1_check.py / phase1_blocks.py / make_gd_test_stage.py):
+
+  DDR / orbs   a way through from ANY spot in the box, at a player much slower than the real one
+  blocks       a route that cuts every block from the right side with the right colour,
+               lands every colour orb and never touches an uncut block
+  sliders      every head reachable in time, the ball slower than the keys can follow
+  piano        every tile reachable from the last one in time
+  geometry     the game's own jump physics, simulated, finds a strike-free run
 
 Run:  python3 -I tools/make_phase1_stage.py            (check only)
       python3 -I tools/make_phase1_stage.py --write    (also write the stage asset and point the scene at it)
@@ -26,9 +38,10 @@ from phase1_patterns import *
 from phase1_orbs import *
 from phase1_ddr import build_ddr, DDR_ARENA as DDRA
 from phase1_piano import build_piano, BOARD as PIANO_BOARD, check_piano
-from phase1_sliders import build_sliders
+from phase1_sliders import build_slider_flow
 from phase1_gd import build_cube, build_ship, GD_ARENA
 from phase1_blocks import build_blocks
+from phase1_osu import build_osu
 
 WIDE = (0.0, 0.0, 12.0, 7.0)
 MID = (0.0, 0.0, 8.0, 5.0)
@@ -41,174 +54,79 @@ NORMAL_W = (0.0, 0.0, 8.0, 7.0)
 FIRST_CUT = 17            # the first blackout: step 17 (the pulse step just after the song's first phrase starts)
 
 
-# ------------------------------------------------------------------------------------------ the list
-def seg_comb(seg, a, e):
-    build_walls(seg, a, e, 'h', 6, 1.2, 9.0, 3, 'jump3', seg.name, sign=-1)
+# ------------------------------------------------------------------------------------------ the builders
+def osu(shape, level=4, min_gap=3, seed=0, lead=1.0, who=None, slack=1.0, **kw):
+    def f(seg, a, e):
+        build_osu(seg, a, e, shape, seg.name, level=level, min_gap=min_gap, seed=seed, lead=lead, who=who, slack=slack, **kw)
+    return f
 
 
-def seg_slam(seg, a, e):
-    # a drum-fill roll: four walls on four 16ths in a row (level 5 = only steps with a real hit)
-    build_walls(seg, a, e, 'v', 6, 1.25, 14.0, 5, 'jump3', seg.name, sign=1, min_gap=1)
+SLIDERS = ['arc', 'line', 's_curve', 'zig', 'loop', 'corner', 'wander', 'ping', 'star', 'long_s']
 
 
-def seg_hop(seg, a, e):
-    build_orbs(seg, a, e, 4, ch_zig(seg.arena), seg.name)
+def sliders(order, speed=3.9, scale=2.2, seed=1):
+    def f(seg, a, e):
+        build_slider_flow(seg, a, e, order, seg.name, speed=speed, scale=scale, seed=seed)
+    return f
 
 
-def seg_needle(seg, a, e):
-    build_walls(seg, a, e, 'v', 5, 0.9, 10.0, 4, 'jump3', seg.name, sign=-1)
+def saber(n=5, seed=11, size=1.2, secs=7.5, first=RED):
+    other = BLUE if first == RED else RED
+
+    def f(seg, a, e):
+        ph = lambda c: dict(colour=c, n=n, style='stream', size=(size, size), secs=secs)
+        build_blocks(seg, a, e, [ph(first), ph(other), ph(first), ph(other), ph(first)], seg.name, level=1, min_gap=4,
+                     seed=seed, attempts=2, beam=5)
+    return f
 
 
-def seg_ddr_run(seg, a, e):
-    build_ddr(seg, a, e, 7.5, 3, 'mix', seg.name, hold_every=5)
+def ddr(sp, style, level=3, hold_every=0, min_gap=2):
+    def f(seg, a, e):
+        build_ddr(seg, a, e, sp, level, style, seg.name, hold_every=hold_every, min_gap=min_gap)
+    return f
 
 
-def search_arrows(seg, a, e, tries):
-    """Builds the pattern several ways (tries = list of functions that fill a fresh segment) and keeps the
-    hardest one: the one that needs the fastest player, then the one with the most hits."""
-    best = None
-    for fn in tries:
-        s2 = Seg(seg.name, seg.kind, arena=seg.arena)
-        s2.v, s2.min_room = seg.v, seg.min_room
-        try:
-            fn(s2)
-        except RuntimeError:
-            continue
-        rect = arena_rect_of(s2.arena, s2.ceiling)
-        if not s2.arrows:
-            continue
-        vb = ck.vmin(s2.arrows, [], rect, a, e, best=True) or seg.v
-        score = (round(vb, 1), len(s2.extra.get('kept', [])))
-        if best is None or score > best[0]:
-            best = (score, s2)
-    seg.__dict__.update(best[1].__dict__)
+def piano(level, style, seed=5, hold_every=0):
+    def f(seg, a, e):
+        build_piano(seg, a, e, level, style, seg.name, seed=seed, hold_every=hold_every)
+    return f
 
 
-PIN_TURNS = {'alt': (0.5, -0.5, 1, -1, 0.25, -0.25), 'spin': (0.2, 0.15, 0.1, -0.2, 0.3, -0.3),
-             'hop': (1.5, -1.5, 2.5, -2.5, 0.5, -0.5), 'swing': (0.7, -0.7, 0.35, -0.35, 1.2, -1.2)}
+GD_ORDER = ['sp3|sp2|sp1', 'gap_sp|gap2', 'blk|sp1', 'carpet|sp1', 'orb|sp1', 'stair|sp2|sp1', 'sp3|sp2',
+            'pad|sp1', 'half|sp1', 'gap3|gap2', 'tiny|sp1', 'medium|sp1', 'sp3|sp2', 'blk3|sp1', 'sp2|sp1',
+            'pillars|blk', 'sp3|sp1', 'stair|sp1']
 
 
-def pinwheel_tries(seg, a, e, ns, speeds, offsets, turns, level=2):
-    rng = np.random.default_rng(len(seg.name) + 7)
-    combos = [(n, sp, off, tn) for n in ns for sp in speeds for off in offsets for tn in turns]
-    rng.shuffle(combos)
-    return [(lambda s2, c=c: build_pinwheel(s2, a, e, c[0], c[1], level, seg.name, turns=PIN_TURNS[c[3]],
-                                             offset=c[2])) for c in combos[:9]]
-
-
-def seg_windmill(seg, a, e):
-    build_rot_walls(seg, a, e, 7, 1.1, 10.0, 3, seg.name, turns=(45, -45, 90, -90, 30, -30), gap_kind='jump3')
-
-
-def seg_saber_flow(seg, a, e):
-    ph = lambda c: dict(colour=c, n=4, style='flow', size=(1.5, 1.5))
-    build_blocks(seg, a, e, [ph(RED), ph(BLUE), ph(RED), ph(BLUE)], seg.name, level=4, seed=11)
-
-
-def seg_slash(seg, a, e):
-    build_walls(seg, a, e, 'h', 6, 1.1, 8.0, 3, 'pendulum', seg.name, sign=1, shape='slash', delta=0.06)
-
-
-def seg_gd_cube(seg, a, e):
-    order = ['sp3|sp2|sp1', 'gap_sp|gap2', 'blk|sp1', 'carpet|sp1', 'orb|sp1', 'stair|sp2|sp1', 'sp3|sp2',
-             'pad|sp1', 'half|sp1', 'gap3|gap2', 'tiny|sp1', 'medium|sp1', 'sp3|sp2', 'blk3|sp1', 'sp2|sp1',
-             'pillars|blk', 'sp3|sp1', 'stair|sp1']
-    build_cube(seg, a, e, order)
-
-
-def seg_rise(seg, a, e):
-    build_walls(seg, a, e, 'v', 8, 1.4, 10.0, 4, 'jump3', seg.name, sign=1)
-
-
-def seg_sliders(seg, a, e):
-    order = [('arc', False, False), ('zig', True, False), ('s_curve', False, True), ('line', True, False),
-             ('wander', False, False), ('loop', True, True), ('corner', False, False), ('ping', False, True)]
-    build_sliders(seg, a, e, order, seg.name, speed=3.9, shrink=0.85)
-
-
-def seg_pendulum(seg, a, e):
-    build_walls(seg, a, e, 'h', 7, 1.0, 10.0, 4, 'pendulum', seg.name,
-                sign_fn=lambda s, i: -1 if ((s - 16) // 16) % 2 == 0 else 1)
-
-
-def seg_fig8(seg, a, e):
-    build_orbs(seg, a, e, 4, ch_fig8(seg.arena), seg.name, who=rh.DRUMS)
-
-
-def seg_piano(seg, a, e):
-    build_piano(seg, a, e, 3, 'far', seg.name, seed=5, hold_every=6)
-
-
-def seg_burst(seg, a, e):
-    build_walls(seg, a, e, 'v', 6, 1.3, 10.0, 4, 'pendulum', seg.name, sign=-1, width=2)
-
-
-def seg_marathon(seg, a, e):
-    build_walls(seg, a, e, 'h', 6, 1.2, 10.0, 4, 'jump3', seg.name,
-                sign_fn=lambda s, i: -1 if ((s - 16) // 16) % 2 == 0 else 1)
-
-
-def seg_saber_rapid(seg, a, e):
-    ph = lambda c: dict(colour=c, n=5, style='anyflow', size=(1.3, 1.3))
-    build_blocks(seg, a, e, [ph(RED), ph(BLUE), ph(RED)], seg.name, level=4, seed=21)
-
-
-def seg_windmill2(seg, a, e):
-    build_rot_walls(seg, a, e, 6, 1.2, 10.5, 4, seg.name, turns=(30, 60, -30, -60, 90, -90), gap_kind='pendulum', alpha0=15)
-
-
-def seg_ddr_jumps(seg, a, e):
-    build_ddr(seg, a, e, 8.5, 4, 'jumps', seg.name, hold_every=5)
-
-
-def seg_orbit(seg, a, e):
-    build_orbs(seg, a, e, 4, ch_orbit(seg.arena, 70.0), seg.name)
-
-
-def seg_chevron(seg, a, e):
-    build_walls(seg, a, e, 'h', 6, 1.2, 9.0, 3, 'jump3', seg.name, sign=-1, shape='chevron', delta=0.05)
-
-
-def seg_saber_ring(seg, a, e):
-    ph = lambda c: dict(colour=c, n=3, style='ring', size=(1.4, 1.4))
-    build_blocks(seg, a, e, [ph(BLUE), ph(RED), ph(BLUE), ph(RED)], seg.name, level=3, seed=31)
-
-
-def seg_downpour(seg, a, e):
-    build_walls(seg, a, e, 'v', 4, 1.2, 10.0, 4, 'jump3', seg.name, sign=-1)
-
-
-def seg_finale(seg, a, e):
-    build_rot_walls(seg, a, e, 8, 1.0, 11.0, 4, seg.name, turns=(30, -30, 60, -60, 90, -90), gap_kind='jump3')
+def gd(shift=0, width_scale=0.8):
+    def f(seg, a, e):
+        order = GD_ORDER[shift:] + GD_ORDER[:shift]
+        build_cube(seg, a, e, order * 2, width_scale=width_scale)
+    return f
 
 
 # (key, name, steps, arena, builder, proof speed).  The proof speed is the speed of the slowest player
 # the pattern is still possible for (the real player moves at 5.0): a lower number is a harder pattern.
 PLAN = [
-    ('comb', 'Comb', 32, WIDE, seg_comb, 3.8),
-    ('slam', 'Slam', 16, MID, seg_slam, 3.8),
-    ('hop', 'Kick hop', 72, WIDE, seg_hop, 3.8),
-    ('needle', 'Needles', 24, NARROW, seg_needle, 3.8),
-    ('ddr1', 'DDR run', 48, DDRA, seg_ddr_run, 3.8),
-    ('wind1', 'Windmill', 28, SQUARE, seg_windmill, 3.8),
-    ('saber1', 'Saber flow', 64, WIDE, seg_saber_flow, 3.9),
-    ('slash', 'Slash', 24, NORMAL_W, seg_slash, 3.9),
-    ('gd1', 'GD cube', 84, GD_ARENA, seg_gd_cube, 4.4),
-    ('rise', 'Rise', 16, SHORT, seg_rise, 3.9),
-    ('sliders', 'Slider chain', 72, WIDE, seg_sliders, 4.0),
-    ('pend', 'Pendulum', 40, WIDE, seg_pendulum, 4.0),
-    ('fig8', 'Snare figure 8', 24, MID, seg_fig8, 4.0),
-    ('piano', 'Piano', 56, PIANO_BOARD, seg_piano, 4.0),
-    ('burst', 'Burst', 16, SQUARE, seg_burst, 4.0),
-    ('marathon', 'Marathon', 68, WIDE, seg_marathon, 4.1),
-    ('saber2', 'Saber rapid', 32, MID, seg_saber_rapid, 4.1),
-    ('wind2', 'Windmill II', 24, SQUARE, seg_windmill2, 4.1),
-    ('ddr2', 'DDR jumps', 56, DDRA, seg_ddr_jumps, 4.1),
-    ('orbit', 'Orbit', 32, WIDE, seg_orbit, 4.1),
-    ('chev', 'Chevron', 40, WIDE, seg_chevron, 4.2),
-    ('saber3', 'Saber ring', 40, WIDE, seg_saber_ring, 4.2),
-    ('down', 'Downpour', 32, TALL, seg_downpour, 4.2),
-    ('finale', 'Finale', 20, NORMAL_W, seg_finale, 4.3),
+    ('osu1', 'Kick stream', 48, WIDE, osu('flow', seed=1), 3.6),
+    ('ddr1', 'DDR stairs', 40, DDRA, ddr(7.5, 'stairs', level=3), 3.5),
+    ('saber1', 'Saber stream', 56, MID, saber(5, 11), 4.0),
+    ('piano1', 'Piano stairs', 56, PIANO_BOARD, piano(4, 'stairs', 7, 6), 3.8),
+    ('osu2', 'Zig-zag', 32, MID, osu('zigzag', seed=2), 3.7),
+    ('sl1', 'Slider chain', 72, WIDE, sliders(SLIDERS[:7], 3.9, 2.2, 1), 3.9),
+    ('gd1', 'GD cube', 56, GD_ARENA, gd(0), 4.4),
+    ('ddr2', 'DDR trill', 40, DDRA, ddr(8.0, 'trill', level=4), 3.5),
+    ('osu3', 'Big jumps', 40, MID, osu('jumps', level=4, min_gap=4, seed=3, smax=4.2), 3.9),
+    ('saber2', 'Saber stream II', 64, WIDE, saber(5, 21, 1.2, 7.5, BLUE), 4.2),
+    ('osu4', 'Burst', 24, SMALL, osu('bounce', level=3, min_gap=3, seed=4, lead=0.8), 4.0),
+    ('piano2', 'Piano trill', 48, PIANO_BOARD, piano(4, 'trill', 9, 0), 4.0),
+    ('ddr3', 'DDR jumps', 40, DDRA, ddr(8.0, 'jumpy2', level=4, hold_every=0), 3.5),
+    ('sl2', 'Slider chain II', 48, MID, sliders(SLIDERS[2:9], 3.9, 1.5, 2), 4.1),
+    ('osu5', 'Star', 40, SQUARE, osu('star', seed=5), 4.2),
+    ('gd2', 'GD cube II', 72, GD_ARENA, gd(6, 0.8), 4.4),
+    ('saber3', 'Saber stream III', 56, NORMAL_W, saber(5, 31, 1.2), 4.2),
+    ('ddr4', 'DDR fast stairs', 48, DDRA, ddr(8.5, 'stairs', level=4, hold_every=6), 3.5),
+    ('osu6', 'Spiral', 40, WIDE, osu('spiral', seed=6), 4.3),
+    ('osu7', 'Finale', 40, WIDE, osu('flow', level=4, min_gap=3, seed=7), 4.4),
 ]
 assert sum(p[2] for p in PLAN) == 960, sum(p[2] for p in PLAN)
 
@@ -275,13 +193,13 @@ def verify(seg):
         ok = False
         msgs.append('RUNS PAST THE NEXT CUT by %.2f s' % (b - seg.t_end))
     if seg.arrows:
-        r = ck.analyse(seg.arrows, seg.orbs if kind not in ('hop', 'fig8', 'orbit') else [], rect, seg.t_apply, seg.t_end, verbose=False)
+        r = ck.analyse(seg.arrows, [], rect, seg.t_apply, seg.t_end, verbose=False)
         vb = ck.vmin(seg.arrows, [], rect, seg.t_apply, seg.t_end, best=True)
         va = ck.vmin(seg.arrows, [], rect, seg.t_apply, seg.t_end)
         ok &= r['ok']
         msgs.append('arrows: start-anywhere %.1f%%, needs %s of 5.0 u/s (best start) / %s (worst start), narrowest room %.2f u^2' % (
             100 * r['cover'], '%.2f' % vb if vb else '>4.4', '%.2f' % va if va else '>4.4', r['tight'] * ck.RES ** 2))
-    if seg.orbs and not seg.arrows:
+    if seg.orbs and not seg.arrows and kind.startswith('osu'):
         r = ck.analyse_orbs(seg.orbs, rect, seg.t_apply)
         vb = ck.vmin_orbs(seg.orbs, rect, seg.t_apply, best=True)
         va = ck.vmin_orbs(seg.orbs, rect, seg.t_apply)
@@ -290,13 +208,13 @@ def verify(seg):
         msgs.append('orbs: %d, start-anywhere %s, needs %s / %s u/s, tightest room %.2f u^2, mean jump %.2f' % (
             len(seg.orbs), r['ok'], '%.2f' % vb if vb else '>4.4', '%.2f' % va if va else '>4.4',
             r['tight'] * ck.RES ** 2, sum(jumps) / max(1, len(jumps))))
-    if kind in ('saber1', 'saber2', 'saber3'):
+    if kind.startswith('saber'):
         sl = seg.extra['slacks']
         msgs.append('blocks: %d cut by a planned route, %d colour orbs, tightest slack %.2f s, tilts %s' % (
             len(seg.extra['blocks']), len(seg.extra['orbs_b']), min(sl), sorted({int(round(b_.tilt)) for b_ in seg.extra['blocks']})))
-    if kind == 'sliders':
+    if kind.startswith('sl'):
         msgs.append('sliders: %d' % len(seg.extra['sliders']))
-    if kind == 'piano':
+    if kind.startswith('piano'):
         tiles = seg.extra['tiles']
         pok, slack = check_piano(tiles)
         ok &= pok

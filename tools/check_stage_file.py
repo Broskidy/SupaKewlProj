@@ -8,10 +8,16 @@
   * every arrow is on screen (inside the arena it was built for) only between 0.28 s after its arena
     appears and the next blackout; blocks, orbs, sliders, piano tiles and GD obstacles live inside
     their own pattern's time span
+  * ONE attack kind per pattern, and only the real minigames: every arrow is a DDR lane arrow (never a
+    free "wall" of arrows), orbs that are on screen together never lie on top of each other
+  * every hit of the song-locked attacks (orb ring closing, DDR arrow on the grey arrow, piano tile on
+    the line, slider head, block running out) lies on the 16th-note grid of the song, and almost all
+    of them on the pulse or a real drum hit
 
 Run:  python3 -I tools/check_stage_file.py ["Stage 02 - Offbeat Theme"]
 """
 import os, re, sys, math, yaml
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -129,6 +135,66 @@ def main():
                 print('  %-18s first +%.2f  last gap %.2f' % (c['label'], first - t_apply, t_next - last))
         else:
             err('pattern %r has nothing on screen' % c['label'])
+    # one kind of attack per pattern, and nothing but the real minigames
+    FAMILY = {frozenset([1]): 'orbs', frozenset([2]): 'DDR', frozenset([0, 1]): 'Beat Saber', frozenset([3]): 'piano',
+              frozenset([4]): 'Geometry Dash', frozenset([5]): 'sliders'}
+    for i, c in enumerate(ch):
+        kinds_here = frozenset(a['attackType'] for a in per[i])
+        if kinds_here not in FAMILY:
+            err('pattern %r mixes attack kinds %s' % (c['label'], sorted(kinds_here)))
+        if 2 in kinds_here and c['geometryDash'] == 0:
+            for a in per[i]:
+                if a['attackType'] == 2 and not (1 <= a['ddrLaneNumber'] <= 4):
+                    err('pattern %r: arrow %r is not a DDR lane arrow (an arrow wall?)' % (c['label'], a['attackName']))
+                    break
+        if kinds_here == frozenset([1]):
+            orbs_ = sorted(per[i], key=lambda a: a['startTime'])
+            for j, a in enumerate(orbs_):
+                for b in orbs_[j + 1:]:
+                    if b['startTime'] > a['startTime'] + a['duration'] + 0.4:
+                        break
+                    dd = math.hypot(a['position']['x'] - b['position']['x'], a['position']['y'] - b['position']['y'])
+                    if dd < 2.2 - 1e-6:
+                        err('pattern %r: orbs %r and %r are on screen together only %.2f apart' % (c['label'], a['attackName'], b['attackName'], dd))
+    # on the beat: the moment each hit lands against the song's own 16th grid
+    from phase1_core import T, rh
+    grid = [T(k) for k in range(0, 1000)]
+
+    def nearest(t):
+        k = min(range(len(grid)), key=lambda j: abs(grid[j] - t))
+        return k, t - grid[k]
+    on_grid = on_beat = total = 0
+    worst_off = 0.0
+    for a in d['attacks']:
+        ty = a['attackType']
+        if ty == 1:
+            hit = a['startTime'] + a['duration']
+        elif ty == 3:
+            hit = a['startTime'] + a['duration']
+        elif ty == 5:
+            hit = a['startTime'] + a['movementStartDelay']
+        elif ty == 0:
+            hit = a['startTime'] + a['duration'] - 0.1
+        elif ty == 2 and a['straightPath'] and a['movementType'] == 1:
+            p0, p1 = a['straightPath'][0], a['straightPath'][-1]
+            L = math.hypot(p1['x'] - p0['x'], p1['y'] - p0['y'])
+            hit = a['startTime'] + L / a['movementSpeed']
+        else:
+            continue
+        k, off = nearest(hit)
+        total += 1
+        worst_off = max(worst_off, abs(off))
+        if abs(off) < 0.012:
+            on_grid += 1
+            try:
+                if (k - 16) % 4 == 1 or rh.strength(k, rh.DRUMS) >= 0.55 or rh.strength(k, rh.LOW) >= 0.55:
+                    on_beat += 1
+            except IndexError:
+                pass
+        else:
+            err('%r lands %.0f ms off the song grid (hit at %.3f s)' % (a['attackName'], off * 1000, hit))
+    print('on the beat: %d of %d hits on the 16th grid (worst %.1f ms off), %d of them on the pulse or a real drum hit' % (
+        on_grid, total, worst_off * 1000, on_beat))
     # music / stage length
     if d['stageLength'] < max(c['time'] for c in ch) + 1:
         err('stageLength is shorter than the last pattern')

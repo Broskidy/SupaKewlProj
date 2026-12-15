@@ -19,7 +19,7 @@ R = 0.15                     # player radius
 REACT = 0.15                 # the player starts moving this long after a block / orb appears
 ORB_R = ck.ORB_BUILD_R       # how close to an orb's middle the route lands
 CLEAR = R + 0.12             # the route keeps this far from every block it is not cutting
-RUN_IN = 0.4                 # straight run before the safe side
+RUN_IN = 0.25                # straight run before the safe side
 EXIT_EXTRA = 0.12
 DT = 1.0 / 60.0
 MIN_CUT_FRACTION = 0.6
@@ -371,7 +371,7 @@ def _heading_from(frm, to):
 
 
 # ----------------------------------------------------------------------------- building a pattern
-LEADS = (0.95, 1.1, 1.3, 1.6)
+LEAD_STEPS = (8, 12)          # a block appears on a beat and runs out 2 or 3 beats (8 / 12 sixteenths) later
 TILT_STEP = 15.0
 
 
@@ -447,6 +447,21 @@ class Builder:
                 pos = (self.last[0] + dd * math.cos(math.radians(ang)), self.last[1] + dd * math.sin(math.radians(ang)))
                 tilt = self.rng.choice([0, 15, 30, 45, 60, 75])
                 any_dir = True
+            elif style == 'stream':
+                # a Beat Saber stream: the next block lies ahead of the last cut (or turns a little, or swings round
+                # when the wall is near), about a beat's travel away, and is cut the way the player is already going
+                pos = None
+                for _ in range(8):
+                    turn = self.rng.choice([0, 0, 0, 0, 15, -15, 30, -30, 45, -45, 60, -60, 90, -90, 135, -135, 180])
+                    ang = self.last_heading + turn
+                    dd = self.rng.uniform(1.85, 2.35)
+                    q = (self.last[0] + dd * math.cos(math.radians(ang)), self.last[1] + dd * math.sin(math.radians(ang)))
+                    if (self.cx - self.ax <= q[0] <= self.cx + self.ax and self.cy - self.ay <= q[1] <= self.cy + self.ay):
+                        pos = q
+                        break
+                if pos is None:
+                    continue
+                tilt = tilt_for_dir(ang + self.rng.choice([0, 0, 0, 15, -15]))
             elif style == 'any':
                 pos = (self.cx + self.rng.uniform(-1, 1) * self.ax, self.cy + self.rng.uniform(-1, 1) * self.ay)
                 tilt = self.rng.choice([0, 15, 30, 45, 60, 75])
@@ -481,10 +496,11 @@ class Builder:
         self.last = (best[1].x, best[1].y)
         return True
 
-    def try_block(self, tb, colour, style=None):
+    def try_block(self, tb, colour, style=None, step=None):
         cands = []
+        leads = [tb - T(step - k) for k in LEAD_STEPS] if step is not None else [0.95, 1.3]
         for (x, y, tilt, any_dir, (w, h)) in self.block_candidates(style=style):
-            for lead in LEADS:
+            for lead in leads:
                 b = Blk('blk', x, y, w, h, tilt, any_dir, colour, tb - lead, tb)
                 cp = cut_points(b, 0.0 if any_dir else None)
                 if cp is None:
@@ -513,6 +529,119 @@ class Builder:
         return False
 
 
+def _clone(B):
+    c = Builder.__new__(Builder)
+    c.__dict__.update(B.__dict__)
+    c.items = list(B.items)
+    c.steps = list(B.steps)
+    c.rng = random.Random()
+    c.rng.setstate(B.rng.getstate())
+    return c
+
+
+def orb_options(B, tb, colour, k=3, secs=4.0):
+    """Up to k different builders with a colour orb landed at tb (the far-apart spots first)."""
+    found = []
+    for pos in B.orb_candidates():
+        if B.items and dist(pos, B.last) > 0.75 * ck.cur_v() * 0.9 + ORB_R:
+            continue
+        o = Orb('orb', pos[0], pos[1], tb, colour, secs)
+        ok, knots, sl = plan(B.items + [o], B.start, B.t0)
+        if ok:
+            found.append((dist(pos, B.last), o))
+    found.sort(key=lambda f: -f[0])
+    out, used = [], []
+    for d, o in found:
+        if all(dist((o.x, o.y), u) > 1.2 for u in used):
+            c = _clone(B)
+            c.items.append(o)
+            c.last = (o.x, o.y)
+            out.append(c)
+            used.append((o.x, o.y))
+            if len(out) >= k:
+                break
+    return out
+
+
+def block_options(B, tb, colour, style, step, k=4, hardest=True):
+    """Up to k different builders with a block cut at tb (appears LEAD_STEPS before the beat), each one checked
+    with the full block rules."""
+    cands = []
+    leads = [tb - T(step - n) for n in LEAD_STEPS]
+    for (x, y, tilt, any_dir, (w, h)) in B.block_candidates(style=style):
+        for lead in leads:
+            b = Blk('blk', x, y, w, h, tilt, any_dir, colour, tb - lead, tb)
+            cp = cut_points(b, 0.0 if any_dir else None)
+            if cp is None:
+                continue
+            if not (B.inside(cp[0]) and B.inside(cp[1], 0.0)):
+                continue
+            if any(dist((x, y), (o.cx, o.cy)) < 1.8 and o.deadline > b.spawn for o in B.items if isinstance(o, Blk)):
+                continue
+            ok, knots, sl = plan(B.items + [b], B.start, B.t0)
+            if not ok or not sl or sl[-1] < 0.1:
+                continue
+            cands.append(((sl[-1] if hardest else -sl[-1]) + 0.25 * (lead - LEAD_MIN), b, knots))
+            break
+    cands.sort(key=lambda c: c[0])
+    out = []
+    for score, b, knots in cands[:max(k * 3, 8)]:
+        if len(out) >= k:
+            break
+        ok, ev = simulate(knots, [x for x in B.items + [b] if isinstance(x, Blk)],
+                          [x for x in B.items + [b] if isinstance(x, Orb)])
+        if not ok:
+            continue
+        c = _clone(B)
+        c.items.append(b)
+        c.n_blocks += 1
+        c.last = (knots[-1][1], knots[-1][2])
+        cp = cut_points(b, 0.0 if b.any else None)
+        c.last_heading = cp[2] if cp else c.last_heading
+        out.append(c)
+    return out
+
+
+def _beam(seg, t_apply, phases, steps, start, seed, width=5, k=4):
+    """Beam search over the beats of the pattern: at every beat the builder either leaves it out or puts in the next
+    thing (the colour orb, then the blocks of that colour); the states with the most blocks are kept."""
+    root = Builder(seg, t_apply, start, seed)
+    beam = [(root, 0, 0, True)]
+    for s in steps:
+        tb = T(s)
+        nxt = []
+        for (B, pi, count, need_orb) in beam:
+            nxt.append((B, pi, count, need_orb))
+            if pi >= len(phases):
+                continue
+            ph = phases[pi]
+            B.size = ph.get('size', (1.5, 1.5))
+            if need_orb:
+                for B2 in orb_options(B, tb, ph['colour'], 3, ph.get('secs', 7.5)):
+                    B2.steps.append(s)
+                    nxt.append((B2, pi, 0, False))
+            else:
+                for B2 in block_options(B, tb, ph['colour'], ph.get('style'), s, k):
+                    B2.steps.append(s)
+                    c2 = count + 1
+                    if c2 >= ph['n']:
+                        nxt.append((B2, pi + 1, 0, True))
+                    else:
+                        nxt.append((B2, pi, c2, False))
+
+        def score(st):
+            B_, pi_, count_, need_ = st
+            n_orbs = sum(1 for x in B_.items if isinstance(x, Orb))
+            return B_.n_blocks + 0.6 * n_orbs
+        nxt.sort(key=lambda st: -score(st))
+        beam = nxt[:width]
+    best = max(beam, key=lambda st: st[0].n_blocks)[0]
+    while best.items and isinstance(best.items[-1], Orb):       # an orb with no blocks after it is useless
+        best.items.pop()
+        best.steps.pop()
+    return best
+
+
 def _attempt(seg, t_apply, t_end, phases, level, who, min_gap, seed, start, steps):
     B = Builder(seg, t_apply, start, seed)
     pi, count, need_orb = 0, 0, True
@@ -527,7 +656,7 @@ def _attempt(seg, t_apply, t_end, phases, level, who, min_gap, seed, start, step
                 need_orb, count = False, 0
                 B.steps.append(s)
         else:
-            if B.try_block(tb, ph['colour'], ph.get('style')):
+            if B.try_block(tb, ph['colour'], ph.get('style'), step=s):
                 B.steps.append(s)
                 count += 1
                 if count >= ph['n']:
@@ -539,7 +668,7 @@ def _attempt(seg, t_apply, t_end, phases, level, who, min_gap, seed, start, step
 
 
 def build_blocks(seg, t_apply, t_end, phases, name, level=2, who=rh.LOW, min_gap=2, seed=0,
-                 start=(0.0, 0.0), verbose=False, attempts=5):
+                 start=(0.0, 0.0), verbose=False, attempts=5, beam=0):
     """phases = [dict(colour=RED|BLUE, n=blocks, style='flow'|'ring'|'cross'|'any'|'anyflow'|'rand', size=(w,h))].
     Several random seeds are tried; the pattern with the most blocks is kept."""
     from phase1_patterns import events_between
@@ -549,11 +678,18 @@ def build_blocks(seg, t_apply, t_end, phases, name, level=2, who=rh.LOW, min_gap
     hi = t_end - 0.12
     steps = events_between(lo, hi, level, who, min_gap)
     best = None
-    for k in range(attempts):
-        B = _attempt(seg, t_apply, t_end, phases, level, who, min_gap, seed + 101 * k, start, steps)
-        nb = sum(1 for x in B.items if isinstance(x, Blk))
-        if best is None or nb > best[0]:
-            best = (nb, B)
+    if beam:
+        for k in range(attempts):
+            B = _beam(seg, t_apply, phases, steps, start, seed + 101 * k, width=beam)
+            nb = sum(1 for x in B.items if isinstance(x, Blk))
+            if best is None or nb > best[0]:
+                best = (nb, B)
+    else:
+        for k in range(attempts):
+            B = _attempt(seg, t_apply, t_end, phases, level, who, min_gap, seed + 101 * k, start, steps)
+            nb = sum(1 for x in B.items if isinstance(x, Blk))
+            if best is None or nb > best[0]:
+                best = (nb, B)
     B = best[1]
     assert best[0] > 0, 'no block could be placed'
     items = B.items
