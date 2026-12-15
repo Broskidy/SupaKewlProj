@@ -1,0 +1,17 @@
+# Checking the scripts without Unity
+
+Claude can't open Unity, so these two scripts stand in for it as far as possible. They are
+only for development; Unity ignores this folder (it is outside `Assets`).
+
+* `check.sh` compiles all game scripts with the real C# compiler against small stand-ins for
+  Unity's classes (`stubs/`). It finds typos, wrong names and wrong types.
+* `sim.sh` runs the real hold-arrow (`RunHoldTail`, `RunAttack`) and long piano tile
+  (`RunPianoTile`) code frame by frame at 30 / 60 / 144 fps and with uneven frame times, then
+  checks: the held part stays locked to its arrow, moves evenly into the grey arrow, one grade,
+  nothing left behind, the yellow on a long tile fades in/out cleanly, and nothing throws.
+
+Set up once: `sudo apt-get install -y dotnet-sdk-8.0` (and `pip install pillow numpy`).
+
+What it can't do: show what anything looks like, or run Unity's rendering, physics or audio.
+The stand-ins only contain what the scripts use. If a script starts using a new Unity call,
+`check.sh` says it is missing, and it has to be added to `stubs/`.

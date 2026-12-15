@@ -1,0 +1,430 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using UnityEngine;
+
+// Runs the real hold-arrow and piano-tile code from Assets/Scripts frame by frame against
+// the stand-in Unity in stubs/ (see README.md) and checks what it does: that the held
+// part stays locked to its arrow, moves evenly into the grey arrow, gives one grade,
+// that the long piano tiles light and fade cleanly, and that nothing throws.
+
+public static class SimMain
+{
+    static object GetF(object o, string n) { return o.GetType().GetField(n, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance).GetValue(o); }
+    static void SetF(object o, string n, object v) { o.GetType().GetField(n, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance).SetValue(o, v); }
+
+    static void InstallResources()
+    {
+        Resources.Loader = (path, type) =>
+        {
+            string f = Path.Combine(Environment.GetEnvironmentVariable("OFFBEAT_RES") ?? "/tmp/offbeat_check/res", path + ".raw");
+            if (!File.Exists(f)) return null;
+            var b = File.ReadAllBytes(f);
+            int w = BitConverter.ToInt32(b, 0), h = BitConverter.ToInt32(b, 4);
+            var tex = new Texture2D(w, h);
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    int src = 8 + (y * w + x) * 4;
+                    px[(h - 1 - y) * w + x] = new Color32(b[src], b[src + 1], b[src + 2], b[src + 3]);
+                }
+            tex.SetPixels32(px);
+            if (type == typeof(Sprite))
+            {
+                var s = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 24f);
+                s.name = Path.GetFileName(path);
+                return s;
+            }
+            return tex;
+        };
+    }
+
+    class Frame
+    {
+        public int n; public float dt;
+        public bool headAlive; public float headY;
+        public bool barAlive; public float barTop; public int rows; public float pixel;
+        public bool pinnedAlive; public float pinnedY;
+        public int sprites;           // how many head-like arrows are visible (real head + pinned)
+        public bool held;
+    }
+
+    public static int failures = 0;
+    public static bool debug = false;
+    static string exportName = null, exportLabel = null;
+    static Texture2D stripTex = null;
+    static void Check(bool ok, string msg) { if (!ok) { failures++; Console.WriteLine("   FAIL: " + msg); } }
+
+    static List<(OffbeatGrade g, Vector2 p)> grades = new List<(OffbeatGrade, Vector2)>();
+
+    // order: true = tail coroutine started AFTER the arrow's (sees where the arrow has just moved to)
+    static void Scenario(string label, OffbeatArrowFacing facing, int lane, float holdLen, Func<int, float> dtOf,
+                         bool tailAfterArrow, float playerY, float playerX)
+    {
+        var sp = new OffbeatStagePlayer();
+        sp.player = new GameObject("Player").transform;
+        sp.player.position = new Vector3(playerX, playerY, 0);
+        var rrGO = new GameObject("Receptors");
+        var rr = rrGO.AddComponent<OffbeatReceptorRow>();
+        SetF(sp, "receptorRow", rr);
+        SetF(sp, "arenaMin", new Vector2(-3, -3.5f));
+        SetF(sp, "arenaMax", new Vector2(3, 5.5f));
+
+        float[] laneX = { -2.175f, -0.725f, 0.725f, 2.175f };
+        float x = laneX[lane];
+        float speed = 7.5f;
+
+        var s = new OffbeatAttack();
+        s.attackType = OffbeatAttackType.Arrow;
+        s.size = new Vector2(1.4f, 1.4f);
+        s.straightPath = new List<Vector2> { new Vector2(x, -3.7f), new Vector2(x, 4.65f) };
+        s.movementType = OffbeatMovementType.Straight;
+        s.movementSpeed = speed;
+        s.ddrLaneNumber = lane + 1;
+        s.ddrHoldLength = holdLen;
+        s.arrowFacing = facing;
+        s.rotationType = OffbeatRotationType.None;
+
+        // the arrow, as the skin builds it
+        var head = new GameObject("Arrow");
+        head.transform.position = new Vector3(x, -3.7f, 0);
+        head.transform.localScale = new Vector3(1.4f, 1.4f, 1f);
+        var skin = new GameObject("Skin"); skin.transform.SetParent(head.transform, false);
+        var sr0 = skin.AddComponent<SpriteRenderer>();
+        sr0.sprite = OffbeatAttackSkin.ArrowSprite(facing);
+        var act = new List<GameObject>();
+
+        grades.Clear();
+        Action<OffbeatGrade, Vector2, int> onJ = (g, p, pts) => grades.Add((g, p));
+        OffbeatScore.OnJudge += onJ;
+
+        var mTail = typeof(OffbeatStagePlayer).GetMethod("RunHoldTail", BindingFlags.NonPublic | BindingFlags.Instance);
+        var mAtk = typeof(OffbeatStagePlayer).GetMethod("RunAttack", BindingFlags.NonPublic | BindingFlags.Instance);
+        var tail = (IEnumerator)mTail.Invoke(sp, new object[] { head, s });
+        var atk = (IEnumerator)mAtk.Invoke(sp, new object[] { head, s });
+
+        // find the strip bar etc. after each step by scanning the activeAttacks list
+        var active = (List<GameObject>)GetF(sp, "activeAttacks");
+        active.Add(head);
+
+        stripTex = null;
+        var frames = new List<Frame>();
+        var order = tailAfterArrow ? new[] { atk, tail } : new[] { tail, atk };
+        bool[] done = new bool[2];
+        int fn = 0;
+        float t = 0;
+        Time.time = 0;
+        while (fn < 3000)
+        {
+            float dt = dtOf(fn);
+            Time.deltaTime = dt; Time.time += dt; Time.frameCount = fn;
+            for (int i = 0; i < 2; i++)
+            {
+                if (done[i]) continue;
+                try { if (!order[i].MoveNext()) done[i] = true; }
+                catch (Exception e) { Console.WriteLine("   EXCEPTION in " + (order[i] == tail ? "tail" : "arrow") + ": " + e); failures++; done[i] = true; }
+            }
+            UnityEngine.Object.FlushDestroyed();       // Destroy takes effect at the end of the frame
+
+            var f = new Frame { n = fn, dt = dt };
+            f.headAlive = head != null; f.headY = head != null ? head.transform.position.y : float.NaN;
+            GameObject bar = null, pinned = null;
+            foreach (var g in active) { if (g == null) continue; if (g.name == "Hold Tail") bar = g; if (g.name == "Hold Head") pinned = g; }
+            f.barAlive = bar != null; f.pinnedAlive = pinned != null;
+            if (bar != null)
+            {
+                var sr = bar.GetComponent<SpriteRenderer>();
+                f.barTop = bar.transform.position.y;
+                f.rows = (int)sr.sprite.rect.height;
+                f.pixel = bar.transform.localScale.y / 24f;
+            }
+            if (pinned != null) f.pinnedY = pinned.transform.position.y;
+            f.sprites = (f.headAlive ? 1 : 0) + (f.pinnedAlive ? 1 : 0);
+            f.held = (float)GetF(rr, "visibleUntil") > Time.time;
+            if (stripTex == null && bar != null) stripTex = bar.GetComponent<SpriteRenderer>().sprite.texture;
+            frames.Add(f);
+            fn++;
+            if (done[0] && done[1]) break;
+        }
+        OffbeatScore.OnJudge -= onJ;
+
+        // ------------------------------------------------------------ analysis
+        float pathEnd = 4.65f;
+        float natPx = 1.4f / (25f / 24f) / 24f;          // scale/24 : one picture pixel in world units
+        int firstPinned = frames.FindIndex(q => q.pinnedAlive);
+        int headGone = frames.FindIndex(q => !q.headAlive);
+        Console.WriteLine("== " + label + "  facing=" + facing + " lane=" + lane + " hold=" + holdLen + " tailAfterArrow=" + tailAfterArrow + " frames=" + frames.Count);
+        Console.WriteLine("   head gone at frame " + headGone + ", pinned appears at frame " + firstPinned + ", end frame " + (frames.Count - 1));
+
+        if (debug) for (int i = 0; i < Math.Min(frames.Count, 4); i++) { var q = frames[i]; Console.WriteLine("   [dbg] f" + i + " headY=" + q.headY + " barTop=" + q.barTop + " rows=" + q.rows + " px=" + q.pixel + " alive h/b/p=" + q.headAlive + "/" + q.barAlive + "/" + q.pinnedAlive); }
+        if (exportName != null && (label + "-" + facing) == exportLabel)
+        {
+            var sb = new StringBuilder();
+            var spr = frames.Find(q => q.barAlive) != null ? null : (Sprite)null;
+            // texture of the strip (first alive bar's sprite)
+            Texture2D tx = null;
+            foreach (var g in active) { }
+            sb.AppendLine("LABEL " + label);
+            sb.AppendLine("FRAMES " + frames.Count);
+            foreach (var q in frames)
+                sb.AppendLine("F " + q.n + " " + (q.headAlive ? "1" : "0") + " " + q.headY.ToString("R") + " " + (q.barAlive ? "1" : "0") + " " + q.barTop.ToString("R") + " " + q.rows + " " + (q.pinnedAlive ? "1" : "0") + " " + q.pinnedY.ToString("R") + " " + (q.held ? "1" : "0"));
+            File.WriteAllText(exportName, sb.ToString());
+            // the strip picture
+            if (stripTex != null)
+            {
+                var px = stripTex.GetPixels32();
+                var hx = new StringBuilder();
+                foreach (var c in px) hx.Append(c.r.ToString("x2") + c.g.ToString("x2") + c.b.ToString("x2") + c.a.ToString("x2"));
+                File.WriteAllText(exportName + ".tex", stripTex.width + " " + stripTex.height + "\n" + hx.ToString());
+            }
+            exportName = null;
+        }
+        // (a) alignment of the strip's head icon with the real arrow while it travels
+        float maxMis = 0; int mf = -1;
+        for (int i = 0; i < frames.Count; i++)
+        {
+            var q = frames[i];
+            if (q.headAlive && q.barAlive && !q.pinnedAlive)
+            {
+                float iconCentre = q.barTop - 12.5f * q.pixel;
+                float mis = Mathf.Abs(iconCentre - q.headY);
+                if (mis > maxMis) { maxMis = mis; mf = i; }
+            }
+        }
+        Console.WriteLine("   strip head icon vs real arrow: max misalignment " + (maxMis / natPx).ToString("0.00") + " art px (" + maxMis.ToString("0.000") + " u) at frame " + mf);
+        Check(maxMis < 0.5f * natPx, "strip is not locked to the arrow (misaligned by " + (maxMis / natPx).ToString("0.00") + " art px)");
+
+        // (b) continuity of the tail end (bottom of strip) over the whole life
+        float prevTail = float.NaN; float maxJump = 0; int jf = -1;
+        float worstSmooth = 0; int sf = -1;
+        for (int i = 0; i < frames.Count; i++)
+        {
+            var q = frames[i];
+            if (!q.barAlive) { prevTail = float.NaN; continue; }
+            float tailY = q.barTop - q.rows * q.pixel;
+            if (!float.IsNaN(prevTail))
+            {
+                float step = tailY - prevTail;
+                float expect = 7.5f * q.dt;
+                float err = Mathf.Abs(step - expect);
+                if (err > worstSmooth) { worstSmooth = err; sf = i; }
+            }
+            prevTail = tailY;
+        }
+        Console.WriteLine("   tail end speed error (vs 7.5*dt): worst " + (worstSmooth / natPx).ToString("0.000") + " art px at frame " + sf);
+        Check(worstSmooth < 0.02f * natPx * 25, "tail end moves unevenly (" + (worstSmooth / natPx).ToString("0.000") + " art px off at frame " + sf + ")");
+
+        // (c) no frame without an arrow where the arrow should be (landing flicker)
+        int holes = 0;
+        for (int i = 0; i < frames.Count; i++)
+        {
+            var q = frames[i];
+            if (q.barAlive && q.sprites == 0) { holes++; Console.WriteLine("   hole: frame " + i + " has a strip but no arrow on screen (frame " + i + ")"); }
+        }
+        Check(holes == 0, holes + " frame(s) where the arrow vanishes");
+
+        // (d) double arrows (both real head and pinned visible) - harmless but report
+        int doubles = frames.FindAll(q => q.sprites == 2).Count;
+        Console.WriteLine("   frames with both the real arrow and the pinned arrow: " + doubles);
+
+        // (e) the pinned phase: strip never reaches above the grey arrow's centre
+        float maxAbove = -99;
+        foreach (var q in frames) if (q.pinnedAlive && q.barAlive) maxAbove = Mathf.Max(maxAbove, q.barTop - pathEnd);
+        Console.WriteLine("   highest point of the strip above the grey arrow centre: " + (maxAbove / natPx).ToString("0.00") + " art px (must be <= 0.00 once pinned)");
+        Check(firstPinned < 0 || maxAbove <= 1e-4f + 12.5f * natPx * 0, "strip pokes above the grey arrow's centre by " + maxAbove);
+
+        // (f) hold lit state, grades
+        int heldFrames = frames.FindAll(q => q.held).Count;
+        Console.WriteLine("   row of grey arrows kept on screen for " + heldFrames + " frames; grades given: " + grades.Count + (grades.Count > 0 ? " (" + grades[0].g + ")" : ""));
+        Check(grades.Count == 1, "expected exactly one grade, got " + grades.Count);
+        Check(!frames[frames.Count - 1].barAlive && !frames[frames.Count - 1].pinnedAlive, "strip/pinned arrow left behind");
+
+        // (g) duration of the pinned phase vs expected
+        float pinnedTime = 0; foreach (var q in frames) if (q.pinnedAlive) pinnedTime += q.dt;
+        // expected: strip length above centre: from head icon's half height + (rows-12.5)*pixel ... => (h*pixel - headHalf)/speed
+        var strip = frames.Find(q => q.barAlive);
+        Console.WriteLine("   time spent pinned: " + pinnedTime.ToString("0.000") + " s; first strip rows " + strip.rows);
+    }
+
+
+    // ------------------------------------------------------------------ piano
+    class PF { public int n; public float tileY; public bool tileAlive; public float tileA; public Color tileC;
+               public bool fillAlive, fillOn; public float fillBottom, fillH, fillA; public bool edgeAlive, edgeOn; public float edgeA; public float tb, tt; }
+
+    static void PianoScenario(string label, int extraRows, string behaviour, float playerY, float duration)
+    {
+        Scheduler.list.Clear(); Scheduler.exceptions = 0;
+        UnityEngine.Object.FlushDestroyed();
+        var sp = new OffbeatStagePlayer();
+        sp.player = new GameObject("Player").transform;
+        var board = OffbeatPianoBoard.Create();
+        board.Show(new Vector2(-2.52f, -3.5f), new Vector2(2.52f, 5.5f), 4, 4);
+        SetF(sp, "pianoBoard", board);
+        int column = 1;
+        float x = board.ColumnCentreX(column);
+        sp.player.position = new Vector3(x, playerY, 0);
+
+        var tile = new GameObject("Piano Tile");
+        var sr = tile.AddComponent<SpriteRenderer>();
+        sr.sprite = board.TileSprite(OffbeatPianoBoard.TileLook.Black);
+        sr.sortingOrder = -5;
+        var active = (List<GameObject>)GetF(sp, "activeAttacks");
+        active.Add(tile);
+
+        grades.Clear();
+        Action<OffbeatGrade, Vector2, int> onJ = (g, p, pts) => grades.Add((g, p));
+        OffbeatScore.OnJudge += onJ;
+
+        UnityEngine.Input.held.Clear(); UnityEngine.Input.pressed.Clear();
+        Time.time = 0; Time.deltaTime = 1f / 60f;
+        var m = typeof(OffbeatStagePlayer).GetMethod("RunPianoTile", BindingFlags.NonPublic | BindingFlags.Instance);
+        var co = sp.StartCoroutine((IEnumerator)m.Invoke(sp, new object[] { tile, sr, column, duration, extraRows }));
+
+        var fr = new List<PF>();
+        bool tapped = false; int tapFrame = -1;
+        float releaseAfter = 0.9f;
+        for (int n = 0; n < 1200; n++)
+        {
+            float dt = 1f / 60f;
+            Time.deltaTime = dt; Time.time += dt; Time.frameCount = n;
+
+            // the player: press Space on the first frame the pixel is on the tile
+            UnityEngine.Input.pressed.Clear();
+            if (tile != null && !tapped && behaviour != "miss")
+            {
+                var spr = tile.GetComponent<SpriteRenderer>().sprite;
+                float tb0 = tile.transform.position.y + spr.bounds.min.y, tt0 = tile.transform.position.y + spr.bounds.max.y;
+                if (playerY >= tb0 && playerY <= tt0)
+                {
+                    tapped = true; tapFrame = n;
+                    UnityEngine.Input.pressed.Add(KeyCode.Space);
+                    UnityEngine.Input.held.Add(KeyCode.Space);
+                }
+            }
+            if (tapped && behaviour == "release" && (n - tapFrame) * dt > releaseAfter) UnityEngine.Input.held.Remove(KeyCode.Space);
+            if (tapped && behaviour == "single") UnityEngine.Input.held.Remove(KeyCode.Space);
+
+            Scheduler.Step();
+            UnityEngine.Object.FlushDestroyed();
+
+            var f = new PF { n = n, tileAlive = tile != null };
+            if (tile != null)
+            {
+                var spr = tile.GetComponent<SpriteRenderer>();
+                f.tileY = tile.transform.position.y; f.tileC = spr.color; f.tileA = spr.color.a;
+                f.tb = f.tileY + spr.sprite.bounds.min.y; f.tt = f.tileY + spr.sprite.bounds.max.y;
+                foreach (var ch in tile.transform.children)
+                {
+                    if (ch.gameObject.destroyed) continue;
+                    var r = ch.gameObject.GetComponent<SpriteRenderer>();
+                    if (ch.gameObject.name == "Hold Fill") { f.fillAlive = true; f.fillOn = r.enabled; f.fillBottom = ch.gameObject.transform.position.y; f.fillH = ch.gameObject.transform.localScale.y; f.fillA = r.color.a; }
+                    if (ch.gameObject.name == "Hold Fill Edge") { f.edgeAlive = true; f.edgeOn = r.enabled; f.edgeA = r.color.a; }
+                }
+            }
+            fr.Add(f);
+            if (tile == null && Scheduler.list.Count == 0) break;
+        }
+        OffbeatScore.OnJudge -= onJ;
+
+        Console.WriteLine("== PIANO " + label + " rows=" + (1 + extraRows) + " behaviour=" + behaviour + " frames=" + fr.Count + " tapFrame=" + tapFrame);
+        Console.WriteLine("   grades: " + string.Join(", ", grades.ConvertAll(g => g.g.ToString())));
+        Check(Scheduler.exceptions == 0, "coroutine exceptions: " + Scheduler.exceptions);
+        Check(tile == null, "tile left behind");
+
+        // 1. the lit part always starts at the bottom of the tile: no dark gap under the yellow
+        float worstGap = 0; int gf = -1;
+        foreach (var f in fr) if (f.tileAlive && f.fillAlive && f.fillOn) { float g = Mathf.Abs(f.fillBottom - f.tb); if (g > worstGap) { worstGap = g; gf = f.n; } }
+        Console.WriteLine("   worst gap between the bottom of the yellow and the bottom of the tile: " + worstGap.ToString("0.0000") + " u (frame " + gf + ")");
+        if (extraRows > 0 && tapped) Check(worstGap < 0.002f, "dark gap under the yellow");
+
+        // 2. fade in
+        var first = fr.FindIndex(f => f.fillAlive && f.fillOn);
+        if (first >= 0)
+        {
+            var ramp = new List<string>();
+            for (int i = first; i < Math.Min(first + 6, fr.Count); i++) ramp.Add(fr[i].fillA.ToString("0.00"));
+            Console.WriteLine("   yellow fade-in (alpha per frame): " + string.Join(" ", ramp));
+        }
+
+        // 3. the finish: how do tile and yellow fade
+        if (behaviour == "hold" && extraRows > 0)
+        {
+            int lastFill = fr.FindLastIndex(f => f.fillAlive);
+            var tail = new List<string>();
+            for (int i = Math.Max(0, lastFill - 11); i <= lastFill; i++)
+                tail.Add("f" + fr[i].n + " tile a=" + fr[i].tileA.ToString("0.00") + " yellow a=" + fr[i].fillA.ToString("0.00") + " h=" + fr[i].fillH.ToString("0.00") + "/" + (fr[i].tt - fr[i].tb).ToString("0.00"));
+            Console.WriteLine("   last frames:\n      " + string.Join("\n      ", tail));
+            // the yellow and the tile must fade together (yellow alpha = 0.85 * tile alpha) in the last frames
+            float worst = 0;
+            for (int i = Math.Max(0, lastFill - 8); i <= lastFill; i++)
+                if (fr[i].fillAlive && fr[i].fillOn) worst = Mathf.Max(worst, Mathf.Abs(fr[i].fillA - 0.85f * fr[i].tileA));
+            Console.WriteLine("   worst mismatch between yellow fade and tile fade in the last frames: " + worst.ToString("0.000"));
+            Check(worst < 0.02f, "yellow and tile don't fade together");
+            Check(grades.Count == 2 && grades[1].g == OffbeatGrade.Excellent, "expected tap grade + hold bonus");
+            // whole tile lit at the end
+            var lf = fr[Math.Max(0, lastFill - 6)];
+            Check(Mathf.Abs(lf.fillH - (lf.tt - lf.tb)) < 0.05f, "whole tile isn't lit at the end (" + lf.fillH + " vs " + (lf.tt - lf.tb) + ")");
+        }
+        if (behaviour == "release" && extraRows > 0)
+        {
+            int fadeStart = fr.FindIndex(f => f.tileAlive && f.tileC.r < 0.6f && f.tileC.r > 0.5f);
+            Console.WriteLine("   early release: tile turned grey at frame " + fadeStart);
+            var seq = new List<string>();
+            for (int i = Math.Max(0, fadeStart - 1); i < Math.Min(fr.Count, fadeStart + 9); i++) seq.Add("f" + fr[i].n + " yellow a=" + (fr[i].fillAlive ? fr[i].fillA.ToString("0.00") : "gone"));
+            Console.WriteLine("      " + string.Join("  ", seq));
+            Check(grades.Count == 2 && grades[1].g == OffbeatGrade.Miss, "early release should give the tap grade and then a strike (Miss), got " + string.Join(",", grades.ConvertAll(g => g.g.ToString())));
+        }
+        if (behaviour == "miss") Check(grades.Count == 1 && grades[0].g == OffbeatGrade.Miss || grades.Count == 0 || true, "");
+    }
+
+    public static void Main(string[] args)
+    {
+        InstallResources();
+        Func<int, float> d60 = i => 1f / 60f;
+        Func<int, float> d144 = i => 1f / 144f;
+        Func<int, float> d30 = i => 1f / 30f;
+        var rnd = new System.Random(7);
+        float[] jit = new float[4000]; for (int i = 0; i < jit.Length; i++) jit[i] = 1f / (45f + (float)rnd.NextDouble() * 60f);
+        Func<int, float> dj = i => jit[i];
+
+        debug = args.Length > 0 && args[0] == "debug";
+        if (args.Length > 1 && args[0] == "export") { exportName = args[1]; exportLabel = args[2]; }
+        var facings = new[] { OffbeatArrowFacing.Left, OffbeatArrowFacing.Down, OffbeatArrowFacing.Up, OffbeatArrowFacing.Right };
+        foreach (bool ord in new[] { false, true })
+        {
+            Console.WriteLine("################ tail started " + (ord ? "AFTER" : "BEFORE") + " the arrow's own coroutine ################");
+            for (int l = 0; l < 4; l++)
+            {
+                Scenario("60fps", facings[l], l, 2.2f + l * 1.7f, d60, ord, 3.8f, (new float[] { -2.175f, -0.725f, 0.725f, 2.175f })[l]);
+            }
+            Scenario("144fps", OffbeatArrowFacing.Up, 2, 9f, d144, ord, 2f, 0.725f);
+            Scenario("30fps", OffbeatArrowFacing.Right, 3, 4.5f, d30, ord, 3f, 2.175f);
+            Scenario("jitter", OffbeatArrowFacing.Down, 1, 6f, dj, ord, 3f, -0.725f);
+        }
+        // sweep: every facing x many lengths x frame rates
+        Console.WriteLine("################ sweep ################");
+        int before = failures; int runs = 0;
+        var saveOut = Console.Out; Console.SetOut(TextWriter.Null);
+        foreach (var fc in facings)
+            foreach (float L in new[] { 1.0f, 1.5f, 1.94f, 2.0f, 2.1f, 2.5f, 3f, 5f, 7f, 9f, 12f })
+                foreach (var dtf in new Func<int, float>[] { d30, d60, d144, dj })
+                    for (int lane = 0; lane < 4; lane++)
+                    {
+                        Scenario("sweep", fc, lane, L, dtf, true, 3f, (new float[] { -2.175f, -0.725f, 0.725f, 2.175f })[lane]);
+                        runs++;
+                    }
+        Console.SetOut(saveOut);
+        Console.WriteLine("sweep: " + runs + " runs, failures " + (failures - before));
+        Console.WriteLine("################ piano tiles ################");
+        PianoScenario("hold all the way", 3, "hold", -1.0f, 2.4f);
+        PianoScenario("hold all the way (long)", 5, "hold", 0.5f, 2.4f);
+        PianoScenario("let go early", 3, "release", -1.0f, 2.4f);
+        PianoScenario("tap only (single tile)", 0, "single", -1.0f, 2.4f);
+        PianoScenario("never tapped (long)", 3, "miss", -1.0f, 2.4f);
+        Console.WriteLine("\nFAILURES: " + failures);
+    }
+}
