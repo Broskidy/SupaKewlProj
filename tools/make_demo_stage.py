@@ -99,15 +99,20 @@ if DEMO in ('all', 'ddr_piano', 'piano'):
         changes.append(change('DDR arena', t, 0, 1, 6, 9))
         ddr_keep = [a for a in ddr['attacks'] if a['startTime'] < (60.0 if DEMO == 'ddr_piano' else 14.0)]
         if DEMO == 'ddr_piano':
-            # hold-arrow test: the stage's 4 hold arrows are replaced by 8 of different lengths,
-            # in all four lanes, one every ~4.4 s (the long ones block their lane for a while)
+            # hold-arrow test: a few plain arrows to start, then 8 hold arrows of
+            # different lengths (every lane twice: left, right, down, up, right, left,
+            # up, down), one every ~4.4 s. The shortest a hold can be is about 1.9
+            # units for up/down and 2.1 for left/right (that is the drawing's own length).
             tmpl = [a for a in ddr_keep if a.get('ddrHoldLength', 0)][0]
-            ddr_keep = [a for a in ddr_keep if a['startTime'] < tmpl['startTime'] - 0.5]
+            ddr_keep = [a for a in ddr_keep if a['startTime'] < 6.7]
+            first_hold = max(a['startTime'] for a in ddr_keep) + 2.4
             LANE_X, LANE_FACE = [-2.175, -0.725, 0.725, 2.175], [2, 3, 1, 4]
-            for k, (lane, ln) in enumerate(zip([0, 3, 1, 2, 3, 0, 2, 1], [1.5, 3.0, 5.0, 2.0, 7.0, 4.0, 2.5, 9.0])):
+            LANES = [0, 3, 1, 2, 3, 0, 2, 1]
+            LENGTHS = [2.2, 3.0, 4.5, 2.5, 6.0, 3.5, 9.0, 5.0]
+            for k, (lane, ln) in enumerate(zip(LANES, LENGTHS)):
                 a = copy.deepcopy(tmpl)
                 a['attackName'] = 'DDR hold %d (len %.1f)' % (k + 1, ln)
-                a['startTime'] = round(tmpl['startTime'] + 4.4 * k, 4)
+                a['startTime'] = round(first_hold + 4.4 * k, 4)
                 a['straightPath'] = [{'x': LANE_X[lane], 'y': -3.7}, {'x': LANE_X[lane], 'y': 4.65}]
                 a['arrowFacing'] = LANE_FACE[lane]
                 a['ddrLaneNumber'] = lane + 1

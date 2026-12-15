@@ -451,6 +451,8 @@ public class OffbeatStagePlayer : MonoBehaviour
         ordered.Sort((a, b) =>
             a.startTime.CompareTo(b.startTime));
 
+        PrepareHoldStrips(ordered);
+
         // If the stage has a song, the song is the clock: attacks are timed
         // against the audio system's own time, so they stay locked to the
         // beat even if the frame rate stutters.
@@ -868,8 +870,6 @@ public class OffbeatStagePlayer : MonoBehaviour
         bool struck = false;
         bool broken = false;
         bool missedLong = false;
-        float tapY = 0f;
-        float tapLocal = 0f;        // where on the tile you tapped
         float litTop = 0f;
         float heldFor = 0f;
         GameObject fillEdge = null;
@@ -901,9 +901,7 @@ public class OffbeatStagePlayer : MonoBehaviour
                         hit = true;
                         st.resolved = true;     // no longer in the way
                         lastPianoHitFrame = Time.frameCount;
-                        tapY = player.position.y;
-                        tapLocal = tapY - y;
-                        litTop = tapY;
+                        litTop = player.position.y;
 
                         // Graded by how near the middle of the tile you were
                         // (a long tile: how near the middle of its width).
@@ -926,7 +924,6 @@ public class OffbeatStagePlayer : MonoBehaviour
                         fill.transform.SetParent(tile.transform, false);
                         SpriteRenderer fsr = fill.AddComponent<SpriteRenderer>();
                         fsr.sprite = HoldFillSprite();
-                        fsr.color = new Color(230f / 255f, 239f / 255f, 0f, 1f);
                         fsr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
                         fsr.sortingOrder = sr.sortingOrder + 1;
                         fsr.enabled = false;
@@ -936,7 +933,6 @@ public class OffbeatStagePlayer : MonoBehaviour
                         fillEdge.transform.SetParent(tile.transform, false);
                         SpriteRenderer esr = fillEdge.AddComponent<SpriteRenderer>();
                         esr.sprite = HoldFillSprite();
-                        esr.color = new Color(1f, 1f, 0.55f, 1f);
                         esr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
                         esr.sortingOrder = sr.sortingOrder + 2;
                         esr.enabled = false;
@@ -980,41 +976,28 @@ public class OffbeatStagePlayer : MonoBehaviour
                     PianoStrike(new Vector2(x, endY));
 
                     if (fill != null)
-                        Destroy(fill);
+                        StartCoroutine(FadeOutAndDestroy(fill, 0.12f));
 
                     if (fillEdge != null)
-                        Destroy(fillEdge);
+                        StartCoroutine(FadeOutAndDestroy(fillEdge, 0.12f));
+
+                    fill = null;
+                    fillEdge = null;
                 }
                 else if (fill != null)
                 {
-                    // Top edge: your pixel, eased so it doesn't jitter. The
-                    // bottom edge starts at the spot you tapped and runs down
-                    // to the bottom of the tile in a tenth of a second, so no
-                    // black is left underneath the yellow.
+                    // The tile is lit from its bottom up to your pixel (the part
+                    // that has already slid under it). The top edge is your
+                    // pixel, eased so it doesn't jitter; the yellow fades in
+                    // over a moment, so tapping never pops a block in.
                     heldFor += Time.deltaTime;
-                    float open = Mathf.SmoothStep(0f, 1f, heldFor / 0.04f);
-                    float litBottom = Mathf.Lerp(y + tapLocal, tb - 1f / 24f, open);
                     float target = Mathf.Min(player.position.y, tt);
                     litTop = Mathf.Lerp(litTop, target,
                                         1f - Mathf.Exp(-25f * Time.deltaTime));
                     litTop = Mathf.Min(litTop, tt);
-                    float litH = Mathf.Max(0f, litTop - litBottom);
-                    bool show = litH > 0.02f;
 
-                    SpriteRenderer fr = fill.GetComponent<SpriteRenderer>();
-                    SpriteRenderer er = fillEdge.GetComponent<SpriteRenderer>();
-                    fr.enabled = show;
-                    er.enabled = show;
-
-                    fill.transform.position = new Vector3(x, litBottom, 0f);
-                    fill.transform.localScale =
-                        new Vector3(spr.bounds.size.x, litH, 1f);
-
-                    float edgeH = Mathf.Min(litH, 2f / 24f);
-                    fillEdge.transform.position =
-                        new Vector3(x, litBottom + litH - edgeH, 0f);
-                    fillEdge.transform.localScale =
-                        new Vector3(spr.bounds.size.x, edgeH, 1f);
+                    PlaceHoldFill(fill, fillEdge, x, spr.bounds.size.x,
+                                  tb, litTop, Mathf.Clamp01(heldFor / 0.08f));
                 }
             }
 
@@ -1026,16 +1009,27 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         st.resolved = true;
 
-        if (fill != null)
-            Destroy(fill);
+        bool heldAll = rows > 1 && hit && !broken;
 
-        if (fillEdge != null)
-            Destroy(fillEdge);
+        if (!heldAll)
+        {
+            if (fill != null)
+                Destroy(fill);
+
+            if (fillEdge != null)
+                Destroy(fillEdge);
+        }
+        else if (fill != null && fillEdge != null)
+        {
+            // Held all the way: the whole tile is lit when it finishes.
+            PlaceHoldFill(fill, fillEdge, x, spr.bounds.size.x,
+                          y + spr.bounds.min.y, y + spr.bounds.max.y, 1f);
+        }
 
         if (rows > 1)
         {
             // A long tile finishes where it is (no jumping to the bottom).
-            bool held = hit && !broken;
+            bool held = heldAll;
 
             if (held)
             {
@@ -1045,7 +1039,8 @@ public class OffbeatStagePlayer : MonoBehaviour
             }
 
             float py = player != null ? player.position.y : endY;
-            yield return StartCoroutine(PianoLongFinish(tile, sr, held, x, py));
+            yield return StartCoroutine(
+                PianoLongFinish(tile, sr, held, x, py, fill, fillEdge));
         }
         else
         {
@@ -1063,9 +1058,11 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     // The end of a long tile: if you held it all the way it bursts where you
     // were holding it, with the same beam as any other hit; either way it
-    // fades out where it is.
+    // fades out where it is (the yellow lit part fades with it, so a tile you
+    // held doesn't flick back to black).
     private IEnumerator PianoLongFinish(
-        GameObject tile, SpriteRenderer sr, bool good, float x, float y)
+        GameObject tile, SpriteRenderer sr, bool good, float x, float y,
+        GameObject fill, GameObject fillEdge)
     {
         if (good)
         {
@@ -1073,16 +1070,76 @@ public class OffbeatStagePlayer : MonoBehaviour
             SpawnPianoShards(new Vector3(x, y, 0f), true);
         }
 
+        SpriteRenderer fsr = fill != null ? fill.GetComponent<SpriteRenderer>() : null;
+        SpriteRenderer esr = fillEdge != null ? fillEdge.GetComponent<SpriteRenderer>() : null;
+
         Color c = sr.color;
+        Color fc = fsr != null ? fsr.color : Color.white;
+        Color ec = esr != null ? esr.color : Color.white;
         float t = 0f;
         const float fade = 0.15f;
 
         while (t < fade && tile != null)
         {
             t += Time.deltaTime;
-            sr.color = new Color(c.r, c.g, c.b, 1f - t / fade);
+            float k = Mathf.Clamp01(1f - t / fade);
+
+            sr.color = new Color(c.r, c.g, c.b, k);
+
+            if (fsr != null)
+                fsr.color = new Color(fc.r, fc.g, fc.b, fc.a * k);
+
+            if (esr != null)
+                esr.color = new Color(ec.r, ec.g, ec.b, ec.a * k);
+
             yield return null;
         }
+    }
+
+    // Lights the part of a long tile between two heights, over its whole
+    // width: the yellow fill with a brighter 2 pixel line along its top.
+    // `ramp` (0 to 1) fades it in.
+    private void PlaceHoldFill(GameObject fill, GameObject edge, float x,
+                               float width, float bottom, float top, float ramp)
+    {
+        float h = Mathf.Max(0f, top - bottom);
+        bool show = h > 0.02f;
+
+        SpriteRenderer fr = fill.GetComponent<SpriteRenderer>();
+        SpriteRenderer er = edge.GetComponent<SpriteRenderer>();
+        fr.enabled = show;
+        er.enabled = show;
+
+        fr.color = new Color(230f / 255f, 239f / 255f, 0f, 0.85f * ramp);
+        er.color = new Color(1f, 1f, 0.55f, ramp);
+
+        fill.transform.position = new Vector3(x, bottom, 0f);
+        fill.transform.localScale = new Vector3(width, h, 1f);
+
+        float edgeH = Mathf.Min(h, 2f / 24f);
+        edge.transform.position = new Vector3(x, bottom + h - edgeH, 0f);
+        edge.transform.localScale = new Vector3(width, edgeH, 1f);
+    }
+
+    private IEnumerator FadeOutAndDestroy(GameObject g, float seconds)
+    {
+        SpriteRenderer r = g != null ? g.GetComponent<SpriteRenderer>() : null;
+
+        if (r != null)
+        {
+            Color c = r.color;
+            float t = 0f;
+
+            while (t < seconds && g != null)
+            {
+                t += Time.deltaTime;
+                r.color = new Color(c.r, c.g, c.b, c.a * Mathf.Clamp01(1f - t / seconds));
+                yield return null;
+            }
+        }
+
+        if (g != null)
+            Destroy(g);
     }
 
     // What a tile does when it lands. It stays where it landed: a white
@@ -1402,44 +1459,74 @@ public class OffbeatStagePlayer : MonoBehaviour
         StartCoroutine(RunAttack(instance, settings));
     }
 
-    // The held part of a hold (freeze) DDR arrow. It is drawn from the
-    // hand-drawn pictures held_up / held_down / held_left / held_right in
-    // Resources/Attacks: the arrow on top, a lighter body, and a lighter
-    // arrow as the tail. Each picture has one short stretch that repeats, so
-    // a hold of any length is made by repeating (or leaving out) that stretch.
-    // The strip trails the arrow and hurts wherever it touches. When the arrow
-    // reaches the end of its path (and vanishes) the strip carries on at the
-    // same speed, shrinking into the end of the path until its tail has passed
-    // too, so the lane stays dangerous for the whole hold.
-    private IEnumerator RunHoldTail(GameObject head, OffbeatAttack settings)
+    // ------------------------------------------------------------ DDR holds
+    //
+    // A hold (freeze) arrow. It is drawn from the hand-drawn pictures
+    // held_up / held_down / held_left / held_right in Resources/Attacks (the
+    // arrow on top, a lighter body, a lighter arrow as the tail) and works
+    // like the freeze arrows in Dance Dance Revolution:
+    //  * the arrow climbs its lane with the body trailing underneath it;
+    //  * when the arrow reaches its grey arrow it stays there, on top of it
+    //    (and the row of grey arrows stays on screen);
+    //  * the body keeps scrolling up into the grey arrow (it is drawn under
+    //    it and ends at its middle) and shrinks away;
+    //  * when the tail end has gone in, the arrow goes and the whole hold
+    //    gets one grade.
+    // The body hurts wherever it touches, so the lane stays dangerous for the
+    // whole hold.
+    private const float HoldPixelsPerUnit = 24f;
+    private const float HoldArrowPixels = 25f;      // a lane arrow picture is 25 x 25
+
+    // How much bigger than its picture the arrow is drawn. The body and the
+    // arrow that stays on the grey arrow use the same scale.
+    private static void HoldScale(OffbeatAttack settings, out float sx, out float sy)
     {
-        OffbeatArrowFacing facing = HoldFacingFor(settings);
+        float natural = HoldArrowPixels / HoldPixelsPerUnit;
+        sx = Mathf.Abs(settings.size.x) / natural;
+        sy = Mathf.Abs(settings.size.y) / natural;
 
-        // The arrow is drawn scaled to settings.size; the strip is scaled the same.
-        const float arrowPx = 25f;
-        float sx = Mathf.Abs(settings.size.x) / (arrowPx / HoldPixelsPerUnit);
-        float sy = Mathf.Abs(settings.size.y) / (arrowPx / HoldPixelsPerUnit);
-
-        // Pixel art only stays crisp at a whole-number scale: close to 1x (or 2x...)
-        // means exactly that, so the sizes written to 4 decimals don't leave the
-        // strip a hair off.
+        // Sizes are written with 4 decimals: next to a whole number means
+        // that whole number (pixel art is only crisp at a whole-number scale).
         if (Mathf.Abs(sx - Mathf.Round(sx)) < 0.02f && Mathf.Round(sx) >= 1f) sx = Mathf.Round(sx);
         if (Mathf.Abs(sy - Mathf.Round(sy)) < 0.02f && Mathf.Round(sy) >= 1f) sy = Mathf.Round(sy);
 
         if (sx < 0.01f) sx = 1f;
         if (sy < 0.01f) sy = 1f;
+    }
 
-        float length = settings.ddrHoldLength;
-        HoldStrip strip = GetHoldStrip(facing, length / sy);
+    private IEnumerator RunHoldTail(GameObject head, OffbeatAttack settings)
+    {
+        OffbeatArrowFacing facing = HoldFacingFor(settings);
+
+        float sx, sy;
+        HoldScale(settings, out sx, out sy);
+
+        HoldStrip strip = GetHoldStrip(facing, settings.ddrHoldLength / sy);
 
         if (strip == null)
             yield break;
+
+        // The arrow's own path and clock, worked out the way RunAttack does,
+        // so the strip is always exactly where the arrow is in the SAME frame
+        // (reading the arrow's position instead would trail it by a frame,
+        // depending on which of the two coroutines ran first), and it carries
+        // on without a hiccup when the arrow stops on its grey arrow.
+        List<Vector2> path = OffbeatPathUtility.BuildStraightPath(
+            settings, arenaMin, arenaMax, 30f);
+        float pathLength = GetPathLength(path);
+
+        if (path.Count < 2 || pathLength < 0.1f)
+            yield break;
+
+        Vector3 origin = new Vector3(settings.position.x, settings.position.y, 0f);
+        float delay = Mathf.Max(0f, settings.movementStartDelay);
+        float travelTime = GetTravelTime(pathLength, settings.movementSpeed);
+        int lane = settings.ddrLaneNumber - 1;
 
         GameObject bar = new GameObject("Hold Tail");
         bar.transform.localScale = new Vector3(sx, sy, 1f);
 
         SpriteRenderer sr = bar.AddComponent<SpriteRenderer>();
-        sr.sortingOrder = -4;       // under the grey arrows (-3)
 
         BoxCollider2D box = bar.AddComponent<BoxCollider2D>();
         box.isTrigger = true;
@@ -1452,68 +1539,90 @@ public class OffbeatStagePlayer : MonoBehaviour
         sr.sortingOrder = -4;       // under the grey arrows (-3)
         activeAttacks.Add(bar);
 
-        // The strip's top edge is the top edge of the arrow's picture.
-        float headHalf = (arrowPx * 0.5f / HoldPixelsPerUnit) * sy;
-        float fullLen = strip.h / HoldPixelsPerUnit * sy;     // top to tail end
-        float speed = Mathf.Max(0.01f, settings.movementSpeed);
-
-        Vector3 prev = head.transform.position;
-        // The arrow's path is a list of points (here: start, end), so its
-        // direction is from the first to the last.
-        Vector2 dir = settings.straightPath != null &&
-                      settings.straightPath.Count > 1
-            ? (settings.straightPath[settings.straightPath.Count - 1] -
-               settings.straightPath[0]).normalized
-            : Vector2.up;
-
-        Vector3 frontPoint = prev;                 // where the arrow's centre is / was
-        GameObject pinned = null;                  // the arrow staying on the grey arrow while the body runs in
-        float moved = 0f;                          // how far the body has scrolled since the arrow stopped
-        float closestHoldGap = float.MaxValue;     // for the one grade at the end
-        bool finished = false;
+        float pixel = sy / HoldPixelsPerUnit;                         // one picture pixel, in world units
+        float headHalf = HoldArrowPixels * 0.5f * pixel;              // top of the picture to the arrow's middle
         float bodyW = strip.w / HoldPixelsPerUnit * sx;
+
+        // The arrow that stays on the grey arrow is drawn with exactly the
+        // picture (and size) of the arrow that came up the lane.
+        Sprite headSprite = OffbeatAttackSkin.ArrowSprite(facing);
+        float headSx = sx;
+        float headSy = sy;
+
+        if (headSprite != null)
+        {
+            headSx = Mathf.Abs(settings.size.x) / headSprite.bounds.size.x;
+            headSy = Mathf.Abs(settings.size.y) / headSprite.bounds.size.y;
+        }
+
+        float elapsed = 0f;
+        float movementElapsed = 0f;
+        Vector2 dir = PathDirectionAt(path, 0f, pathLength);
+        Vector3 frontPoint = origin;
+        GameObject pinned = null;                  // the arrow staying on the grey arrow
+        float closestHoldGap = float.MaxValue;     // for the one grade at the end
 
         while (bar != null)
         {
+            // Same arithmetic as RunAttack's clock.
+            elapsed += Time.deltaTime;
+
+            if (elapsed >= delay)
+                movementElapsed += Time.deltaTime;
+
+            float travelled = settings.movementSpeed * movementElapsed;
+            bool arrived = movementElapsed >= travelTime || travelled >= pathLength;
+
+            // The arrow went before it got there (everything was cleared).
+            if (!arrived && head == null)
+                break;
+
+            float distance = Mathf.Min(travelled, pathLength);
+            frontPoint = origin + (Vector3)GetPointAtDistance(path, distance);
+            dir = PathDirectionAt(path, distance, pathLength);
+
             Vector3 top;
             int rows;
 
-            if (head != null)
+            if (!arrived)
             {
-                Vector3 now = head.transform.position;
-                Vector2 step = now - prev;
-
-                if (step.sqrMagnitude > 1e-8f)
-                    dir = step.normalized;
-
-                prev = now;
-                frontPoint = now;
-
                 // The whole picture, riding with the arrow.
                 rows = strip.h;
                 top = frontPoint + (Vector3)(dir * headHalf);
             }
             else
             {
-                // The arrow has reached its grey arrow. Like the real DDR it
-                // stays there (on top of the grey arrow) while the body keeps
-                // scrolling up into it, until the tail end arrives. The picture
-                // slides smoothly; only the part above the middle of the grey
-                // arrow (hidden under the grey arrow) is cut off, in whole pixels.
-                if (moved == 0f && settings.straightPath != null && settings.straightPath.Count > 0)
+                if (pinned == null)
                 {
-                    // Stop exactly on the end of the path (the last frame the
-                    // arrow was seen can be a few pixels short of it).
-                    Vector3 pathEnd = settings.straightPath[settings.straightPath.Count - 1];
+                    // The arrow is on its grey arrow: from now on it stays
+                    // there (the real one is removed a moment later, and this
+                    // one is exactly the same picture in the same place).
+                    pinned = new GameObject("Hold Head");
+                    pinned.transform.position = frontPoint;
+                    SpriteRenderer psr = pinned.AddComponent<SpriteRenderer>();
 
-                    if ((pathEnd - frontPoint).sqrMagnitude < 0.25f)
-                        frontPoint = pathEnd;
+                    if (headSprite != null)
+                    {
+                        pinned.transform.localScale = new Vector3(headSx, headSy, 1f);
+                        OffbeatAttackSkin.UseSprite(psr, headSprite);
+                    }
+                    else
+                    {
+                        pinned.transform.localScale = new Vector3(sx, sy, 1f);
+                        psr.sprite = strip.HeadIcon();
+                    }
+
+                    SetAttackMask(pinned, settings.visibleOutsideArena);
+                    psr.sortingOrder = -1;             // on top of the grey arrow
+                    activeAttacks.Add(pinned);
                 }
 
-                moved += speed * Time.deltaTime;
-
-                float aboveCentre = headHalf + moved;                // top of the picture, past the centre
-                float pixel = sy / HoldPixelsPerUnit;
+                // The body keeps scrolling up into the grey arrow, until the
+                // tail end arrives. The picture slides smoothly; only the part
+                // above the middle of the grey arrow (hidden under it anyway)
+                // is cut off, in whole picture pixels.
+                float moved = Mathf.Max(0f, travelled - pathLength);
+                float aboveCentre = headHalf + moved;           // top of the picture, above the middle
                 int cut = Mathf.Max(0, Mathf.CeilToInt(aboveCentre / pixel - 0.0001f));
                 rows = strip.h - cut;
 
@@ -1522,28 +1631,21 @@ public class OffbeatStagePlayer : MonoBehaviour
 
                 top = frontPoint + (Vector3)(dir * (aboveCentre - cut * pixel));
 
-                if (pinned == null)
-                {
-                    pinned = new GameObject("Hold Head");
-                    pinned.transform.localScale = new Vector3(sx, sy, 1f);
-                    pinned.transform.position = frontPoint;
-                    SpriteRenderer psr = pinned.AddComponent<SpriteRenderer>();
-                    psr.sprite = strip.HeadIcon();
-                    SetAttackMask(pinned, settings.visibleOutsideArena);
-                    psr.sortingOrder = -1;
-                    activeAttacks.Add(pinned);
-                }
+                // Keep the row of grey arrows on screen for as long as the hold lasts.
+                if (receptorRow != null)
+                    receptorRow.KeepVisibleFor(0.4f);
             }
 
             // How near the player is to the body (for the grade at the end).
             if (player != null)
             {
-                float tailLen = rows * (sy / HoldPixelsPerUnit);
+                float bodyLen = rows * pixel;
                 Vector2 rel = (Vector2)player.position - (Vector2)top;
-                float along = Vector2.Dot(rel, -dir);
+                float along = Vector2.Dot(rel, -dir);                 // down the body
                 float across = Mathf.Abs(rel.x * dir.y - rel.y * dir.x);
-                float alongGap = along < 0f ? -along : Mathf.Max(0f, along - tailLen);
+                float alongGap = along < 0f ? -along : Mathf.Max(0f, along - bodyLen);
                 float acrossGap = Mathf.Max(0f, across - bodyW * 0.5f);
+
                 closestHoldGap = Mathf.Min(closestHoldGap,
                     Mathf.Sqrt(alongGap * alongGap + acrossGap * acrossGap) - 0.15f);
             }
@@ -1561,10 +1663,10 @@ public class OffbeatStagePlayer : MonoBehaviour
             yield return null;
         }
 
-        finished = bar != null;
+        bool completed = bar != null;
 
-        // One grade, when the whole hold has gone through the grey arrow.
-        if (finished && closestHoldGap < float.MaxValue)
+        // One grade, when the whole hold has gone into the grey arrow.
+        if (completed && closestHoldGap < float.MaxValue)
         {
             OffbeatGrade g;
             if (closestHoldGap <= ddrPerfectGap) g = OffbeatGrade.Perfect;
@@ -1575,8 +1677,8 @@ public class OffbeatStagePlayer : MonoBehaviour
 
             OffbeatScore.Judge(g, frontPoint);
 
-            if (receptorRow != null && settings.ddrLaneNumber > 0)
-                receptorRow.Flash(settings.ddrLaneNumber - 1);
+            if (receptorRow != null && lane >= 0)
+                receptorRow.Flash(lane);
         }
 
         activeAttacks.Remove(bar);
@@ -1591,7 +1693,15 @@ public class OffbeatStagePlayer : MonoBehaviour
         }
     }
 
-    private const float HoldPixelsPerUnit = 24f;
+    // Which way a path is heading at a distance along it (at the very end:
+    // the way its last stretch was heading).
+    private Vector2 PathDirectionAt(List<Vector2> path, float distance, float length)
+    {
+        float d = Mathf.Min(distance, Mathf.Max(0f, length - 0.06f));
+        Vector2 v = GetDirectionAtDistance(path, d);
+
+        return v.sqrMagnitude > 0.0001f ? v : Vector2.up;
+    }
 
     // Which way the arrow faces (DDR lane arrows: 1 left, 2 down, 3 up, 4 right).
     private static OffbeatArrowFacing HoldFacingFor(OffbeatAttack s)
@@ -1641,6 +1751,40 @@ public class OffbeatStagePlayer : MonoBehaviour
         return rows;
     }
 
+    // One hold picture's pixels, read once (reading goes through the graphics
+    // card, which is slow enough to be seen as a hiccup if done per arrow).
+    private class HoldArt
+    {
+        public Color32[] rows;      // top row first
+        public int w, h;
+    }
+
+    private readonly Dictionary<string, HoldArt> holdArt =
+        new Dictionary<string, HoldArt>();
+
+    private HoldArt GetHoldArt(string name)
+    {
+        HoldArt art;
+
+        if (holdArt.TryGetValue(name, out art))
+            return art;
+
+        Sprite sprite = Resources.Load<Sprite>("Attacks/held_" + name);
+
+        if (sprite == null)
+        {
+            Debug.LogWarning("Offbeat: Resources/Attacks/held_" + name +
+                             " is missing, so there is no hold bar.");
+            holdArt[name] = null;
+            return null;
+        }
+
+        art = new HoldArt();
+        art.rows = ReadScreenRows(sprite.texture, out art.w, out art.h);
+        holdArt[name] = art;
+        return art;
+    }
+
     // One hold strip: the drawing with its repeating stretch repeated enough
     // times for the hold's length, as a texture. Crop(n) gives a sprite of
     // just the bottom n rows (the tail end), with its pivot at the top middle
@@ -1651,7 +1795,6 @@ public class OffbeatStagePlayer : MonoBehaviour
         public int w, h;
         public float pivotX;
         private readonly Dictionary<int, Sprite> crops = new Dictionary<int, Sprite>();
-
         private Sprite headIcon;
 
         // Just the arrow at the top of the picture (25 rows), centred on itself.
@@ -1684,22 +1827,31 @@ public class OffbeatStagePlayer : MonoBehaviour
     private readonly Dictionary<string, HoldStrip> holdStrips =
         new Dictionary<string, HoldStrip>();
 
-    // Where each drawing repeats: the first row of the repeating stretch, how
-    // many rows it is, and how many times it repeats in the drawing itself.
+    // Where each drawing repeats. `first` is the first row of one clean cycle
+    // of the pattern, `period` how many rows a cycle is, and `maxDrop` how many
+    // cycles can be left out (for a hold shorter than the drawing) without
+    // cutting into the arrow at the top or the tail arrow at the bottom.
+    //
+    // Up / Down: only one cycle (rows 25-29) is clean. Row 24 still has the
+    // tip of the top arrow in it and the second cycle runs into the tail
+    // arrow, so repeating those would put little nubs on the arrows in the
+    // middle. These two can't be shorter than the drawing (about 1.9 units).
+    // Left / Right: the whole stretch from row 24 to 54 repeats every 8 rows,
+    // so any two cycles can be left out.
     private static void HoldSlice(OffbeatArrowFacing f,
                                   out string name, out int first,
-                                  out int period, out int cycles)
+                                  out int period, out int maxDrop)
     {
         switch (f)
         {
             case OffbeatArrowFacing.Up:
-                name = "up"; first = 25; period = 5; cycles = 4; break;
+                name = "up"; first = 25; period = 5; maxDrop = 0; break;
             case OffbeatArrowFacing.Down:
-                name = "down"; first = 24; period = 5; cycles = 4; break;
+                name = "down"; first = 25; period = 5; maxDrop = 0; break;
             case OffbeatArrowFacing.Left:
-                name = "left"; first = 24; period = 8; cycles = 3; break;
+                name = "left"; first = 24; period = 8; maxDrop = 2; break;
             default:
-                name = "right"; first = 24; period = 8; cycles = 3; break;
+                name = "right"; first = 24; period = 8; maxDrop = 2; break;
         }
     }
 
@@ -1708,26 +1860,22 @@ public class OffbeatStagePlayer : MonoBehaviour
     private HoldStrip GetHoldStrip(OffbeatArrowFacing facing, float lengthUnits)
     {
         string name;
-        int first, period, cycles;
-        HoldSlice(facing, out name, out first, out period, out cycles);
+        int first, period, maxDrop;
+        HoldSlice(facing, out name, out first, out period, out maxDrop);
 
-        Sprite art = Resources.Load<Sprite>("Attacks/held_" + name);
+        HoldArt art = GetHoldArt(name);
 
         if (art == null)
-        {
-            Debug.LogWarning("Offbeat: Resources/Attacks/held_" + name +
-                             " is missing, so there is no hold bar.");
             return null;
-        }
 
-        int w, h0;
-        Color32[] src = ReadScreenRows(art.texture, out w, out h0);
+        int w = art.w;
+        int h0 = art.h;
 
         // The drawing's own length is h0; the wanted length is the arrow's
         // half height plus the hold length.
-        float wantedRows = lengthUnits * HoldPixelsPerUnit + 12.5f;
+        float wantedRows = lengthUnits * HoldPixelsPerUnit + HoldArrowPixels * 0.5f;
         int extra = Mathf.RoundToInt((wantedRows - h0) / period);
-        extra = Mathf.Clamp(extra, -(cycles - 1), 400);
+        extra = Mathf.Clamp(extra, -maxDrop, 400);
 
         string key = name + "/" + extra;
         HoldStrip cached;
@@ -1736,8 +1884,9 @@ public class OffbeatStagePlayer : MonoBehaviour
             return cached;
 
         // Rows of the final picture, top first: the drawing up to the end of
-        // its first repeating stretch, `extra` more copies of that stretch (or
-        // some stretches left out), then the rest of the drawing.
+        // its first clean cycle, `extra` more copies of that cycle (or some
+        // cycles left out), then the rest of the drawing. With extra = 0 this
+        // is exactly the drawing.
         List<int> order = new List<int>();
 
         for (int y = 0; y < first + period; y++)
@@ -1763,7 +1912,7 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
-                px[(h - 1 - y) * w + x] = src[order[y] * w + x];
+                px[(h - 1 - y) * w + x] = art.rows[order[y] * w + x];
 
         Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
         tex.filterMode = FilterMode.Point;
@@ -1775,9 +1924,25 @@ public class OffbeatStagePlayer : MonoBehaviour
         strip.tex = tex;
         strip.w = w;
         strip.h = h;
-        strip.pivotX = 12.5f;       // the middle of the 25 pixel arrow picture
+        strip.pivotX = HoldArrowPixels * 0.5f;     // the middle of the 25 pixel arrow picture
         holdStrips[key] = strip;
         return strip;
+    }
+
+    // Builds every hold strip a stage will need before it starts, so the first
+    // hold doesn't hiccup while its picture is being read.
+    private void PrepareHoldStrips(List<OffbeatAttack> attacks)
+    {
+        foreach (OffbeatAttack a in attacks)
+        {
+            if (a.attackType != OffbeatAttackType.Arrow ||
+                a.ddrLaneNumber <= 0 || a.ddrHoldLength <= 0f)
+                continue;
+
+            float sx, sy;
+            HoldScale(a, out sx, out sy);
+            GetHoldStrip(HoldFacingFor(a), a.ddrHoldLength / sy);
+        }
     }
 
     // DDR lane arrows: make sure the grey arrow row exists and stays on
@@ -2129,16 +2294,22 @@ public class OffbeatStagePlayer : MonoBehaviour
         {
             receptorRow.Flash(settings.ddrLaneNumber - 1);
 
-            // The closer the arrow passed to the player, the better.
-            OffbeatGrade arrowGrade;
+            // A hold arrow gets one grade, when the whole hold has gone
+            // through its grey arrow (RunHoldTail gives it); not one more
+            // when its arrow arrives.
+            if (settings.ddrHoldLength <= 0f)
+            {
+                // The closer the arrow passed to the player, the better.
+                OffbeatGrade arrowGrade;
 
-            if (closestGap <= ddrPerfectGap) arrowGrade = OffbeatGrade.Perfect;
-            else if (closestGap <= ddrExcellentGap) arrowGrade = OffbeatGrade.Excellent;
-            else if (closestGap <= ddrNiceGap) arrowGrade = OffbeatGrade.Nice;
-            else if (closestGap <= ddrGoodGap) arrowGrade = OffbeatGrade.Good;
-            else arrowGrade = OffbeatGrade.Bad;
+                if (closestGap <= ddrPerfectGap) arrowGrade = OffbeatGrade.Perfect;
+                else if (closestGap <= ddrExcellentGap) arrowGrade = OffbeatGrade.Excellent;
+                else if (closestGap <= ddrNiceGap) arrowGrade = OffbeatGrade.Nice;
+                else if (closestGap <= ddrGoodGap) arrowGrade = OffbeatGrade.Good;
+                else arrowGrade = OffbeatGrade.Bad;
 
-            OffbeatScore.Judge(arrowGrade, instance.transform.position);
+                OffbeatScore.Judge(arrowGrade, instance.transform.position);
+            }
         }
 
         if (instance != null)

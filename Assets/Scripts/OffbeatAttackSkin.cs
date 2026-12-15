@@ -84,6 +84,27 @@ public static class OffbeatAttackSkin
         }
     }
 
+    // The same picture a lane arrow is drawn with, for things that have to
+    // look exactly like it (the arrow of a hold that stays on its grey arrow).
+    public static Sprite ArrowSprite(OffbeatArrowFacing facing)
+    {
+        switch (facing)
+        {
+            case OffbeatArrowFacing.Up: return Get("arrow_up");
+            case OffbeatArrowFacing.Down: return Get("arrow_down");
+            case OffbeatArrowFacing.Left: return Get("arrow_left");
+            case OffbeatArrowFacing.Right: return Get("arrow_right");
+        }
+
+        return null;
+    }
+
+    // Puts a sprite on a renderer the way every attack does (own material).
+    public static void UseSprite(SpriteRenderer sr, Sprite sprite)
+    {
+        SetSprite(sr, sprite);
+    }
+
     // Draw order: arrows on top, then blocks, then orbs.
     public static void ApplySorting(GameObject instance)
     {
