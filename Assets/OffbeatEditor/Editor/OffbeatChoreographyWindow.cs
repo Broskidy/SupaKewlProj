@@ -915,6 +915,11 @@ public class OffbeatChoreographyWindow : EditorWindow
             selectedAttack.anyDirection =
                 EditorGUILayout.Toggle(
                     "Any Direction", selectedAttack.anyDirection);
+
+            selectedAttack.blockAngle =
+                EditorGUILayout.FloatField(
+                    "Tilt (degrees, anticlockwise)",
+                    selectedAttack.blockAngle);
         }
 
         if (selectedAttack.attackType ==

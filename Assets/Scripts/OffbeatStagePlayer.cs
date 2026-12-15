@@ -2126,6 +2126,7 @@ public class OffbeatStagePlayer : MonoBehaviour
             block.moves = false;
             block.playerHealth = GetPlayerHealth();
             block.anyDirection = settings.anyDirection;
+            block.SetTilt(settings.blockAngle);
 
             // With colours on, the block can only be cut by a player of the
             // block's colour (the same red/blue the picture uses).

@@ -34,7 +34,9 @@ only for development; Unity ignores this folder (it is outside `Assets`).
   just before they run out, a sliced block throws sparks along the cut in its own colour, a
   failed block goes grey and fades instead of vanishing, and the grades and strikes (perfect
   ride, missed first circle, leaving the ball, wrong side, nobody cutting it) are still right.
-  It ends with `FAILURES: 0`.
+  It also turns blocks to 11 different angles (`blockAngle`) and checks that a clean cut, a wrong
+  side, a clipped corner, an off-centre cut, backing out and the any-direction rule behave exactly
+  as they do on an upright block.  It ends with `FAILURES: 0`.
 
 * `check_receptor.py` checks that the grey arrow of the DDR row lies exactly under the lane
   arrows (nothing of it may show past the edge of an arrow sitting on it):
@@ -49,3 +51,12 @@ Set up once: `sudo apt-get install -y dotnet-sdk-8.0` (and `pip install pillow n
 What it can't do: show what anything looks like, or run Unity's rendering, physics or audio.
 The stand-ins only contain what the scripts use. If a script starts using a new Unity call,
 `check.sh` says it is missing, and it has to be added to `stubs/`.
+
+## The phase 1 stage (Stage 02 - Offbeat Theme)
+
+`tools/make_phase1_stage.py` builds the whole first phase (the first 2:20 of the song) as 24
+short patterns, each one kind of attack, each followed by a blackout and a new box.  Every pattern
+is proved fair before it is kept (see the top of that file).  Run it with `--write` to write the
+stage asset and point the scene at it, then read the written file back with
+`python3 -I tools/check_stage_file.py` (field names and ranges against `OffbeatStage.cs`, no
+pattern overlapping the next, nothing on screen before its arena has appeared).

@@ -21,6 +21,12 @@ public class DirectionalBlock : MonoBehaviour
              "come out of the opposite side.")]
     public BlockSide safeSide = BlockSide.Top;
 
+    [Header("Tilt")]
+    [Tooltip("Turns the whole block anticlockwise by this many degrees " +
+             "(any angle). The safe side, the cut and the picture all turn " +
+             "with it. 0 = upright.")]
+    public float tilt = 0f;
+
     [Header("Interaction")]
     public float interactionDuration = 3f;
     public int damage = 1;
@@ -185,10 +191,31 @@ public class DirectionalBlock : MonoBehaviour
 
     // ------------------------------------------------------- cut logic
 
-    // Player position relative to the block's centre, in world units.
+    // Turns the block (and everything about how it is cut) anticlockwise.
+    public void SetTilt(float degrees)
+    {
+        tilt = degrees;
+        transform.rotation = Quaternion.Euler(0f, 0f, degrees);
+    }
+
+    // Turns a vector anticlockwise by some degrees.
+    private static Vector2 Turn(Vector2 v, float degrees)
+    {
+        if (Mathf.Abs(degrees) < 0.0001f)
+            return v;
+
+        float r = degrees * Mathf.Deg2Rad;
+        float c = Mathf.Cos(r);
+        float s = Mathf.Sin(r);
+
+        return new Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
+    }
+
+    // Player position relative to the block's centre, in the block's own
+    // (untilted) directions, in world units.
     private Vector2 ToLocal(Vector3 worldPosition)
     {
-        return (Vector2)(worldPosition - transform.position);
+        return Turn((Vector2)(worldPosition - transform.position), -tilt);
     }
 
     private Vector2 HalfExtents()
@@ -515,16 +542,20 @@ public class DirectionalBlock : MonoBehaviour
             Vector2 d = cutPath[cutPath.Count - 1] - cutPath[0];
 
             if (d.sqrMagnitude > 0.0001f)
-                return d.normalized;
+                return Turn(d.normalized, tilt);
         }
+
+        Vector2 local;
 
         switch (safeSide)
         {
-            case BlockSide.Top: return Vector2.down;
-            case BlockSide.Bottom: return Vector2.up;
-            case BlockSide.Left: return Vector2.right;
-            default: return Vector2.left;
+            case BlockSide.Top: local = Vector2.down; break;
+            case BlockSide.Bottom: local = Vector2.up; break;
+            case BlockSide.Left: local = Vector2.right; break;
+            default: local = Vector2.left; break;
         }
+
+        return Turn(local, tilt);
     }
 
     // Sparks fly off sideways along the whole cut, in the block's colour with
@@ -536,7 +567,9 @@ public class DirectionalBlock : MonoBehaviour
         Vector2 across = new Vector2(-along.y, along.x);
 
         Vector2 h = HalfExtents();
-        float reach = Mathf.Abs(along.x) * h.x + Mathf.Abs(along.y) * h.y;
+        Vector2 alongLocal = Turn(along, -tilt);
+        float reach = Mathf.Abs(alongLocal.x) * h.x +
+                      Mathf.Abs(alongLocal.y) * h.y;
 
         Color body = split != null ? split.SparkColour : Color.white;
         bool clip = split == null || split.ClipsToArena;

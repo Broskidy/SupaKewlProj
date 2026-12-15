@@ -483,7 +483,15 @@ namespace UnityEngine
         public Quaternion rotation { get; set; }
         public Quaternion localRotation { get; set; }
         public Vector3 localScale { get; set; }
-        public Vector3 lossyScale { get; }
+        public Vector3 lossyScale
+        {
+            get
+            {
+                if (_parent == null) return localScale;
+                Vector3 a = _parent.lossyScale, b = localScale;
+                return new Vector3(a.x * b.x, a.y * b.y, a.z * b.z);
+            }
+        }
         public Vector3 eulerAngles { get; set; }
         public Vector3 localEulerAngles { get; set; }
         public Vector3 right { get; set; }

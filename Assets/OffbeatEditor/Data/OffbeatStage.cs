@@ -142,6 +142,11 @@ public class OffbeatAttack
              "no-direction block pictures.")]
     public bool anyDirection;
 
+    [Tooltip("Turns the whole block anticlockwise by this many degrees " +
+             "(any angle, not only the four sides). The safe side and the " +
+             "way the cut has to go turn with it. 0 = upright.")]
+    public float blockAngle;
+
     [Header("Circle")]
     public float circleRadius = 1f;
 

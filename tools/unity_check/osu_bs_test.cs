@@ -456,6 +456,142 @@ public static class OsuBsMain
         }
     }
 
+
+    // ------------------------------------------------------- tilted blocks
+    // A block turned any number of degrees must behave exactly like the upright one, with the
+    // player's whole route turned by the same angle.
+    static Vector2 Rot(Vector2 v, float deg)
+    {
+        float r = deg * (float)Math.PI / 180f, c = (float)Math.Cos(r), s = (float)Math.Sin(r);
+        return new Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
+    }
+
+    // walks the player along the route (points are in the block's own, upright axes) at speed units/s
+    static void Walk(Judged j, DirectionalBlock blk, float deg, Vector2[] route, float speed, int stopWhen)
+    {
+        Vector2 pos = Rot(route[0], deg);
+        j.player.transform.position = new Vector3(pos.x, pos.y, 0);
+        for (int f = 0; f < 20; f++) j.Frame(blk);                       // let it fade in
+        for (int leg = 1; leg < route.Length; leg++)
+        {
+            Vector2 a = route[leg - 1], b = route[leg];
+            float len = Vector2.Distance(a, b);
+            int steps = Math.Max(1, (int)(len / (speed * Dt)));
+            for (int k = 1; k <= steps; k++)
+            {
+                Vector2 q = Rot(Vector2.Lerp(a, b, (float)k / steps), deg);
+                j.player.transform.position = new Vector3(q.x, q.y, 0);
+                j.Frame(blk);
+                if (blk.destroyed) return;
+                if (stopWhen == 1 && (j.grades.Count > 0 || j.strikes > 0)) return;
+            }
+        }
+    }
+
+    static void TiltedBlocks()
+    {
+        Console.WriteLine("-- Beat Saber blocks turned to any angle behave like the upright ones --");
+        UnityEngine.Random.Seed(777);
+        float[] angles = { 0f, 15f, 30f, 45f, 67.5f, 90f, 135f, 180f, 222f, -30f, -100f };
+        foreach (float deg in angles)
+        {
+            // A) straight through the middle, from the safe side
+            {
+                Time.time = 0f;
+                var j = new Judged(Rot(new Vector2(0, 1.4f), deg));
+                var blk = MakeBlock(j, OffbeatBlockSide.Top, false, 4f);
+                blk.SetTilt(deg);
+                float z = blk.transform.rotation.eulerAngles.z; float dz = (z - deg) % 360f; if (dz < 0) dz += 360f; if (dz > 180f) dz = 360f - dz;
+                Check(dz < 0.01f, "tilt " + deg + ": the block's picture is turned by the same angle (z " + z + ")");
+                Walk(j, blk, deg, new[] { new Vector2(0, 1.4f), new Vector2(0, -1.4f) }, 3f, 1);
+                Check(j.grades.Count == 1 && j.grades[0] != OffbeatGrade.Miss && j.strikes == 0, "tilt " + deg + ": a clean cut scores, got " + string.Join(",", j.grades) + " strikes " + j.strikes);
+                // the sparks fly off along the cut, which is turned too
+                float cx = 0, cy = 0; int n = 0; float minD = 9, maxD = -9;
+                Vector2 axis = Rot(new Vector2(0, 1), deg);
+                foreach (var g in GameObject.all)
+                {
+                    if (g == null || g.destroyed || g.name != "Spark Bit") continue;
+                    var p = g.transform.position; float along = p.x * axis.x + p.y * axis.y; float across = -p.x * axis.y + p.y * axis.x;
+                    minD = Math.Min(minD, along); maxD = Math.Max(maxD, along); cx += Math.Abs(across); n++;
+                }
+                Check(n >= 12, "tilt " + deg + ": the slice throws sparks, got " + n);
+                if (n > 0) Check(maxD - minD > 0.8f && cx / n < 0.45f * (maxD - minD), "tilt " + deg + ": sparks start along the turned cut (spread along " + (maxD - minD) + ", mean across " + (cx / n) + ")");
+                for (int f = 0; f < 120 && !blk.destroyed; f++) j.Frame(blk);
+                j.Done();
+            }
+            // B) in through the wrong side (the block's own left side)
+            {
+                Time.time = 0f;
+                var j = new Judged(Rot(new Vector2(-1.6f, 0), deg));
+                var blk = MakeBlock(j, OffbeatBlockSide.Top, false, 4f);
+                blk.SetTilt(deg);
+                Walk(j, blk, deg, new[] { new Vector2(-1.6f, 0), new Vector2(1.6f, 0) }, 3f, 1);
+                Check(j.strikes == 1 && j.grades.Count == 1 && j.grades[0] == OffbeatGrade.Miss, "tilt " + deg + ": the wrong side strikes, got strikes " + j.strikes + " grades " + string.Join(",", j.grades));
+                for (int f = 0; f < 120 && !blk.destroyed; f++) j.Frame(blk);
+                j.Done();
+            }
+            // C) through the safe side but too far off to the side (clips the corner)
+            {
+                Time.time = 0f;
+                var j = new Judged(Rot(new Vector2(0.7f, 1.4f), deg));
+                var blk = MakeBlock(j, OffbeatBlockSide.Top, false, 4f);
+                blk.SetTilt(deg);
+                float hw = Math.Abs(blk.transform.localScale.x) * 0.5f;
+                float pr = (float)typeof(DirectionalBlock).GetField("playerRadius", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(blk);
+                float lat = hw - pr + 0.12f;                           // just outside the corridor the body fits in
+                Walk(j, blk, deg, new[] { new Vector2(lat, hw + 0.65f), new Vector2(lat, -hw - 0.65f) }, 3f, 1);
+                Check(j.strikes == 1, "tilt " + deg + ": clipping the corner strikes, got " + j.strikes + " (half width " + hw + ", player radius " + pr + ", off by " + lat + ")");
+                for (int f = 0; f < 120 && !blk.destroyed; f++) j.Frame(blk);
+                j.Done();
+            }
+            // D) off to the side but inside the corridor still scores
+            {
+                Time.time = 0f;
+                var j = new Judged(Rot(new Vector2(-0.5f, 1.4f), deg));
+                var blk = MakeBlock(j, OffbeatBlockSide.Top, false, 4f);
+                blk.SetTilt(deg);
+                Walk(j, blk, deg, new[] { new Vector2(-0.5f, 1.4f), new Vector2(-0.5f, -1.4f) }, 3f, 1);
+                Check(j.strikes == 0 && j.grades.Count == 1 && j.grades[0] != OffbeatGrade.Miss, "tilt " + deg + ": a cut 0.5 off centre still counts, got " + string.Join(",", j.grades) + " strikes " + j.strikes);
+                for (int f = 0; f < 120 && !blk.destroyed; f++) j.Frame(blk);
+                j.Done();
+            }
+            // E) going in and backing out
+            {
+                Time.time = 0f;
+                var j = new Judged(Rot(new Vector2(0, 1.4f), deg));
+                var blk = MakeBlock(j, OffbeatBlockSide.Top, false, 4f);
+                blk.SetTilt(deg);
+                Walk(j, blk, deg, new[] { new Vector2(0, 1.4f), new Vector2(0, 0.1f), new Vector2(0, 1.4f) }, 3f, 1);
+                Check(j.strikes == 1, "tilt " + deg + ": backing out strikes, got " + j.strikes);
+                for (int f = 0; f < 120 && !blk.destroyed; f++) j.Frame(blk);
+                j.Done();
+            }
+            // F) a block whose safe side is the LEFT, cut left to right (the safe side turns with the tilt)
+            {
+                Time.time = 0f;
+                var j = new Judged(Rot(new Vector2(-1.4f, 0), deg));
+                var blk = MakeBlock(j, OffbeatBlockSide.Left, false, 4f);
+                blk.SetTilt(deg);
+                Walk(j, blk, deg, new[] { new Vector2(-1.4f, 0), new Vector2(1.4f, 0) }, 3f, 1);
+                Check(j.strikes == 0 && j.grades.Count == 1 && j.grades[0] != OffbeatGrade.Miss, "tilt " + deg + ": a left-side block is cut left to right in its own axes, got " + string.Join(",", j.grades) + " strikes " + j.strikes);
+                for (int f = 0; f < 120 && !blk.destroyed; f++) j.Frame(blk);
+                j.Done();
+            }
+            // G) any-direction block cut across
+            {
+                Time.time = 0f;
+                var j = new Judged(Rot(new Vector2(-1.4f, 0), deg));
+                var blk = MakeBlock(j, OffbeatBlockSide.Top, true, 4f, OffbeatAttackColor.Red);
+                blk.SetTilt(deg);
+                Walk(j, blk, deg, new[] { new Vector2(-1.4f, 0), new Vector2(1.4f, 0) }, 3f, 1);
+                Check(j.strikes == 0 && j.grades.Count == 1 && j.grades[0] != OffbeatGrade.Miss, "tilt " + deg + ": an any-direction block is cut across, got " + string.Join(",", j.grades) + " strikes " + j.strikes);
+                for (int f = 0; f < 120 && !blk.destroyed; f++) j.Frame(blk);
+                j.Done();
+            }
+        }
+        Console.WriteLine("   {0} angles x 7 situations done", angles.Length);
+    }
+
     public static int Main(string[] args)
     {
         InstallResources();
@@ -465,6 +601,7 @@ public static class OsuBsMain
             Orbs();
             Sliders();
             Blocks();
+            TiltedBlocks();
         }
         catch (Exception e) { failures++; Console.WriteLine("   EXCEPTION: " + e); }
         if (Scheduler.exceptions > 0) { failures += Scheduler.exceptions; Console.WriteLine("   a coroutine threw"); }
