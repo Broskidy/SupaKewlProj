@@ -63,7 +63,7 @@ t = 1.0
 #   'ddr_piano' - the DDR section (with hold arrows) then the Piano Tiles section (with long tiles)
 #   'gd'        - the long spaceship demo
 #   'all'       - blocks + orbs, sliders, DDR, piano, then the Geometry Dash section
-DEMO = 'ddr_piano'
+DEMO = 'all'
 
 if DEMO in ('all', 'ddr_piano', 'piano'):
     if DEMO == 'all':
@@ -73,7 +73,6 @@ if DEMO in ('all', 'ddr_piano', 'piano'):
         BLOCKS = [('Block, cut from the top', 0, -3.0, 1.0, 2, 0),
                   ('Block, cut from the left', 2, 3.0, -1.0, 3, 0),
                   ('Block, cut from the bottom', 1, 0.0, 1.5, 2, 0),
-                  ('Block, cut from the right', 3, -3.0, -1.5, 3, 0),
                   ('Any-direction block A', 0, -2.5, 0.0, 2, 1),
                   ('Any-direction block B', 0, 3.0, 1.0, 3, 1)]
         for i, (name, side, x, y, col, anyd) in enumerate(BLOCKS):
@@ -87,7 +86,7 @@ if DEMO in ('all', 'ddr_piano', 'piano'):
 
         # ------------------------------------------------------------------- 2. sliders
         sl = load('Stage 07 - Slider Test')
-        keep = [a for a in sl['attacks'] if a['startTime'] < 17.0]
+        keep = [a for a in sl['attacks'] if a['startTime'] < 11.0]
         delta = t - 2.0
         for a in keep:
             attacks.append(shifted(a, delta, 'Demo: '))
@@ -180,20 +179,21 @@ if DEMO in ('all', 'gd'):
     gate(x, 2, 2); x += 2.0
     spikes(x, 6); x += 2.4
     gate(x, 3, 2); x += 2.2
-    # 4. a long tunnel
-    gate(x, 2, 2, w=14); x += 3.4
-    gate(x, 1, 3, w=10); x += 3.0
-    # 5. slalom
-    for f, c in [(1, 4), (4, 1), (1, 4), (4, 1), (2, 3), (3, 2)]:
-        gate(x, f, c); x += 1.6
-    x += 0.8
-    # 6. columns: a pillar from the floor, then one from the ceiling
-    for i in range(5):
-        g.add('Block', 0, tiles_w=2, tiles_h=3, at=SP + x)
-        x += 1.2
-        g.add('Block', 0, tiles_w=2, tiles_h=3, ceiling=True, at=SP + x)
-        x += 1.2
-    x += 0.6
+    if DEMO == 'gd':
+        # 4. a long tunnel
+        gate(x, 2, 2, w=14); x += 3.4
+        gate(x, 1, 3, w=10); x += 3.0
+        # 5. slalom
+        for f, c in [(1, 4), (4, 1), (1, 4), (4, 1), (2, 3), (3, 2)]:
+            gate(x, f, c); x += 1.6
+        x += 0.8
+        # 6. columns: a pillar from the floor, then one from the ceiling
+        for i in range(5):
+            g.add('Block', 0, tiles_w=2, tiles_h=3, at=SP + x)
+            x += 1.2
+            g.add('Block', 0, tiles_w=2, tiles_h=3, ceiling=True, at=SP + x)
+            x += 1.2
+        x += 0.6
     # 7. tight finale: small gaps and spike rows
     for f, c in [(2, 3), (3, 2), (1, 4), (2, 3), (4, 1)]:
         gate(x, f, c); x += 1.8
@@ -220,7 +220,7 @@ attacks.sort(key=lambda a: a['startTime'])
 changes.sort(key=lambda c: c['time'])
 
 print('sections: %d attacks, %d arena changes, %.1f s long' % (len(attacks), len(changes), length))
-assert length < m.SONG_END, 'longer than the song'
+assert length < m.SONG_END, 'longer than the song (%.1f > %.1f)' % (length, m.SONG_END)
 
 if '--write' in sys.argv:
     base = load('Stage 03 - DDR Test')
