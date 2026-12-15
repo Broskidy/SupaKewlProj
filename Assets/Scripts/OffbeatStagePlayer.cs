@@ -1453,6 +1453,15 @@ public class OffbeatStagePlayer : MonoBehaviour
         if (settings.attackType == OffbeatAttackType.Arrow &&
             settings.ddrLaneNumber > 0 && settings.ddrHoldLength > 0f)
         {
+            // The old arrow script removes its arrow the moment the player
+            // touches it (PrepareAttack only switches it off, but Unity still
+            // sends it the touch). A hold arrow must stay: the hold carries
+            // on, and the player just takes the strike.
+            ArrowHazard touchRemoval = instance.GetComponent<ArrowHazard>();
+
+            if (touchRemoval != null)
+                Destroy(touchRemoval);
+
             StartCoroutine(RunHoldTail(instance, settings));
         }
 
@@ -1561,6 +1570,8 @@ public class OffbeatStagePlayer : MonoBehaviour
         Vector3 frontPoint = origin;
         GameObject pinned = null;                  // the arrow staying on the grey arrow
         float closestHoldGap = float.MaxValue;     // for the one grade at the end
+        bool finished = false;                     // the whole hold went through
+        bool touched = false;                      // the player was touching the hold
 
         while (bar != null)
         {
@@ -1627,7 +1638,10 @@ public class OffbeatStagePlayer : MonoBehaviour
                 rows = strip.h - cut;
 
                 if (rows <= 0)
+                {
+                    finished = true;
                     break;
+                }
 
                 top = frontPoint + (Vector3)(dir * (aboveCentre - cut * pixel));
 
@@ -1648,6 +1662,20 @@ public class OffbeatStagePlayer : MonoBehaviour
 
                 closestHoldGap = Mathf.Min(closestHoldGap,
                     Mathf.Sqrt(alongGap * alongGap + acrossGap * acrossGap) - 0.15f);
+
+                // Touching it (the body's hurt box is a little narrower than
+                // its picture, and the arrow on its way up has its own):
+                // the player takes the strike, and the hold gets no grade.
+                float hitAcross = Mathf.Max(0f, across - bodyW * 0.425f);
+                float bodyHit = Mathf.Sqrt(alongGap * alongGap + hitAcross * hitAcross) - 0.15f;
+
+                if (bodyHit <= 0f)
+                    touched = true;
+
+                if (!arrived &&
+                    Vector2.Distance(player.position, frontPoint) -
+                    arrowHitboxSize * 0.5f - 0.15f <= 0f)
+                    touched = true;
             }
 
             sr.sprite = strip.Crop(rows);
@@ -1663,10 +1691,10 @@ public class OffbeatStagePlayer : MonoBehaviour
             yield return null;
         }
 
-        bool completed = bar != null;
-
-        // One grade, when the whole hold has gone into the grey arrow.
-        if (completed && closestHoldGap < float.MaxValue)
+        // One grade and one flash, when the whole hold has gone into the grey
+        // arrow. Not if everything was cleared before that, and not if the
+        // player was touching it (an arrow that hurts you gets no grade).
+        if (finished && !touched && closestHoldGap < float.MaxValue)
         {
             OffbeatGrade g;
             if (closestHoldGap <= ddrPerfectGap) g = OffbeatGrade.Perfect;
@@ -1808,6 +1836,12 @@ public class OffbeatStagePlayer : MonoBehaviour
             return headIcon;
         }
 
+        public void Warm()
+        {
+            for (int r = h; r >= 1; r--)
+                Crop(r);
+        }
+
         public Sprite Crop(int rows)
         {
             Sprite s;
@@ -1941,7 +1975,12 @@ public class OffbeatStagePlayer : MonoBehaviour
 
             float sx, sy;
             HoldScale(a, out sx, out sy);
-            GetHoldStrip(HoldFacingFor(a), a.ddrHoldLength / sy);
+            HoldStrip strip = GetHoldStrip(HoldFacingFor(a), a.ddrHoldLength / sy);
+
+            // Every length the body will be cut to while it slides into its
+            // grey arrow, made now rather than one new picture per frame.
+            if (strip != null)
+                strip.Warm();
         }
     }
 
@@ -2292,13 +2331,15 @@ public class OffbeatStagePlayer : MonoBehaviour
             settings.ddrLaneNumber > 0 &&
             receptorRow != null)
         {
-            receptorRow.Flash(settings.ddrLaneNumber - 1);
-
-            // A hold arrow gets one grade, when the whole hold has gone
-            // through its grey arrow (RunHoldTail gives it); not one more
-            // when its arrow arrives.
+            // A hold arrow neither flashes nor gets a grade when it arrives:
+            // it stays on its grey arrow, and the flash and the one grade
+            // come when the whole hold has gone through (RunHoldTail). (A
+            // flash now would swell the grey arrow behind the staying arrow
+            // and show as a ragged outline around it.)
             if (settings.ddrHoldLength <= 0f)
             {
+                receptorRow.Flash(settings.ddrLaneNumber - 1);
+
                 // The closer the arrow passed to the player, the better.
                 OffbeatGrade arrowGrade;
 

@@ -22,6 +22,12 @@ public class PlayerMovement : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+
+        // The player moves in physics steps (50 a second) but the screen is
+        // drawn 60 or more times a second. Without this the pixel stands
+        // still for one frame in every six and then jumps, which looks like
+        // a stutter. Interpolation draws it smoothly between the steps.
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
     }
 
     void Update()

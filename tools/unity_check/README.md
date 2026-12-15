@@ -9,6 +9,8 @@ only for development; Unity ignores this folder (it is outside `Assets`).
   (`RunPianoTile`) code frame by frame at 30 / 60 / 144 fps and with uneven frame times, then
   checks: the held part stays locked to its arrow, moves evenly into the grey arrow, one grade,
   nothing left behind, the yellow on a long tile fades in/out cleanly, and nothing throws.
+  It also replays what recordings of the game showed (an arrow touched by the player, the flash
+  showing in the very frame the arrow goes, the grey arrow not swelling around a landed arrow).
 
 * `check_strips.py` compares the held-arrow strips the game builds with your drawings
   (nothing may appear that isn't in the drawing; top and tail arrows intact):

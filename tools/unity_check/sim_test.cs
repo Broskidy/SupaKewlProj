@@ -51,6 +51,7 @@ public static class SimMain
         public bool pinnedAlive; public float pinnedY;
         public int sprites;           // how many head-like arrows are visible (real head + pinned)
         public bool held;
+        public float laneScale, flashA;   // the grey arrow's lane (swell) and how visible its coloured flash is
     }
 
     public static int failures = 0;
@@ -63,13 +64,14 @@ public static class SimMain
 
     // order: true = tail coroutine started AFTER the arrow's (sees where the arrow has just moved to)
     static void Scenario(string label, OffbeatArrowFacing facing, int lane, float holdLen, Func<int, float> dtOf,
-                         bool tailAfterArrow, float playerY, float playerX)
+                         bool tailAfterArrow, float playerY, float playerX,
+                         Action<int, GameObject> hook = null, int expectGrades = 1, float playerDx = 0.9f, bool strict = true)
     {
         var sp = new OffbeatStagePlayer();
         sp.player = new GameObject("Player").transform;
-        sp.player.position = new Vector3(playerX, playerY, 0);
-        var rrGO = new GameObject("Receptors");
-        var rr = rrGO.AddComponent<OffbeatReceptorRow>();
+        sp.player.position = new Vector3(playerX + playerDx, playerY, 0);
+        var rr = OffbeatReceptorRow.Create(1.45f, 1.4f, 0.75f);     // the real grey arrow row (built from the real picture)
+        rr.Place(new Vector2(-3, -3.5f), new Vector2(3, 5.5f));
         SetF(sp, "receptorRow", rr);
         SetF(sp, "arenaMin", new Vector2(-3, -3.5f));
         SetF(sp, "arenaMax", new Vector2(3, 5.5f));
@@ -104,6 +106,9 @@ public static class SimMain
 
         var mTail = typeof(OffbeatStagePlayer).GetMethod("RunHoldTail", BindingFlags.NonPublic | BindingFlags.Instance);
         var mAtk = typeof(OffbeatStagePlayer).GetMethod("RunAttack", BindingFlags.NonPublic | BindingFlags.Instance);
+        var rrUpdate = typeof(OffbeatReceptorRow).GetMethod("Update", BindingFlags.NonPublic | BindingFlags.Instance);
+        var laneTf = (Transform[])GetF(rr, "lanes");
+        var colourSr = (SpriteRenderer[])GetF(rr, "colour");
         var tail = (IEnumerator)mTail.Invoke(sp, new object[] { head, s });
         var atk = (IEnumerator)mAtk.Invoke(sp, new object[] { head, s });
 
@@ -122,6 +127,8 @@ public static class SimMain
         {
             float dt = dtOf(fn);
             Time.deltaTime = dt; Time.time += dt; Time.frameCount = fn;
+            rrUpdate.Invoke(rr, null);                 // Unity runs every Update before the coroutines resume
+            if (hook != null) hook(fn, head);
             for (int i = 0; i < 2; i++)
             {
                 if (done[i]) continue;
@@ -145,6 +152,8 @@ public static class SimMain
             if (pinned != null) f.pinnedY = pinned.transform.position.y;
             f.sprites = (f.headAlive ? 1 : 0) + (f.pinnedAlive ? 1 : 0);
             f.held = (float)GetF(rr, "visibleUntil") > Time.time;
+            f.laneScale = laneTf[lane].localScale.x;
+            f.flashA = colourSr[lane] != null ? colourSr[lane].color.a : 0f;
             if (stripTex == null && bar != null) stripTex = bar.GetComponent<SpriteRenderer>().sprite.texture;
             frames.Add(f);
             fn++;
@@ -196,7 +205,7 @@ public static class SimMain
             }
         }
         Console.WriteLine("   strip head icon vs real arrow: max misalignment " + (maxMis / natPx).ToString("0.00") + " art px (" + maxMis.ToString("0.000") + " u) at frame " + mf);
-        Check(maxMis < 0.5f * natPx, "strip is not locked to the arrow (misaligned by " + (maxMis / natPx).ToString("0.00") + " art px)");
+        if (strict) Check(maxMis < 0.5f * natPx, "strip is not locked to the arrow (misaligned by " + (maxMis / natPx).ToString("0.00") + " art px)");
 
         // (b) continuity of the tail end (bottom of strip) over the whole life
         float prevTail = float.NaN; float maxJump = 0; int jf = -1;
@@ -216,7 +225,7 @@ public static class SimMain
             prevTail = tailY;
         }
         Console.WriteLine("   tail end speed error (vs 7.5*dt): worst " + (worstSmooth / natPx).ToString("0.000") + " art px at frame " + sf);
-        Check(worstSmooth < 0.02f * natPx * 25, "tail end moves unevenly (" + (worstSmooth / natPx).ToString("0.000") + " art px off at frame " + sf + ")");
+        if (strict) Check(worstSmooth < 0.02f * natPx * 25, "tail end moves unevenly (" + (worstSmooth / natPx).ToString("0.000") + " art px off at frame " + sf + ")");
 
         // (c) no frame without an arrow where the arrow should be (landing flicker)
         int holes = 0;
@@ -225,7 +234,7 @@ public static class SimMain
             var q = frames[i];
             if (q.barAlive && q.sprites == 0) { holes++; Console.WriteLine("   hole: frame " + i + " has a strip but no arrow on screen (frame " + i + ")"); }
         }
-        Check(holes == 0, holes + " frame(s) where the arrow vanishes");
+        if (strict) Check(holes == 0, holes + " frame(s) where the arrow vanishes");
 
         // (d) double arrows (both real head and pinned visible) - harmless but report
         int doubles = frames.FindAll(q => q.sprites == 2).Count;
@@ -235,13 +244,36 @@ public static class SimMain
         float maxAbove = -99;
         foreach (var q in frames) if (q.pinnedAlive && q.barAlive) maxAbove = Mathf.Max(maxAbove, q.barTop - pathEnd);
         Console.WriteLine("   highest point of the strip above the grey arrow centre: " + (maxAbove / natPx).ToString("0.00") + " art px (must be <= 0.00 once pinned)");
-        Check(firstPinned < 0 || maxAbove <= 1e-4f + 12.5f * natPx * 0, "strip pokes above the grey arrow's centre by " + maxAbove);
+        if (strict) Check(firstPinned < 0 || maxAbove <= 1e-4f + 12.5f * natPx * 0, "strip pokes above the grey arrow's centre by " + maxAbove);
 
         // (f) hold lit state, grades
         int heldFrames = frames.FindAll(q => q.held).Count;
         Console.WriteLine("   row of grey arrows kept on screen for " + heldFrames + " frames; grades given: " + grades.Count + (grades.Count > 0 ? " (" + grades[0].g + ")" : ""));
-        Check(grades.Count == 1, "expected exactly one grade, got " + grades.Count);
+        Check(grades.Count == expectGrades, "expected " + expectGrades + " grade(s), got " + grades.Count);
         Check(!frames[frames.Count - 1].barAlive && !frames[frames.Count - 1].pinnedAlive, "strip/pinned arrow left behind");
+
+        // (h) the grey arrow must not swell while the arrow just sits on it (that showed as a ragged
+        //     outline around the arrow), and (i) when the hold ends the flash must be on screen in the very
+        //     frame the arrow goes (a bare grey arrow for one frame looked like a flicker)
+        int lastPinned = frames.FindLastIndex(q => q.pinnedAlive);
+        int endFrame = lastPinned >= 0 ? lastPinned + 1 : -1;
+        float maxSwell = 0; int swf = -1;
+        for (int i = 0; i < frames.Count && (endFrame < 0 || i < endFrame); i++)
+            if (frames[i].laneScale - 1f > maxSwell) { maxSwell = frames[i].laneScale - 1f; swf = i; }
+        Console.WriteLine("   grey arrow swell before the hold ends: " + maxSwell.ToString("0.000") + (swf >= 0 ? " (frame " + swf + ")" : ""));
+        Check(maxSwell < 0.0005f, "the grey arrow swells before the hold has ended (frame " + swf + ")");
+
+        bool anyFlash = frames.Exists(q => q.flashA > 0.01f);
+        if (expectGrades == 1)
+        {
+            Check(endFrame >= 0 && endFrame < frames.Count && frames[endFrame].flashA > 0.99f,
+                  "no flash in the frame the arrow goes (flash alpha " + (endFrame >= 0 && endFrame < frames.Count ? frames[endFrame].flashA.ToString("0.00") : "n/a") + ")");
+            Console.WriteLine("   flash in the frame the arrow goes: " + (endFrame >= 0 && endFrame < frames.Count ? frames[endFrame].flashA.ToString("0.00") : "n/a"));
+        }
+        else
+        {
+            Check(!anyFlash, "a hold that gave no grade still flashed");
+        }
 
         // (g) duration of the pinned phase vs expected
         float pinnedTime = 0; foreach (var q in frames) if (q.pinnedAlive) pinnedTime += q.dt;
@@ -402,6 +434,109 @@ public static class SimMain
             }
     }
 
+
+    // ------------------------------------------------------- video findings
+    // What the 2026-12-15 03:27 recording showed: the hold arrow ending on the spot with a PERFECT when
+    // the player touched its arrow, a bare grey arrow for one frame between the arrow and its flash, and
+    // the grey arrow swelling around a landed arrow.
+    static void NormalArrowFlash()
+    {
+        var sp = new OffbeatStagePlayer();
+        sp.player = new GameObject("Player").transform;
+        sp.player.position = new Vector3(3f, 0f, 0f);
+        var rr = OffbeatReceptorRow.Create(1.45f, 1.4f, 0.75f);
+        rr.Place(new Vector2(-3, -3.5f), new Vector2(3, 5.5f));
+        SetF(sp, "receptorRow", rr);
+        SetF(sp, "arenaMin", new Vector2(-3, -3.5f));
+        SetF(sp, "arenaMax", new Vector2(3, 5.5f));
+        var st = new OffbeatAttack();
+        st.attackType = OffbeatAttackType.Arrow; st.size = new Vector2(1.4f, 1.4f);
+        st.straightPath = new List<Vector2> { new Vector2(0.725f, -3.7f), new Vector2(0.725f, 4.65f) };
+        st.movementType = OffbeatMovementType.Straight; st.movementSpeed = 7.5f;
+        st.ddrLaneNumber = 3; st.ddrHoldLength = 0f; st.arrowFacing = OffbeatArrowFacing.Up;
+        var head = new GameObject("Arrow"); head.transform.position = new Vector3(0.725f, -3.7f, 0);
+        var active = (List<GameObject>)GetF(sp, "activeAttacks"); active.Add(head);
+        grades.Clear();
+        Action<OffbeatGrade, Vector2, int> onJ = (g, p, pts) => grades.Add((g, p));
+        OffbeatScore.OnJudge += onJ;
+        var upd = typeof(OffbeatReceptorRow).GetMethod("Update", BindingFlags.NonPublic | BindingFlags.Instance);
+        var colourSr = (SpriteRenderer[])GetF(rr, "colour");
+        var co = (IEnumerator)typeof(OffbeatStagePlayer).GetMethod("RunAttack", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(sp, new object[] { head, st });
+        rr.KeepVisibleFor(20f);        // PrepareReceptors does this when the first lane arrow is spawned
+        Time.time = 0; int goneAt = -1; float flashThatFrame = -1;
+        for (int n = 0; n < 600; n++)
+        {
+            Time.deltaTime = 1f / 60f; Time.time += Time.deltaTime; Time.frameCount = n;
+            upd.Invoke(rr, null);
+            bool ok = co.MoveNext();
+            UnityEngine.Object.FlushDestroyed();
+            if (head == null && goneAt < 0) { goneAt = n; flashThatFrame = colourSr[2].color.a; }
+            if (!ok) break;
+        }
+        OffbeatScore.OnJudge -= onJ;
+        Console.WriteLine("== normal arrow: gone at frame " + goneAt + ", flash alpha in that frame " + flashThatFrame.ToString("0.00") + ", grades " + grades.Count);
+        Check(goneAt > 0 && flashThatFrame > 0.99f, "normal arrow: bare grey arrow in the frame the arrow goes");
+        Check(grades.Count == 1, "normal arrow: expected one grade");
+    }
+
+    static void HoldEdgeCases()
+    {
+        Func<int, float> d60 = i => 1f / 60f;
+        float lx = 0.725f;   // lane 2 (up)
+        Console.WriteLine("################ cases from the video ################");
+
+        // 1. the arrow was removed on the way up (cleared) -> no grade, no flash, nothing left behind
+        Scenario("cleared on the way up", OffbeatArrowFacing.Up, 2, 4.5f, d60, true, 3f, lx,
+                 hook: (fn, h) => { if (fn == 25 && h != null) UnityEngine.Object.Destroy(h); },
+                 expectGrades: 0, strict: false);
+
+        // 2. the player sits in the lane and is touched by the arrow on its way up
+        Scenario("touched by the arrow going up", OffbeatArrowFacing.Up, 2, 4.5f, d60, true, -1f, lx, expectGrades: 0, playerDx: 0f);
+
+        // 3. the player sits in the lane near the grey arrow while the body slides in
+        Scenario("touched by the body at the top", OffbeatArrowFacing.Left, 0, 6f, d60, true, 3.5f, -2.175f, expectGrades: 0, playerDx: 0f);
+
+        // 4. a close pass (not touching) is still graded, and well
+        Scenario("close pass", OffbeatArrowFacing.Left, 0, 6f, d60, true, 3.5f, -2.175f, expectGrades: 1, playerDx: 0.9f);
+        Check(grades.Count == 1 && grades[0].g == OffbeatGrade.Perfect, "a close pass should be Perfect, got " + (grades.Count > 0 ? grades[0].g.ToString() : "nothing"));
+
+        // 5. a normal arrow
+        NormalArrowFlash();
+
+        // 6. the cut pictures are all made when the stage starts
+        {
+            var sp = new OffbeatStagePlayer();
+            var list = new List<OffbeatAttack>();
+            foreach (var fc in new[] { OffbeatArrowFacing.Up, OffbeatArrowFacing.Left })
+            {
+                var a = new OffbeatAttack(); a.attackType = OffbeatAttackType.Arrow; a.size = new Vector2(1.4f, 1.4f);
+                a.ddrLaneNumber = 2; a.ddrHoldLength = 9f; a.arrowFacing = fc; list.Add(a);
+            }
+            typeof(OffbeatStagePlayer).GetMethod("PrepareHoldStrips", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(sp, new object[] { list });
+            var strips = (System.Collections.IDictionary)GetF(sp, "holdStrips");
+            int bad = 0, total = 0;
+            foreach (System.Collections.DictionaryEntry de in strips)
+            {
+                int h = (int)de.Value.GetType().GetField("h").GetValue(de.Value);
+                var crops = (System.Collections.IDictionary)GetF(de.Value, "crops");
+                total++;
+                if (crops.Count != h) bad++;
+            }
+            Console.WriteLine("== cut pictures made at stage start: " + total + " strips, " + bad + " incomplete");
+            Check(total == 2 && bad == 0, "the cut pictures are not all made at the start");
+        }
+
+        // 7. the player is drawn smoothly between physics steps
+        {
+            var go = new GameObject("Player");
+            var rb = go.AddComponent<Rigidbody2D>();
+            var pm = go.AddComponent<PlayerMovement>();
+            typeof(PlayerMovement).GetMethod("Awake", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(pm, null);
+            Console.WriteLine("== player rigidbody interpolation: " + rb.interpolation);
+            Check(rb.interpolation == RigidbodyInterpolation2D.Interpolate, "player movement isn't interpolated");
+        }
+    }
+
     public static void Main(string[] args)
     {
         InstallResources();
@@ -447,6 +582,7 @@ public static class SimMain
         PianoScenario("let go early", 3, "release", -1.0f, 2.4f);
         PianoScenario("tap only (single tile)", 0, "single", -1.0f, 2.4f);
         PianoScenario("never tapped (long)", 3, "miss", -1.0f, 2.4f);
+        HoldEdgeCases();
         Console.WriteLine("\nFAILURES: " + failures);
     }
 }

@@ -171,6 +171,12 @@ public class OffbeatReceptorRow : MonoBehaviour
 
         pop[lane] = 1f;
         KeepVisibleFor(1.2f);
+
+        // Show the flash in THIS frame. The arrow that caused it is removed
+        // in this same frame, but Update (which normally draws the flash)
+        // has already run for it, so without this the grey arrow would show
+        // bare for one frame and only then light up.
+        Apply(lane);
     }
 
     public void HideNow()
