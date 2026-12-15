@@ -684,6 +684,26 @@ public static class SimMain
             Check(total == 2 && bad == 0, "the cut pictures are not all made at the start");
         }
 
+        // 8. the grey arrow is moved so its outline lies under the outline of the arrow that lands on it
+        //    (check_receptor.py checks the nudges against the pictures; here: they are really applied)
+        {
+            var rr = OffbeatReceptorRow.Create(1.45f, 1.4f, 0.85f);
+            rr.Place(new Vector2(-3, -3.5f), new Vector2(3, 5.5f));
+            var lanesTf = (Transform[])GetF(rr, "lanes");
+            float px = 1.4f / 25f;
+            var want = new[] { new Vector2(0.5f, 0.5f), new Vector2(-0.5f, 0.5f), new Vector2(-0.5f, -0.5f), new Vector2(-0.5f, 0.5f) };
+            int wrong = 0;
+            for (int l = 0; l < 4; l++)
+            {
+                Transform g = null;
+                foreach (var ch in lanesTf[l].children) if (ch.gameObject.name == "Grey") g = ch;
+                var lp = g.localPosition;
+                if (Mathf.Abs(lp.x - want[l].x * px) > 1e-5f || Mathf.Abs(lp.y - want[l].y * px) > 1e-5f) wrong++;
+            }
+            Console.WriteLine("== grey arrows nudged to sit under the lane arrows: " + (4 - wrong) + " of 4 lanes");
+            Check(wrong == 0, wrong + " grey arrow(s) not moved to line up with the lane arrow pictures");
+        }
+
         // 7. the player is drawn smoothly between physics steps
         {
             var go = new GameObject("Player");

@@ -15,6 +15,10 @@ only for development; Unity ignores this folder (it is outside `Assets`).
   gives one MISS, goes grey, stops hurting and gets no grade), and that every Piano sprite has a material of
   its own (without one Unity can draw the yellow of a long tile with the black tile's texture).
 
+* `check_receptor.py` checks that the grey arrow of the DDR row lies exactly under the lane
+  arrows (nothing of it may show past the edge of an arrow sitting on it):
+  `python3 -I check_receptor.py`
+
 * `check_strips.py` compares the held-arrow strips the game builds with your drawings
   (nothing may appear that isn't in the drawing; top and tail arrows intact):
   `SIMARGS="dumpstrips /tmp/offbeat_check/strips" ./sim.sh && ./check_strips.py /tmp/offbeat_check/strips`

@@ -29,6 +29,22 @@ public class OffbeatReceptorRow : MonoBehaviour
     private const float AttackArrowPixels = 25f;
     private const float PixelsPerUnit = 24f;
 
+    // The grey arrow and the lane arrows are the same shape, but their pictures
+    // are not centred the same way (the grey one is 32 x 32, the others 25 x 25,
+    // so their middles are half a pixel apart). Put on top of each other by
+    // their middles, a thin line of the grey arrow would show past the edges of
+    // an arrow sitting on it. These nudges (in lane-arrow pixels, y up, one per
+    // lane: left, down, up, right) move the grey arrow so its outline lies
+    // exactly under the outline of the arrow that lands on it, as in DDR.
+    // tools/unity_check/check_receptor.py checks them against the pictures.
+    private static readonly Vector2[] GreyNudge =
+    {
+        new Vector2( 0.5f,  0.5f),     // left
+        new Vector2(-0.5f,  0.5f),     // down
+        new Vector2(-0.5f, -0.5f),     // up
+        new Vector2(-0.5f,  0.5f),     // right
+    };
+
     private const float FadeSpeed = 5f;
     private const float PopDecay = 7f;
     private const float PopSize = 0.35f;
@@ -87,6 +103,8 @@ public class OffbeatReceptorRow : MonoBehaviour
             grey[i] = AddSprite(
                 lane.transform, "Grey", greySprite, "arrow_grey",
                 GreyRotation[i], -3);
+            grey[i].transform.localPosition =
+                (Vector3)(GreyNudge[i] * (arrowSize / AttackArrowPixels));
 
             // The same arrow in its own colour, shown only while it flashes.
             Sprite flash = Resources.Load<Sprite>("Attacks/arrow_" + LaneName[i]);
