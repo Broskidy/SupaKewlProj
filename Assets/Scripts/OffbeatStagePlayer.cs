@@ -871,6 +871,7 @@ public class OffbeatStagePlayer : MonoBehaviour
         float tapY = 0f;
         float tapLocal = 0f;        // where on the tile you tapped
         float litTop = 0f;
+        float heldFor = 0f;
         GameObject fillEdge = null;
         GameObject fill = null;
         float elapsed = 0f;
@@ -986,9 +987,13 @@ public class OffbeatStagePlayer : MonoBehaviour
                 }
                 else if (fill != null)
                 {
-                    // Bottom edge: the spot you tapped, carried down by the
-                    // tile. Top edge: your pixel, eased so it doesn't jitter.
-                    float litBottom = y + tapLocal;
+                    // Top edge: your pixel, eased so it doesn't jitter. The
+                    // bottom edge starts at the spot you tapped and runs down
+                    // to the bottom of the tile in a tenth of a second, so no
+                    // black is left underneath the yellow.
+                    heldFor += Time.deltaTime;
+                    float open = Mathf.SmoothStep(0f, 1f, heldFor / 0.12f);
+                    float litBottom = Mathf.Lerp(y + tapLocal, tb, open);
                     float target = Mathf.Min(player.position.y, tt);
                     litTop = Mathf.Lerp(litTop, target,
                                         1f - Mathf.Exp(-25f * Time.deltaTime));
