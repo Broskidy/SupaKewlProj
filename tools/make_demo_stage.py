@@ -63,7 +63,7 @@ t = 1.0
 #   'ddr_piano' - the DDR section (with hold arrows) then the Piano Tiles section (with long tiles)
 #   'gd'        - the long spaceship demo
 #   'all'       - blocks + orbs, sliders, DDR, piano, then the Geometry Dash section
-DEMO = 'piano'
+DEMO = 'ddr_piano'
 
 if DEMO in ('all', 'ddr_piano', 'piano'):
     if DEMO == 'all':
