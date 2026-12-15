@@ -867,7 +867,11 @@ public class OffbeatStagePlayer : MonoBehaviour
         bool hit = false;
         bool struck = false;
         bool broken = false;
+        bool missedLong = false;
         float tapY = 0f;
+        float tapLocal = 0f;        // where on the tile you tapped
+        float litTop = 0f;
+        GameObject fillEdge = null;
         GameObject fill = null;
         float elapsed = 0f;
         float y = startY;
@@ -886,15 +890,19 @@ public class OffbeatStagePlayer : MonoBehaviour
 
             if (!hit)
             {
-                if (touching && tapped && lastPianoHitFrame != Time.frameCount)
+                if (!missedLong && touching && tapped &&
+                    lastPianoHitFrame != Time.frameCount)
                 {
                     PianoTileState lowest = LowestPianoTile();
 
                     if (lowest == st)
                     {
                         hit = true;
+                        st.resolved = true;     // no longer in the way
                         lastPianoHitFrame = Time.frameCount;
                         tapY = player.position.y;
+                        tapLocal = tapY - y;
+                        litTop = tapY;
 
                         // Graded by how near the middle of the tile you were
                         // (a long tile: how near the middle of its width).
@@ -910,8 +918,9 @@ public class OffbeatStagePlayer : MonoBehaviour
                         if (rows == 1)
                             break;
 
-                        // The held part of the tile lights up yellow, from
-                        // the bottom of the tile up to where you touched it.
+                        // The held part of the tile lights up yellow, growing
+                        // from the spot you tapped up to your pixel as the
+                        // tile slides under it.
                         fill = new GameObject("Hold Fill");
                         fill.transform.SetParent(tile.transform, false);
                         SpriteRenderer fsr = fill.AddComponent<SpriteRenderer>();
@@ -919,6 +928,17 @@ public class OffbeatStagePlayer : MonoBehaviour
                         fsr.color = new Color(230f / 255f, 239f / 255f, 0f, 0.85f);
                         fsr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
                         fsr.sortingOrder = sr.sortingOrder + 1;
+                        fsr.enabled = false;
+
+                        // A brighter 2 pixel band on the top edge.
+                        fillEdge = new GameObject("Hold Fill Edge");
+                        fillEdge.transform.SetParent(tile.transform, false);
+                        SpriteRenderer esr = fillEdge.AddComponent<SpriteRenderer>();
+                        esr.sprite = HoldFillSprite();
+                        esr.color = new Color(1f, 1f, 0.55f, 1f);
+                        esr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+                        esr.sortingOrder = sr.sortingOrder + 2;
+                        esr.enabled = false;
                     }
                     else if (!struck && !PlayerOnPianoTile(lowest))
                     {
@@ -928,9 +948,21 @@ public class OffbeatStagePlayer : MonoBehaviour
                     }
                 }
 
-                // Reached the bottom without being touched.
+                // Reached the bottom without being tapped.
                 if (!hit && y <= endY)
-                    break;
+                {
+                    if (rows == 1)
+                        break;
+
+                    if (!missedLong)
+                    {
+                        // A long tile carries on sliding off, tinted red.
+                        missedLong = true;
+                        st.resolved = true;
+                        sr.color = new Color(1f, 0.35f, 0.35f, 1f);
+                        PianoStrike(new Vector2(x, endY));
+                    }
+                }
             }
             else if (!broken)
             {
@@ -943,17 +975,41 @@ public class OffbeatStagePlayer : MonoBehaviour
                 {
                     // Let go of a long tile too early.
                     broken = true;
+                    sr.color = new Color(0.55f, 0.55f, 0.6f, 1f);
                     PianoStrike(new Vector2(x, endY));
 
                     if (fill != null)
                         Destroy(fill);
+
+                    if (fillEdge != null)
+                        Destroy(fillEdge);
                 }
                 else if (fill != null)
                 {
-                    float litH = Mathf.Max(0f, Mathf.Min(tapY, tt) - tb);
-                    fill.transform.position = new Vector3(x, tb, 0f);
+                    // Bottom edge: the spot you tapped, carried down by the
+                    // tile. Top edge: your pixel, eased so it doesn't jitter.
+                    float litBottom = y + tapLocal;
+                    float target = Mathf.Min(player.position.y, tt);
+                    litTop = Mathf.Lerp(litTop, target,
+                                        1f - Mathf.Exp(-25f * Time.deltaTime));
+                    litTop = Mathf.Min(litTop, tt);
+                    float litH = Mathf.Max(0f, litTop - litBottom);
+                    bool show = litH > 0.02f;
+
+                    SpriteRenderer fr = fill.GetComponent<SpriteRenderer>();
+                    SpriteRenderer er = fillEdge.GetComponent<SpriteRenderer>();
+                    fr.enabled = show;
+                    er.enabled = show;
+
+                    fill.transform.position = new Vector3(x, litBottom, 0f);
                     fill.transform.localScale =
                         new Vector3(spr.bounds.size.x, litH, 1f);
+
+                    float edgeH = Mathf.Min(litH, 2f / 24f);
+                    fillEdge.transform.position =
+                        new Vector3(x, litBottom + litH - edgeH, 0f);
+                    fillEdge.transform.localScale =
+                        new Vector3(spr.bounds.size.x, edgeH, 1f);
                 }
             }
 
@@ -968,40 +1024,60 @@ public class OffbeatStagePlayer : MonoBehaviour
         if (fill != null)
             Destroy(fill);
 
-        bool good;
-        float effectY;
+        if (fillEdge != null)
+            Destroy(fillEdge);
 
-        if (hit && rows == 1)
+        if (rows > 1)
         {
-            good = true;
-            effectY = y;                         // where it was touched
-        }
-        else if (hit)
-        {
-            good = !broken;
-            effectY = endY;
+            // A long tile finishes where it is (no jumping to the bottom).
+            bool held = hit && !broken;
 
-            if (good)
+            if (held)
             {
                 // Held all the way: a bonus hit.
                 OffbeatScore.Judge(OffbeatGrade.Excellent,
                                    new Vector2(x, endY));
             }
+
+            float py = player != null ? player.position.y : endY;
+            yield return StartCoroutine(PianoLongFinish(tile, sr, held, x, py));
         }
         else
         {
-            good = false;
-            effectY = endY;
-            PianoStrike(new Vector2(x, endY));
+            float effectY = hit ? y : endY;
+            tile.transform.position = new Vector3(x, effectY, 0f);
+            yield return StartCoroutine(
+                PianoLanded(tile, sr, hit, x, effectY));
         }
-
-        tile.transform.position = new Vector3(x, effectY, 0f);
-        yield return StartCoroutine(PianoLanded(tile, sr, good, x, effectY));
 
         if (tile != null)
             Destroy(tile);
 
         activeAttacks.Remove(tile);
+    }
+
+    // The end of a long tile: if you held it all the way it bursts where you
+    // were holding it, with the same beam as any other hit; either way it
+    // fades out where it is.
+    private IEnumerator PianoLongFinish(
+        GameObject tile, SpriteRenderer sr, bool good, float x, float y)
+    {
+        if (good)
+        {
+            StartCoroutine(PianoBeam(x, true));
+            SpawnPianoShards(new Vector3(x, y, 0f), true);
+        }
+
+        Color c = sr.color;
+        float t = 0f;
+        const float fade = 0.15f;
+
+        while (t < fade && tile != null)
+        {
+            t += Time.deltaTime;
+            sr.color = new Color(c.r, c.g, c.b, 1f - t / fade);
+            yield return null;
+        }
     }
 
     // What a tile does when it lands. It stays where it landed: a white
