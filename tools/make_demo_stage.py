@@ -59,12 +59,13 @@ attacks, changes = [], []
 t = 1.0
 
 # What the demo contains:
+#   'piano'     - only the Piano Tiles section (with long tiles)
 #   'ddr_piano' - the DDR section (with hold arrows) then the Piano Tiles section (with long tiles)
 #   'gd'        - the long spaceship demo
 #   'all'       - blocks + orbs, sliders, DDR, piano, then the Geometry Dash section
-DEMO = 'ddr_piano'
+DEMO = 'piano'
 
-if DEMO in ('all', 'ddr_piano'):
+if DEMO in ('all', 'ddr_piano', 'piano'):
     if DEMO == 'all':
         # ------------------------------------------------------------ 1. blocks + orbs
         # (safeSide: 0 top, 1 bottom, 2 left, 3 right; colour: 2 red, 3 blue)
@@ -92,14 +93,15 @@ if DEMO in ('all', 'ddr_piano'):
             attacks.append(shifted(a, delta, 'Demo: '))
         t = max(a['startTime'] for a in attacks) + 7.0
 
-    # ---------------------------------------------------------------------- 3. DDR
-    ddr = load('Stage 03 - DDR Test')
-    changes.append(change('DDR arena', t, 0, 1, 6, 9))
-    ddr_keep = [a for a in ddr['attacks'] if a['startTime'] < (60.0 if DEMO == 'ddr_piano' else 14.0)]
-    for a in ddr_keep:
-        attacks.append(shifted(a, t, 'Demo: '))
-    t_end = t + max(a['startTime'] for a in ddr_keep) + 3.0
-    t = t_end        # straight into the next arena: one shift, not two
+    if DEMO != 'piano':
+        # ---------------------------------------------------------------------- 3. DDR
+        ddr = load('Stage 03 - DDR Test')
+        changes.append(change('DDR arena', t, 0, 1, 6, 9))
+        ddr_keep = [a for a in ddr['attacks'] if a['startTime'] < (60.0 if DEMO == 'ddr_piano' else 14.0)]
+        for a in ddr_keep:
+            attacks.append(shifted(a, t, 'Demo: '))
+        t_end = t + max(a['startTime'] for a in ddr_keep) + 3.0
+        t = t_end        # straight into the next arena: one shift, not two
 
     # ------------------------------------------------------------------- 4. Piano
     pi = load('Stage 05 - Piano Tiles Test')
@@ -107,7 +109,7 @@ if DEMO in ('all', 'ddr_piano'):
     pdelta = t - pch['time']
     c = copy.deepcopy(pch); c['time'] = round(pch['time'] + pdelta, 4); c['label'] = 'Piano board'
     changes.append(c)
-    p_keep = [a for a in pi['attacks'] if a['startTime'] < (pch['time'] + 30.0 if DEMO == 'ddr_piano' else 14.0)]
+    p_keep = [a for a in pi['attacks'] if a['startTime'] < (pch['time'] + (40.0 if DEMO == 'piano' else 30.0) if DEMO in ('ddr_piano', 'piano') else 14.0)]
     for a in p_keep:
         attacks.append(shifted(a, pdelta, 'Demo: '))
     t_end = max(a['startTime'] for a in p_keep) + pdelta + 1.7 + 1.5
