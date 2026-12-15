@@ -284,8 +284,8 @@ def build_ddr():
     ATT.clear()
     ARENA.clear()
     # Tall arena (the dialogue box is moved out of the way during this phase), a bit wider,
-    # bigger arrows so the four lanes still fill it and the sides are not a safe zone.
-    DDR.update(pitch=1.45, size=1.4, inset=0.85)       # row hugs the top wall
+    # arrows drawn at exactly 1x the sprite (25 px = 25/24 u) so the pixel art stays crisp; the four lanes still fill it and the sides are not a safe zone.
+    DDR.update(pitch=1.45, size=25 / 24, inset=0.85)       # row hugs the top wall
     DDR_ARENA.update(cx=0.0, top=5.5, bottom=-3.5)
     global PLAYER_CEILING
     PLAYER_CEILING = DDR_ARENA['top'] - DDR['inset']

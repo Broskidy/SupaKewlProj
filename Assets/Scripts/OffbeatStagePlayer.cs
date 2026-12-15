@@ -1420,6 +1420,12 @@ public class OffbeatStagePlayer : MonoBehaviour
         float sx = Mathf.Abs(settings.size.x) / (arrowPx / HoldPixelsPerUnit);
         float sy = Mathf.Abs(settings.size.y) / (arrowPx / HoldPixelsPerUnit);
 
+        // Pixel art only stays crisp at a whole-number scale: close to 1x (or 2x...)
+        // means exactly that, so the sizes written to 4 decimals don't leave the
+        // strip a hair off.
+        if (Mathf.Abs(sx - Mathf.Round(sx)) < 0.02f && Mathf.Round(sx) >= 1f) sx = Mathf.Round(sx);
+        if (Mathf.Abs(sy - Mathf.Round(sy)) < 0.02f && Mathf.Round(sy) >= 1f) sy = Mathf.Round(sy);
+
         if (sx < 0.01f) sx = 1f;
         if (sy < 0.01f) sy = 1f;
 
