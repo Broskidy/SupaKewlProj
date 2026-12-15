@@ -926,7 +926,7 @@ public class OffbeatStagePlayer : MonoBehaviour
                         fill.transform.SetParent(tile.transform, false);
                         SpriteRenderer fsr = fill.AddComponent<SpriteRenderer>();
                         fsr.sprite = HoldFillSprite();
-                        fsr.color = new Color(230f / 255f, 239f / 255f, 0f, 0.85f);
+                        fsr.color = new Color(230f / 255f, 239f / 255f, 0f, 1f);
                         fsr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
                         fsr.sortingOrder = sr.sortingOrder + 1;
                         fsr.enabled = false;
@@ -992,8 +992,8 @@ public class OffbeatStagePlayer : MonoBehaviour
                     // to the bottom of the tile in a tenth of a second, so no
                     // black is left underneath the yellow.
                     heldFor += Time.deltaTime;
-                    float open = Mathf.SmoothStep(0f, 1f, heldFor / 0.12f);
-                    float litBottom = Mathf.Lerp(y + tapLocal, tb, open);
+                    float open = Mathf.SmoothStep(0f, 1f, heldFor / 0.04f);
+                    float litBottom = Mathf.Lerp(y + tapLocal, tb - 1f / 24f, open);
                     float target = Mathf.Min(player.position.y, tt);
                     litTop = Mathf.Lerp(litTop, target,
                                         1f - Mathf.Exp(-25f * Time.deltaTime));
@@ -1439,7 +1439,7 @@ public class OffbeatStagePlayer : MonoBehaviour
         bar.transform.localScale = new Vector3(sx, sy, 1f);
 
         SpriteRenderer sr = bar.AddComponent<SpriteRenderer>();
-        sr.sortingOrder = -2;
+        sr.sortingOrder = -4;       // under the grey arrows (-3)
 
         BoxCollider2D box = bar.AddComponent<BoxCollider2D>();
         box.isTrigger = true;
@@ -1449,7 +1449,7 @@ public class OffbeatStagePlayer : MonoBehaviour
         body.bodyType = RigidbodyType2D.Kinematic;
 
         SetAttackMask(bar, settings.visibleOutsideArena);
-        sr.sortingOrder = -2;
+        sr.sortingOrder = -4;       // under the grey arrows (-3)
         activeAttacks.Add(bar);
 
         // The strip's top edge is the top edge of the arrow's picture.
@@ -1494,13 +1494,17 @@ public class OffbeatStagePlayer : MonoBehaviour
 
             // How much of the strip is left (it shrinks into the end of the
             // path once the arrow has gone).
-            float visible = tailBehind + headHalf;
+            // Like the real DDR: once the arrow has reached its grey arrow the
+            // body only runs down to the middle of the grey arrow (which is
+            // drawn on top of it) and shrinks into it; it never pokes above.
+            float topOff = head != null ? headHalf : 0f;
+            float visible = tailBehind + topOff;
             int rows = Mathf.Clamp(
                 Mathf.RoundToInt(visible / sy * HoldPixelsPerUnit), 1, strip.h);
 
             sr.sprite = strip.Crop(rows);
 
-            Vector3 top = frontPoint + (Vector3)(dir * headHalf);
+            Vector3 top = frontPoint + (Vector3)(dir * topOff);
             bar.transform.position = top;
             bar.transform.rotation = Quaternion.Euler(
                 0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
