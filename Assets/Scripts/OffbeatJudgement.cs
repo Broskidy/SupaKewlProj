@@ -211,6 +211,15 @@ public class OffbeatJudgement : MonoBehaviour
             pos.y = Mathf.Min(pos.y, cam.transform.position.y + cam.orthographicSize - 0.6f);
         }
 
+        // A new word replaces any older one right next to it, so they never
+        // pile up on top of each other.
+        foreach (Popup old in popups)
+        {
+            if (Mathf.Abs(old.start.x - pos.x) < 3f &&
+                Mathf.Abs(old.start.y - pos.y) < 0.9f)
+                old.life = Mathf.Min(old.life, old.age + 0.08f);
+        }
+
         p.start = pos;
         p.go.transform.position = pos;
         p.life = grade == OffbeatGrade.Miss ? 0.7f : 0.75f;

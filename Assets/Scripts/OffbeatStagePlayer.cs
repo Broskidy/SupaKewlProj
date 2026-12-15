@@ -867,6 +867,7 @@ public class OffbeatStagePlayer : MonoBehaviour
         bool hit = false;
         bool struck = false;
         bool broken = false;
+        bool missedLong = false;
         float tapY = 0f;
         GameObject fill = null;
         float elapsed = 0f;
@@ -886,13 +887,15 @@ public class OffbeatStagePlayer : MonoBehaviour
 
             if (!hit)
             {
-                if (touching && tapped && lastPianoHitFrame != Time.frameCount)
+                if (!missedLong && touching && tapped &&
+                    lastPianoHitFrame != Time.frameCount)
                 {
                     PianoTileState lowest = LowestPianoTile();
 
                     if (lowest == st)
                     {
                         hit = true;
+                        st.resolved = true;     // no longer in the way
                         lastPianoHitFrame = Time.frameCount;
                         tapY = player.position.y;
 
@@ -928,9 +931,21 @@ public class OffbeatStagePlayer : MonoBehaviour
                     }
                 }
 
-                // Reached the bottom without being touched.
+                // Reached the bottom without being tapped.
                 if (!hit && y <= endY)
-                    break;
+                {
+                    if (rows == 1)
+                        break;
+
+                    if (!missedLong)
+                    {
+                        // A long tile carries on sliding off, tinted red.
+                        missedLong = true;
+                        st.resolved = true;
+                        sr.color = new Color(1f, 0.35f, 0.35f, 1f);
+                        PianoStrike(new Vector2(x, endY));
+                    }
+                }
             }
             else if (!broken)
             {
@@ -943,6 +958,7 @@ public class OffbeatStagePlayer : MonoBehaviour
                 {
                     // Let go of a long tile too early.
                     broken = true;
+                    sr.color = new Color(0.55f, 0.55f, 0.6f, 1f);
                     PianoStrike(new Vector2(x, endY));
 
                     if (fill != null)
@@ -968,40 +984,56 @@ public class OffbeatStagePlayer : MonoBehaviour
         if (fill != null)
             Destroy(fill);
 
-        bool good;
-        float effectY;
-
-        if (hit && rows == 1)
+        if (rows > 1)
         {
-            good = true;
-            effectY = y;                         // where it was touched
-        }
-        else if (hit)
-        {
-            good = !broken;
-            effectY = endY;
+            // A long tile finishes where it is (no jumping to the bottom).
+            bool held = hit && !broken;
 
-            if (good)
+            if (held)
             {
                 // Held all the way: a bonus hit.
                 OffbeatScore.Judge(OffbeatGrade.Excellent,
                                    new Vector2(x, endY));
             }
+
+            float py = player != null ? player.position.y : endY;
+            yield return StartCoroutine(PianoLongFinish(tile, sr, held, x, py));
         }
         else
         {
-            good = false;
-            effectY = endY;
-            PianoStrike(new Vector2(x, endY));
+            float effectY = hit ? y : endY;
+            tile.transform.position = new Vector3(x, effectY, 0f);
+            yield return StartCoroutine(
+                PianoLanded(tile, sr, hit, x, effectY));
         }
-
-        tile.transform.position = new Vector3(x, effectY, 0f);
-        yield return StartCoroutine(PianoLanded(tile, sr, good, x, effectY));
 
         if (tile != null)
             Destroy(tile);
 
         activeAttacks.Remove(tile);
+    }
+
+    // The end of a long tile: if you held it all the way it bursts where you
+    // were holding it; either way it fades out in place.
+    private IEnumerator PianoLongFinish(
+        GameObject tile, SpriteRenderer sr, bool good, float x, float y)
+    {
+        if (good)
+        {
+            StartCoroutine(PianoBeam(x, y, true));
+            SpawnPianoShards(new Vector3(x, y, 0f), true);
+        }
+
+        Color c = sr.color;
+        float t = 0f;
+        const float fade = 0.15f;
+
+        while (t < fade && tile != null)
+        {
+            t += Time.deltaTime;
+            sr.color = new Color(c.r, c.g, c.b, 1f - t / fade);
+            yield return null;
+        }
     }
 
     // What a tile does when it lands. It stays where it landed: a white
@@ -1010,20 +1042,25 @@ public class OffbeatStagePlayer : MonoBehaviour
     private IEnumerator PianoLanded(
         GameObject tile, SpriteRenderer sr, bool on, float x, float y)
     {
-        StartCoroutine(PianoBeam(x, on));
+        StartCoroutine(PianoBeam(x, y, on));
 
-        sr.sprite = pianoBoard.TileSprite(OffbeatPianoBoard.TileLook.Flash);
-        yield return new WaitForSeconds(0.05f);
+        // A hit goes straight to grey (a white flash on the white board just
+        // looks like the tile vanishing); a miss flashes first.
+        if (!on)
+        {
+            sr.sprite = pianoBoard.TileSprite(OffbeatPianoBoard.TileLook.Flash);
+            yield return new WaitForSeconds(0.04f);
 
-        if (tile == null)
-            yield break;
+            if (tile == null)
+                yield break;
+        }
 
         sr.sprite = pianoBoard.TileSprite(on
             ? OffbeatPianoBoard.TileLook.Landed
             : OffbeatPianoBoard.TileLook.Missed);
 
         // A hit is held for a blink, a miss shakes for longer.
-        float hold = on ? 0.07f : 0.22f;
+        float hold = on ? 0.09f : 0.22f;
         float t = 0f;
 
         while (t < hold && tile != null)
@@ -1045,14 +1082,16 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     // A column of bright pink (or red) light that shoots up from the bottom
     // and fades.
-    private IEnumerator PianoBeam(float x, bool on)
+    private IEnumerator PianoBeam(float x, float y, bool on)
     {
         GameObject g = new GameObject("Piano Beam");
-        g.transform.position = new Vector3(x, pianoBoard.Min.y, 0f);
+        // It starts a little below where the tile was hit and rises two and
+        // a half rows; it is clipped to the board.
+        float baseY = Mathf.Max(pianoBoard.Min.y, y - pianoBoard.RowHeight * 0.5f);
+        g.transform.position = new Vector3(x, baseY, 0f);
 
-        // The beam sprite is 1/BeamBands unit wide and 1 unit tall; it
-        // reaches nearly the whole height of the board.
-        float fullHeight = (pianoBoard.Max.y - pianoBoard.Min.y) * 0.95f;
+        // The beam sprite is 1/BeamBands unit wide and 1 unit tall.
+        float fullHeight = pianoBoard.RowHeight * 2.5f;
         float widthScale = pianoBoard.ColumnWidth * OffbeatPianoBoard.BeamBands;
 
         g.transform.localScale = new Vector3(widthScale, 0.1f, 1f);
@@ -1060,6 +1099,7 @@ public class OffbeatStagePlayer : MonoBehaviour
         SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
         sr.sprite = pianoBoard.BeamSprite();
         sr.sortingOrder = -18;
+        sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
 
         Color colour = on
             ? new Color(1f, 0.1f, 0.72f)       // bright pink
@@ -1067,7 +1107,7 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         float t = 0f;
         const float shoot = 0.1f;               // time to reach full height
-        const float seconds = 0.45f;
+        const float seconds = 0.3f;
 
         while (t < seconds)
         {
@@ -1082,7 +1122,7 @@ public class OffbeatStagePlayer : MonoBehaviour
             g.transform.localScale = new Vector3(
                 widthScale, Mathf.Max(0.1f, fullHeight * up), 1f);
 
-            sr.color = new Color(colour.r, colour.g, colour.b, 1f - fade);
+            sr.color = new Color(colour.r, colour.g, colour.b, 0.6f * (1f - fade));
 
             yield return null;
         }
