@@ -1467,6 +1467,7 @@ public class OffbeatStagePlayer : MonoBehaviour
             : Vector2.up;
 
         Vector3 frontPoint = prev;                 // where the arrow's centre is / was
+        float gradeClock = 0f;
         GameObject pinned = null;                  // the arrow staying on the grey arrow while the body runs in
         Vector3 pinPoint = settings.straightPath != null && settings.straightPath.Count > 0
             ? (Vector3)settings.straightPath[settings.straightPath.Count - 1]
@@ -1523,6 +1524,35 @@ public class OffbeatStagePlayer : MonoBehaviour
                 Mathf.RoundToInt(visible / sy * HoldPixelsPerUnit), 1, strip.h);
 
             sr.sprite = strip.Crop(rows);
+
+            // While the body is running through the grey arrow it keeps giving
+            // a grade (every quarter second), by how close the player is to it,
+            // until the whole hold has gone through.
+            if (head == null && player != null && tailBehind > 0f)
+            {
+                gradeClock += Time.deltaTime;
+
+                if (gradeClock >= 0.25f)
+                {
+                    gradeClock = 0f;
+
+                    Vector2 rel = (Vector2)player.position - (Vector2)pinPoint;
+                    float along = Vector2.Dot(rel, -dir);                 // down the body
+                    float across = Mathf.Abs(rel.x * dir.y - rel.y * dir.x);
+                    float alongGap = along < 0f ? -along : Mathf.Max(0f, along - tailBehind);
+                    float acrossGap = Mathf.Max(0f, across - strip.w / HoldPixelsPerUnit * sx * 0.5f);
+                    float holdGap = Mathf.Sqrt(alongGap * alongGap + acrossGap * acrossGap) - 0.15f;
+
+                    OffbeatGrade g;
+                    if (holdGap <= ddrPerfectGap) g = OffbeatGrade.Perfect;
+                    else if (holdGap <= ddrExcellentGap) g = OffbeatGrade.Excellent;
+                    else if (holdGap <= ddrNiceGap) g = OffbeatGrade.Nice;
+                    else if (holdGap <= ddrGoodGap) g = OffbeatGrade.Good;
+                    else g = OffbeatGrade.Bad;
+
+                    OffbeatScore.Judge(g, pinPoint);
+                }
+            }
 
             Vector3 top = frontPoint + (Vector3)(dir * topOff);
             bar.transform.position = top;
