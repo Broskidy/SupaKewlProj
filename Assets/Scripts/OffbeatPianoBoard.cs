@@ -272,9 +272,7 @@ public class OffbeatPianoBoard : MonoBehaviour
             {
                 Color32 c = BoardWhite;
 
-                // The bottom row (where tiles land): faint grey stripes.
-                if (ty >= bottomRowTop && ((x + ty) / 3) % 2 == 0)
-                    c = StripeGrey;
+                // (Plain white, exactly like the drawing: no stripes in the bottom row.)
 
                 px[(h - 1 - ty) * w + x] = c;
             }
