@@ -10,6 +10,10 @@ only for development; Unity ignores this folder (it is outside `Assets`).
   checks: the held part stays locked to its arrow, moves evenly into the grey arrow, one grade,
   nothing left behind, the yellow on a long tile fades in/out cleanly, and nothing throws.
 
+* `check_strips.py` compares the held-arrow strips the game builds with your drawings
+  (nothing may appear that isn't in the drawing; top and tail arrows intact):
+  `SIMARGS="dumpstrips /tmp/offbeat_check/strips" ./sim.sh && ./check_strips.py /tmp/offbeat_check/strips`
+
 Set up once: `sudo apt-get install -y dotnet-sdk-8.0` (and `pip install pillow numpy`).
 
 What it can't do: show what anything looks like, or run Unity's rendering, physics or audio.

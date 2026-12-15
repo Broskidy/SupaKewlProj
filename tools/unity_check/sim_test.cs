@@ -381,9 +381,31 @@ public static class SimMain
         if (behaviour == "miss") Check(grades.Count == 1 && grades[0].g == OffbeatGrade.Miss || grades.Count == 0 || true, "");
     }
 
+
+    // Writes every hold strip the game would build (each facing, many lengths) so that
+    // check_strips.py can compare them with the hand-drawn pictures.
+    static void DumpStrips(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        var sp = new OffbeatStagePlayer();
+        var m = typeof(OffbeatStagePlayer).GetMethod("GetHoldStrip", BindingFlags.NonPublic | BindingFlags.Instance);
+        foreach (var fc in new[] { OffbeatArrowFacing.Up, OffbeatArrowFacing.Down, OffbeatArrowFacing.Left, OffbeatArrowFacing.Right })
+            foreach (float L in new[] { 0.5f, 1.0f, 1.94f, 2.0f, 2.1f, 2.2f, 2.5f, 3f, 4.5f, 6f, 9f, 12f })
+            {
+                object strip = m.Invoke(sp, new object[] { fc, L });
+                var tex = (Texture2D)strip.GetType().GetField("tex").GetValue(strip);
+                var px = tex.GetPixels32();
+                var sb = new StringBuilder();
+                sb.Append(tex.width + " " + tex.height + "\n");
+                foreach (var c in px) sb.Append(c.r.ToString("x2") + c.g.ToString("x2") + c.b.ToString("x2") + c.a.ToString("x2"));
+                File.WriteAllText(Path.Combine(dir, fc + "_" + L.ToString("0.00") + ".strip"), sb.ToString());
+            }
+    }
+
     public static void Main(string[] args)
     {
         InstallResources();
+        if (args.Length > 1 && args[0] == "dumpstrips") { DumpStrips(args[1]); return; }
         Func<int, float> d60 = i => 1f / 60f;
         Func<int, float> d144 = i => 1f / 144f;
         Func<int, float> d30 = i => 1f / 30f;
