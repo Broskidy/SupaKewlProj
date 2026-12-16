@@ -63,6 +63,14 @@ public class OffbeatStagePlayer : MonoBehaviour
              "the value you set is remembered.")]
     public float audioLatency = 0.175f;
 
+    [Tooltip("The first time the game is played (no audio delay remembered " +
+             "yet) a short sync check runs before the song: a click and a " +
+             "flash, and you move the flash until they land together. It " +
+             "finds the delay of YOUR speakers or headphones (wireless ones " +
+             "add 0.1 - 0.3 s that no recording shows). Backslash puts the " +
+             "delay back to the default, so the check comes back next time.")]
+    public bool syncCheckFirstRun = true;
+
     // A sound the game starts comes out of the speakers about this long
     // later (measured from a recording). The arena sound is started this much
     // before the screen goes black, so the two arrive together.
@@ -70,6 +78,7 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     private const string LatencyKey = "Offbeat.AudioLatency";
     private float defaultAudioLatency;
+    private bool syncCheckRunning;
     private float latencyShownUntil;
     private GUIStyle latencyStyle;
 
@@ -154,6 +163,10 @@ public class OffbeatStagePlayer : MonoBehaviour
     // If they land AFTER it, press [.
     private void Update()
     {
+        // (the sync check has its own keys for the same job)
+        if (syncCheckRunning)
+            return;
+
         if (Input.GetKeyDown(KeyCode.RightBracket))
             NudgeLatency(0.01f);
         else if (Input.GetKeyDown(KeyCode.LeftBracket))
@@ -168,8 +181,10 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     private void NudgeLatency(float delta)
     {
+        // (half-millisecond grid: ten presses add up to 100 ms whatever the
+        // delay started at, e.g. 0.175 or a value the sync check found)
         audioLatency = Mathf.Clamp(
-            Mathf.Round((audioLatency + delta) * 100f) / 100f, -0.3f, 0.6f);
+            Mathf.Round((audioLatency + delta) * 2000f) / 2000f, -0.3f, 0.6f);
 
         PlayerPrefs.SetFloat(LatencyKey, audioLatency);
         latencyShownUntil = Time.unscaledTime + 2f;
@@ -639,6 +654,26 @@ public class OffbeatStagePlayer : MonoBehaviour
                     waited += Time.unscaledDeltaTime;
                     yield return null;
                 }
+            }
+
+            // The very first time: a click and a flash, to find out how late
+            // THIS computer's sound is (see OffbeatSyncCheck). The song is
+            // loaded already, so nothing waits when it is scheduled below.
+            if (syncCheckFirstRun && !PlayerPrefs.HasKey(LatencyKey))
+            {
+                syncCheckRunning = true;
+                OffbeatSyncCheck check = OffbeatSyncCheck.Create(audioLatency);
+
+                while (check != null && !check.Finished)
+                    yield return null;
+
+                if (check != null)
+                {
+                    audioLatency = check.Latency;
+                    Destroy(check.gameObject);
+                }
+
+                syncCheckRunning = false;
             }
 
             musicSource.Stop();

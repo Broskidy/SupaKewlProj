@@ -327,6 +327,14 @@ namespace UnityEngine
         public AudioDataLoadState loadState { get; set; }
         // Like Unity: asking for the data starts a load (the tests decide when it finishes).
         public bool LoadAudioData() { if (loadState == AudioDataLoadState.Unloaded) loadState = AudioDataLoadState.Loading; return true; }
+        public static AudioClip Create(string name, int lengthSamples, int channels, int frequency, bool stream)
+        {
+            var c = new AudioClip { samples = lengthSamples, channels = channels, frequency = frequency, length = lengthSamples / (float)frequency, loadState = AudioDataLoadState.Loaded };
+            c.name = name;
+            return c;
+        }
+        public float[] data;
+        public bool SetData(float[] d, int offsetSamples) { data = d; return true; }
     }
 
     public class AudioSource : Behaviour
@@ -349,7 +357,9 @@ namespace UnityEngine
         public void Play() { isPlaying = true; }
         public void Play(ulong delay) { isPlaying = true; }
         public void PlayDelayed(float d) { isPlaying = true; }
-        public void PlayScheduled(double t) { scheduledStart = t; loadStateWhenScheduled = clip != null ? clip.loadState : AudioDataLoadState.Failed; isPlaying = true; }
+        public List<double> scheduledLog = new List<double>();      // every time PlayScheduled was called (not part of Unity)
+        public List<double> scheduledCalledAt = new List<double>();   // the audio time of each PlayScheduled call (not part of Unity)
+        public void PlayScheduled(double t) { scheduledLog.Add(t); scheduledCalledAt.Add(AudioSettings.dspTime); scheduledStart = t; loadStateWhenScheduled = clip != null ? clip.loadState : AudioDataLoadState.Failed; isPlaying = true; }
         public void SetScheduledStartTime(double t) { }
         public void SetScheduledEndTime(double t) { }
         public void Pause() { }
@@ -420,15 +430,18 @@ namespace UnityEngine
     public class UnityException : Exception { public UnityException() { } public UnityException(string m) : base(m) { } }
     public static class PlayerPrefs
     {
-        public static int GetInt(string k, int d) => d;
-        public static int GetInt(string k) => 0;
-        public static void SetInt(string k, int v) { }
-        public static float GetFloat(string k, float d) => d;
-        public static void SetFloat(string k, float v) { }
-        public static string GetString(string k, string d) => d;
-        public static void SetString(string k, string v) { }
-        public static bool HasKey(string k) => false;
-        public static void DeleteKey(string k) { }
+        // a real store (the tests start every run with DeleteAll)
+        static readonly Dictionary<string, object> store = new Dictionary<string, object>();
+        public static int GetInt(string k, int d) => store.ContainsKey(k) ? (int)store[k] : d;
+        public static int GetInt(string k) => GetInt(k, 0);
+        public static void SetInt(string k, int v) { store[k] = v; }
+        public static float GetFloat(string k, float d) => store.ContainsKey(k) ? (float)store[k] : d;
+        public static void SetFloat(string k, float v) { store[k] = v; }
+        public static string GetString(string k, string d) => store.ContainsKey(k) ? (string)store[k] : d;
+        public static void SetString(string k, string v) { store[k] = v; }
+        public static bool HasKey(string k) => store.ContainsKey(k);
+        public static void DeleteKey(string k) { store.Remove(k); }
+        public static void DeleteAll() { store.Clear(); }
         public static void Save() { }
     }
     public enum ScaleMode { StretchToFill, ScaleAndCrop, ScaleToFit }
@@ -446,7 +459,7 @@ namespace UnityEngine
     {
         public static Color color { get; set; }
         public static int depth { get; set; }
-        public static GUISkin skin { get; }
+        public static GUISkin skin { get; } = new GUISkin();
         public static void DrawTexture(Rect r, Texture t) { }
         public static void DrawTexture(Rect r, Texture t, ScaleMode m) { }
         public static void DrawTexture(Rect r, Texture t, ScaleMode m, bool alpha) { }

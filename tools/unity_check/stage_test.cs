@@ -72,6 +72,30 @@ public static class StageSimMain
         public float latency = 0.12f;
         public bool jitter = false;
         public bool beatList = false;                // the beats are given as a list of times, not as a steady pulse
+
+        // the first-run sync check (OffbeatSyncCheck)
+        public bool checkEnabled = false;            // the stage player may show the sync check (syncCheckFirstRun)
+        public string userAction = "enter";          // what the pretend player does with it: "enter" = nudge until it matches, then Enter; "esc" = nudge once, then Esc
+        public double trueDelay = 0.23;              // how long after the audio clock the sound is really heard (speakers, wireless headphones)
+        public double screenDelay = 0.03;            // how long after a frame is drawn it is really seen
+        public float remembered = float.NaN;         // a delay that is already saved from an earlier play
+    }
+
+    // What the pretend player and the sync check did, for SyncChecks.
+    class SyncLog
+    {
+        public bool checkSeen;
+        public bool prefDuringCheck;                 // the delay was saved BEFORE the player accepted (must not be)
+        public bool latencyChangedDuringCheck;       // the stage player's own delay moved while the check was up (must not)
+        public double finishedAt = -1;               // audio time the check was accepted / skipped
+        public int songScheduledByThen = -1;         // times the song had been scheduled by then (must be 0)
+        public float stageLatencyAtFinish;
+        public float checkLatency;
+        public bool saved;
+        public int presses, rounds;
+        public double finalOffset = double.NaN;      // what the player saw at the last flash: + = picture after the click
+        public List<double> flashLag = new List<double>();   // first flashes: how long after (click + delay) they lit
+        public List<double> clicks = new List<double>(), clickCalledAt = new List<double>();
     }
 
     class Frame
@@ -101,6 +125,7 @@ public static class StageSimMain
         public List<string> lateWarnings = new List<string>();
         public AudioDataLoadState loadStateWhenScheduled;
         public bool stopped;
+        public SyncLog sync = new SyncLog();
     }
 
     static OffbeatAttack Ddr(float start, int lane)
@@ -123,6 +148,119 @@ public static class StageSimMain
         return c;
     }
 
+    // Unity calls Update() on every component before it resumes the coroutines of that frame, then draws (OnGUI).
+    // This does that for the stage player and for the sync check, and plays the part of a person who looks at
+    // the flash, listens to the click and presses keys.
+    class SyncUser
+    {
+        public Scenario sc;
+        public Result r;
+        OffbeatSyncCheck check;
+        AudioSource src;
+        bool wasOn;
+        readonly List<double> sinceKey = new List<double>();      // what the player saw since the last key press
+        int pressAt = -1;
+        KeyCode key = KeyCode.None;
+        bool finishRecorded;
+
+        public void BeforeCoroutines(int frame, double dspTrue, double seen, OffbeatStagePlayer sp, AudioSource music)
+        {
+            var log = r.sync;
+
+            Input.pressed.Clear();
+            if (key != KeyCode.None && frame >= pressAt) { Input.pressed.Add(key); key = KeyCode.None; log.presses++; }
+
+            Call(sp, "Update");
+            if (check != null && !check.Finished) Call(check, "Update");
+            Input.pressed.Clear();
+
+            if (check != null && !finishRecorded)
+            {
+                if (check.Finished)
+                {
+                    finishRecorded = true;
+                    log.finishedAt = seen;
+                    log.songScheduledByThen = music != null ? music.scheduledLog.Count : 0;
+                    log.stageLatencyAtFinish = sp.audioLatency;
+                    log.checkLatency = check.Latency;
+                    log.saved = check.Saved;
+                    log.clicks = new List<double>(src.scheduledLog);
+                    log.clickCalledAt = new List<double>(src.scheduledCalledAt);
+                }
+                else
+                {
+                    // while the check is up nothing may be saved, and the stage player's own delay stays put
+                    if (PlayerPrefs.HasKey("Offbeat.AudioLatency")) log.prefDuringCheck = true;
+                    if (Mathf.Abs(sp.audioLatency - sc.latency) > 1e-6f) log.latencyChangedDuringCheck = true;
+                }
+            }
+        }
+
+        public void AfterCoroutines(int frame, double dspTrue, double seen, OffbeatStagePlayer sp)
+        {
+            var log = r.sync;
+
+            // the stage's own hint label, drawn every frame (it must not throw)
+            Call(sp, "OnGUI");
+
+            if (check == null)
+            {
+                var g = GameObject.all.Find(x => x != null && !x.destroyed && x.name == "Offbeat Sync Check");
+                if (g == null) return;
+                check = g.GetComponent<OffbeatSyncCheck>();
+                src = (AudioSource)GetF(check, "source");
+                log.checkSeen = true;
+            }
+
+            if (check.Finished) return;
+
+            Call(check, "OnGUI");
+
+            bool on = check.FlashIsOn();
+            if (on && !wasOn)
+            {
+                // which click is this flash for: the latest one that is at least `Latency` old
+                double c = double.NaN;
+                foreach (double t in src.scheduledLog) if (t + check.Latency <= seen + 1e-9 && (double.IsNaN(c) || t > c)) c = t;
+
+                if (!double.IsNaN(c))
+                {
+                    if (log.flashLag.Count < 3) log.flashLag.Add(seen - (c + check.Latency));
+
+                    // what a person sees and hears: the picture reaches the eye `screenDelay` after the frame is drawn,
+                    // the click reaches the ear `trueDelay` after the audio clock said so
+                    double offset = (dspTrue + sc.screenDelay) - (c + sc.trueDelay);
+                    log.rounds++;
+                    sinceKey.Add(offset);
+                    int reaction = 12;               // frames: about 0.2 s to react
+
+                    if (sc.userAction == "esc")
+                    {
+                        if (log.rounds == 1) { key = KeyCode.RightBracket; pressAt = frame + reaction; }
+                        else if (log.rounds == 3) { key = KeyCode.Escape; pressAt = frame + reaction; }
+                    }
+                    else if (sinceKey.Count >= 2)
+                    {
+                        // a person judges a few repeats, not a single flash
+                        double avg = (sinceKey[sinceKey.Count - 1] + sinceKey[sinceKey.Count - 2]) * 0.5;
+                        log.finalOffset = avg;
+
+                        if (Math.Abs(avg) <= 0.012) key = KeyCode.Return;
+                        else if (Math.Abs(avg) > 0.08) key = avg < 0 ? KeyCode.UpArrow : KeyCode.DownArrow;
+                        else if (avg < 0) key = (log.rounds % 2 == 0) ? KeyCode.RightBracket : KeyCode.RightArrow;
+                        else key = (log.rounds % 2 == 0) ? KeyCode.LeftBracket : KeyCode.LeftArrow;
+
+                        pressAt = frame + reaction;
+                        sinceKey.Clear();
+                    }
+
+                    if (log.rounds > 80) { key = KeyCode.Escape; pressAt = frame + reaction; }      // give up (the test then fails on the result)
+                }
+            }
+            wasOn = on;
+        }
+    }
+
     static Result Run(Scenario sc)
     {
         // a clean slate
@@ -132,6 +270,9 @@ public static class StageSimMain
         Time.time = 0f; Time.unscaledTime = 0f; Time.frameCount = 0; Time.timeScale = 1f;
         Cursor.visible = true;
         song.loadState = AudioDataLoadState.Unloaded;
+        PlayerPrefs.DeleteAll();
+        Input.pressed.Clear();
+        foreach (var old2 in GameObject.all.ToArray()) if (old2 != null && old2.name == "Offbeat Sync Check") UnityEngine.Object.Destroy(old2);
 
         var r = new Result();
         AudioSettings.dspTime = r.dsp0;
@@ -183,6 +324,8 @@ public static class StageSimMain
         sp.player = pgo.transform;
         sp.playMusic = true;
         sp.audioLatency = sc.latency;
+        sp.syncCheckFirstRun = sc.checkEnabled;
+        if (!float.IsNaN(sc.remembered)) PlayerPrefs.SetFloat("Offbeat.AudioLatency", sc.remembered);
         Call(sp, "Awake");
         r.sp = sp;
 
@@ -201,9 +344,11 @@ public static class StageSimMain
 
         var rng = new System.Random(5);
         double dspTrue = r.dsp0;
-        double endTime = stage.stageLength + 4.5;
+        double endTime = stage.stageLength + 4.5 + (sc.checkEnabled ? 120 : 0);      // (with the check: from when the song starts, see below)
         double realTime = 0;
         int loadWaited = 0;
+        int frameNo = 0;
+        var user = new SyncUser { sc = sc, r = r };
 
         while (realTime < endTime)
         {
@@ -228,7 +373,16 @@ public static class StageSimMain
             {
                 r.music = music;
                 double start = music.scheduledStart;
-                if (start >= 0 && r.plannedStart < 0) r.plannedStart = start;
+                if (start >= 0 && r.plannedStart < 0)
+                {
+                    r.plannedStart = start;
+                    if (sc.checkEnabled)
+                    {
+                        // whatever delay the check (or the saved one) gave is the delay for the rest of the run
+                        sc.latency = sp.audioLatency;
+                        endTime = realTime + stage.stageLength + 4.5;
+                    }
+                }
                 if (music.isPlaying && start >= 0)
                 {
                     r.actualStart = start + sc.late;
@@ -237,8 +391,13 @@ public static class StageSimMain
                 }
             }
 
+            frameNo++;
+            if (sc.checkEnabled) user.BeforeCoroutines(frameNo, dspTrue, seen, sp, music);
+
             Scheduler.Step();
             UnityEngine.Object.FlushDestroyed();
+
+            if (sc.checkEnabled) user.AfterCoroutines(frameNo, dspTrue, seen, sp);
 
             // a hit near the right wall of the box, 0.1 s of song before each change
             if (r.actualStart > 0)
@@ -293,7 +452,7 @@ public static class StageSimMain
 
     static bool Near(Vector2 a, Vector2 b, float e = 0.001f) { return Mathf.Abs(a.x - b.x) < e && Mathf.Abs(a.y - b.y) < e; }
 
-    static void Analyse(Scenario sc)
+    static Result Analyse(Scenario sc)
     {
         Console.WriteLine("== " + sc.name);
         Result r = Run(sc);
@@ -302,7 +461,7 @@ public static class StageSimMain
         double tol = sc.chunk + 2 * frame + 0.012;           // clock granularity, a frame or two
 
         Check(r.music != null && r.actualStart > 0, "the song never started");
-        if (r.music == null) return;
+        if (r.music == null) return r;
 
         // 1. fully loaded before it was scheduled
         Check(r.loadStateWhenScheduled == AudioDataLoadState.Loaded,
@@ -442,6 +601,84 @@ public static class StageSimMain
         bool pointerHidden = fr.Exists(f => !f.cursor);
         Check(pointerHidden, "the mouse pointer was never hidden during the stage");
         Console.WriteLine("   song really started at dsp+" + (r.actualStart - r.dsp0).ToString("F3") + "  (planned +" + (r.plannedStart - r.dsp0).ToString("F3") + "),  frames " + fr.Count);
+        return r;
+    }
+
+    // The sync check: what has to be true on top of everything Analyse looks at.
+    static void SyncChecks(Scenario sc, Result r)
+    {
+        var l = r.sync;
+        const string key = "Offbeat.AudioLatency";
+
+        if (!float.IsNaN(sc.remembered))
+        {
+            // a delay is already saved: no check, the song is scheduled straight away
+            Check(!l.checkSeen, "the sync check showed although a delay was already saved");
+            Check(r.plannedStart - r.dsp0 < 0.5, "the song was scheduled " + (r.plannedStart - r.dsp0).ToString("F2") + " s after the start (no check, so at once)");
+            Check(Mathf.Abs(r.sp.audioLatency - sc.remembered) < 1e-4f, "the saved delay " + sc.remembered + " was not used: " + r.sp.audioLatency);
+            Check(Mathf.Abs(PlayerPrefs.GetFloat(key, -1f) - sc.remembered) < 1e-4f, "the saved delay was changed to " + PlayerPrefs.GetFloat(key, -1f));
+            Console.WriteLine("   saved delay " + sc.remembered + " used, no check, song scheduled at dsp+" + (r.plannedStart - r.dsp0).ToString("F2"));
+            return;
+        }
+
+        Check(l.checkSeen, "the sync check never showed on a first run");
+        if (!l.checkSeen) return;
+        Check(l.finishedAt > 0, "the sync check never ended");
+        if (l.finishedAt < 0) return;
+
+        // the song waits for the check, and starts after it
+        Check(l.songScheduledByThen == 0, "the song was scheduled " + l.songScheduledByThen + " time(s) while the sync check was still up");
+        double lead = r.plannedStart - l.finishedAt;
+        Check(lead >= 0 && lead < 0.5, "the song was scheduled " + lead.ToString("F3") + " s after the check ended (wanted straight after)");
+
+        // nothing is saved and nothing moves until the player accepts; the stage's own [ ] keys stay quiet meanwhile
+        Check(!l.prefDuringCheck, "a delay was saved before the player accepted");
+        Check(!l.latencyChangedDuringCheck, "the stage player's own delay moved while the check was up");
+
+        // the clicks: one every 0.8 s, each scheduled well ahead on the audio clock
+        Check(l.clicks.Count >= 2, "only " + l.clicks.Count + " click(s) were scheduled");
+        for (int i = 1; i < l.clicks.Count; i++)
+            Check(Math.Abs(l.clicks[i] - l.clicks[i - 1] - OffbeatSyncCheck.Period) < 1e-6, "clicks " + (i - 1) + " and " + i + " are " + (l.clicks[i] - l.clicks[i - 1]).ToString("F4") + " s apart");
+        for (int i = 0; i < l.clicks.Count; i++)
+        {
+            double ahead = l.clicks[i] - l.clickCalledAt[i];
+            Check(ahead > 0.25 && ahead < 0.45, "click " + i + " was scheduled " + ahead.ToString("F3") + " s ahead (wanted ~0.35)");
+        }
+
+        // the flash lights exactly `delay` after its click (to within a frame and the audio clock's coarseness)
+        double frame = 1.0 / sc.fps;
+        Check(l.flashLag.Count >= 2, "fewer than two flashes seen");
+        foreach (double lag in l.flashLag)
+            Check(lag >= -1e-9 && lag <= frame + sc.chunk + 1e-6, "the first flash lit " + lag.ToString("F4") + " s after click + delay (frame " + frame.ToString("F4") + ")");
+
+        if (sc.userAction == "esc")
+        {
+            Check(!l.saved && !PlayerPrefs.HasKey(key), "Esc must not save anything");
+            Check(Mathf.Abs(l.checkLatency - 0.175f) < 1e-6f, "after Esc the check reports " + l.checkLatency + ", wanted the starting 0.175");
+            Check(Mathf.Abs(r.sp.audioLatency - 0.175f) < 1e-6f, "after Esc the stage uses " + r.sp.audioLatency + ", wanted the default 0.175");
+            Console.WriteLine("   Esc: nothing saved, delay stays " + r.sp.audioLatency.ToString("F3") + ", song scheduled " + lead.ToString("F2") + " s after");
+            return;
+        }
+
+        // accepted: the saved delay makes the flash meet the click
+        double ideal = sc.trueDelay - sc.screenDelay;
+        float saved = PlayerPrefs.GetFloat(key, -99f);
+        Check(l.saved && PlayerPrefs.HasKey(key), "Enter did not save the delay");
+        Check(Mathf.Abs(saved - l.checkLatency) < 1e-6f && Mathf.Abs(r.sp.audioLatency - saved) < 1e-6f, "the saved delay " + saved + ", the check's " + l.checkLatency + " and the stage's " + r.sp.audioLatency + " differ");
+        // (the flash can only light on a frame, after the audio clock's next tick: that is how much lower than the
+        // sound's true delay the best value is, in the check and in the stage alike)
+        double lo = ideal - (frame + sc.chunk) - 0.012, hi = ideal + 0.012;
+        Check(saved >= lo && saved <= hi, "saved " + saved.ToString("F3") + " s but this player's sound needs " + ideal.ToString("F3") + " s (accepted range " + lo.ToString("F3") + " .. " + hi.ToString("F3") + ")");
+        Check(Math.Abs(l.finalOffset) <= 0.012 + 1e-9, "at the end the flash and click were still " + (l.finalOffset * 1000).ToString("F0") + " ms apart");
+        Check(l.rounds <= 40, "took " + l.rounds + " flashes to settle");
+        Console.WriteLine("   saved {0:F3} s (this player needs {1:F3}); settled after {2} flashes, {3} key presses, last mismatch {4:F0} ms; song scheduled {5:F2} s after Enter",
+                          saved, ideal, l.rounds, l.presses, l.finalOffset * 1000, lead);
+    }
+
+    static void SyncAnalyse(Scenario sc)
+    {
+        Result r = Analyse(sc);
+        SyncChecks(sc, r);
     }
 
     static OffbeatStagePlayer sp(Result r) { return r.sp; }
@@ -459,9 +696,19 @@ public static class StageSimMain
         Analyse(new Scenario { name = "tight audio buffer (256 samples)", chunk = 256.0 / 48000.0 });
         Analyse(new Scenario { name = "beats given as a list of times", beatList = true });
 
+        // the first-run sync check: a pretend player with a late sound nudges the flash onto the click
+        SyncAnalyse(new Scenario { name = "first run: sync check, then the stage (sound heard 280 ms late)", checkEnabled = true, latency = 0.175f, trueDelay = 0.28 });
+        SyncAnalyse(new Scenario { name = "first run: the default delay is already right, so Enter at once", checkEnabled = true, latency = 0.175f, trueDelay = 0.23 });
+        SyncAnalyse(new Scenario { name = "first run: wireless headphones (sound heard 420 ms late)", checkEnabled = true, latency = 0.175f, trueDelay = 0.42 });
+        SyncAnalyse(new Scenario { name = "first run: very quick sound (20 ms)", checkEnabled = true, latency = 0.175f, trueDelay = 0.02 });
+        SyncAnalyse(new Scenario { name = "first run: 144 fps", checkEnabled = true, latency = 0.175f, trueDelay = 0.16, screenDelay = 0.02, fps = 144 });
+        SyncAnalyse(new Scenario { name = "first run: the player skips with Esc", checkEnabled = true, latency = 0.175f, userAction = "esc" });
+        SyncAnalyse(new Scenario { name = "later play: a saved delay (200 ms) means no check", checkEnabled = true, latency = 0.175f, remembered = 0.2f });
+
         // the audio delay keys: ] adds 10 ms, [ takes 10 ms off, backslash puts the default back
         {
             Console.WriteLine("== audio delay keys");
+            PlayerPrefs.DeleteAll();
             var go = new GameObject("keys");
             var s = go.AddComponent<OffbeatStagePlayer>();
             s.audioLatency = 0.11f;
