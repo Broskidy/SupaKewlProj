@@ -342,6 +342,7 @@ namespace UnityEngine
         public AudioClip clip { get; set; }
         public float volume { get; set; }
         public float pitch { get; set; }
+        public bool ignoreListenerPause { get; set; }
         public bool loop { get; set; }
         public bool mute { get; set; }
         public bool playOnAwake { get; set; }

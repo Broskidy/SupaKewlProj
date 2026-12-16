@@ -546,7 +546,7 @@ namespace UnityEngine
         public static float time { get; set; }
         public static float unscaledTime { get; set; }
         public static float timeScale { get; set; }
-        public static float realtimeSinceStartup { get; }
+        public static float realtimeSinceStartup { get; set; }
         public static int frameCount { get; set; }
         public static float smoothDeltaTime { get; }
         public static double timeAsDouble { get; }
@@ -572,7 +572,7 @@ namespace UnityEngine
         public static HashSet<KeyCode> pressed = new HashSet<KeyCode>();
         public static bool GetKey(KeyCode k) => held.Contains(k);
         public static bool GetKeyDown(KeyCode k) => pressed.Contains(k);
-        public static bool GetKeyUp(KeyCode k) => false;
+        public static HashSet<KeyCode> released = new HashSet<KeyCode>(); public static bool GetKeyUp(KeyCode k) => released.Contains(k);
         public static bool GetKey(string k) => false;
         public static bool GetKeyDown(string k) => false;
         public static bool GetKeyUp(string k) => false;
@@ -617,7 +617,7 @@ namespace UnityEngine
         public static bool isEditor { get; }
         public static int targetFrameRate { get; set; }
         public static string version { get; }
-        public static string dataPath { get; }
+        public static string dataPath { get; } = "/tmp/offbeat_check/Assets";
         public static string persistentDataPath { get; }
         public static bool CanStreamedLevelBeLoaded(string n) => true;
         public static void Quit() { }
