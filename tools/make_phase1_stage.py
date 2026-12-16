@@ -109,40 +109,38 @@ def gd(script, pylons=(), hits=None):
     return f
 
 
-# Geometry Dash I: the groove (bars 11-15).  Every jump is pressed on a snare / kick of the track.
-GD_GROOVE = [('tiny3|spike', 177), ('spike', 181), ('spike', 185), ('double|spike', 189),
-             ('block_spike|block3|spike', 193), ('medium2|double|spike', 205),
-             ('stairs|block3|spike', 209), ('spike', 222),
-             ('pad_carpet|carpet4|spike', 227), ('spike_gap_spike|spike', 233),
-             ('orb_gap|gap4|spike', 245)]
+# Geometry Dash I: the groove (bars 11-15).  Every jump is pressed on a beat of the track (the pulse or a big drum hit).
+GD_GROOVE = [('tiny3|spike', 177), ('spike', 181), ('double|spike', 185), ('hop2|spike', 189),
+             ('block_spike|block3|spike', 197), ('orb_gap|gap4|spike', 209),
+             ('medium2|double|spike', 221), ('pad_carpet|carpet4|spike', 225), ('spike', 233)]
 # Geometry Dash II: the build.  The ship flies a cave that rises and falls with the bass line, a gate on every
-# second step (the snare roll).
-GD_SHIP = [('ship', 664, 706, dict(layers=('bass', 'mid'), spacing=2, gap=3, width=2, wave=16, follow=0.3)),
+# second step (the snare roll, starting on the pulse), then a portal back to the cube and a last jump.
+GD_SHIP = [('ship', 665, 707, dict(layers=('bass', 'mid'), spacing=2, gap=3, width=2, wave=16, follow=0.3)),
            ('portal_cube', 709), ('spike', 713)]
 
 
-# Geometry Dash III: the drop (bars 53-56).  Faster: a jump on nearly every kick.
-GD_DROP = [('double|spike', 863), ('medium3|spike', 867), ('block_spike|block3|spike', 872),
-           ('half_spike|spike', 884), ('pad_carpet|carpet4|spike', 893), ('orb_gap|gap4|spike', 901)]
+# Geometry Dash III: the drop (bars 53-56).  Faster: a jump on the big hits.
+GD_DROP = [('double|spike', 865), ('medium3|spike', 869), ('block_spike|block3|spike', 873),
+           ('half_spike|spike', 885), ('pad_carpet|carpet4|spike', 893), ('orb_gap|gap4|spike', 897)]
 
 
 # (key, name, cut step, arena, builder, proof speed).  The proof speed is the speed of the slowest player
 # the pattern is still possible for (the real player moves at 5.0): a lower number is a harder pattern.
 PLAN = [
     ('osu1', 'Stutter orbs', 24, MID, song(osu('flow', seed=1, min_gap=2, smin=1.6, smax=3.4), per_beat=1.6, floor=0.45, gap=2), 3.8),
-    ('ddr1', 'DDR bass holds', 67, DDRA, song(ddr_song(7.5, 'drums', hold_layers=('bass',), max_holds=2), per_beat=1.3, floor=0.5, gap=2), 3.5),
+    ('ddr1', 'DDR beats', 67, DDRA, song(ddr_song(7.5, 'drums', max_holds=0), per_beat=1.3, floor=0.5, gap=2), 3.5),
     ('saber1', 'Saber groove', 105, WIDE, song(saber(5, 11), per_beat=1.2, floor=0.5, gap=3), 4.0),
-    ('gd1', 'GD groove', 161, GD_ARENA, gd(GD_GROOVE, pylons=range(177, 257, 16)), 4.4),
-    ('piano1', 'Piano bridge', 257, PIANO_BOARD, song(piano_song('melody', hold_layers=('bass', 'mid'), max_holds=3), per_beat=0.9, floor=0.5, gap=3), 3.8),
-    ('sl1', 'Slider drone', 321, WIDE, sliders_song(max_sliders=2), 3.9),
-    ('ddr2', 'DDR long hold', 385, DDRA, song(ddr_song(7.0, 'melody', hold_layers=('bass', 'mid'), max_holds=2, hold_max_n=34), per_beat=1.0, floor=0.5, gap=2), 3.5),
-    ('piano2', 'Piano rolls', 433, PIANO_BOARD, song(piano_song('drums', hold_layers=('bass', 'mid'), max_holds=1), per_beat=1.4, floor=0.45, gap=2), 3.8),
+    ('gd1', 'GD groove', 161, GD_ARENA, gd(GD_GROOVE, pylons=range(177, 241, 16)), 4.4),
+    ('piano1', 'Piano bridge', 241, PIANO_BOARD, song(piano_song('melody', max_holds=1), per_beat=0.9, floor=0.5, gap=3), 3.8),
+    ('sl1', 'Slider drone', 321, WIDE, sliders_song(max_sliders=1), 3.9),
+    ('ddr2', 'DDR long hold', 369, DDRA, song(ddr_song(7.0, 'melody', max_holds=1), per_beat=1.0, floor=0.5, gap=2), 3.5),
+    ('piano2', 'Piano rolls', 433, PIANO_BOARD, song(piano_song('drums', max_holds=0), per_beat=1.4, floor=0.45, gap=2), 3.8),
     ('osu2', 'Orb jumps', 481, MID, song(osu('jumps', level=4, min_gap=3, seed=3, smin=1.8, smax=4.4), per_beat=1.6, floor=0.5, gap=3), 3.9),
-    ('ddr3', 'DDR groove', 529, DDRA, song(ddr_song(8.0, 'drums', hold_layers=('bass',), max_holds=2), per_beat=1.7, floor=0.5, gap=2), 3.5),
+    ('ddr3', 'DDR groove', 529, DDRA, song(ddr_song(8.0, 'drums', max_holds=0), per_beat=1.7, floor=0.5, gap=2), 3.5),
     ('saber2', 'Saber accents', 577, NORMAL_W, song(saber(5, 31, 1.2, 7.5, BLUE), per_beat=1.4, floor=0.5, gap=3), 4.2),
     ('gd2', 'GD ship', 641, GD_ARENA, gd(GD_SHIP, pylons=range(657, 721, 16)), 4.4),
-    ('sl2', 'Slider build', 721, MID, sliders_song(max_sliders=2), 4.1),
-    ('ddr4', 'DDR build', 769, DDRA, song(ddr_song(8.0, 'drums', hold_layers=('bass',), max_holds=3, hold_max_n=34), per_beat=1.8, floor=0.5, gap=2), 3.5),
+    ('sl2', 'Slider build', 721, MID, sliders_song(max_sliders=1), 4.1),
+    ('ddr4', 'DDR build', 773, DDRA, song(ddr_song(8.0, 'drums', max_holds=1), per_beat=1.8, floor=0.5, gap=2), 3.5),
     ('gd3', 'GD drop', 849, GD_ARENA, gd(GD_DROP, pylons=range(849, 913, 16)), 4.4),
     ('osu3', 'Finale orbs', 913, WIDE, song(osu('flow', level=4, min_gap=2, seed=7, smin=1.6, smax=3.6), per_beat=1.8, floor=0.5, gap=2), 4.4),
 ]

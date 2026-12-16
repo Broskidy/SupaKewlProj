@@ -51,9 +51,9 @@ RECIPES = {
     'gap3': (lambda p, v=0: hz('Gap', p, w=3), [0]),
     'gap4': (lambda p, v=0: hz('Gap', p, w=4), [0]),
     'block3': (lambda p, v=0: hz('Block', p, w=3), [0]),
-    'block_spike': (lambda p, v=0: (hz('Block', p, w=3), hz('Spike', p + 7)), [0, 7]),
+    'block_spike': (lambda p, v=0: (hz('Block', p, w=3), hz('Spike', p + 8)), [0, 8]),
     'block_double': (lambda p, v=0: (hz('Block', p, w=3), hz('Spike', p + 8, w=2)), [0, 8]),
-    'half_spike': (lambda p, v=0: (hz('HalfBlock', p, w=3), hz('Spike', p + 6)), [0, 6]),
+    'half_spike': (lambda p, v=0: (hz('HalfBlock', p, w=3), hz('Spike', p + 8)), [0, 8]),
     'stairs': (lambda p, v=0: (hz('Block', p, w=3), hz('Block', p + 8, w=3, h=2)), [0, 8]),
     'stairs4': (lambda p, v=0: (hz('Block', p, w=4), hz('Block', p + 8, w=4, h=2)), [0, 8]),
     'spike_gap_spike': (lambda p, v=0: (hz('Spike', p), hz('Gap', p + 4, w=2), hz('Spike', p + 8)), [0, 4, 8]),
@@ -75,9 +75,8 @@ def hit_windows(steps, before=0.06, after=0.07):
 
 
 def song_hits(s0, s1):
-    """Every step of [s0, s1) where the drums really hit (kick / snare / clap), the places W may be pressed."""
-    return [s for s in range(s0, s1) if max(pm.WEIGHTS[k] * pm.rh.S[k][s] for k in ('kick', 'snare', 'clap')) >= 0.45
-            or (s - 1) % 4 == 0]
+    """Every beat of the song in [s0, s1): the pulse and the big drum hits.  W may only be pressed on these."""
+    return [s for s in range(s0, s1) if pm.hit_score(s) >= 0.5]
 
 
 def _survivable(begin, last, beam=700, press=None):

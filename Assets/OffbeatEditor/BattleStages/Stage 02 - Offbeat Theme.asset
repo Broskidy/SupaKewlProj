@@ -37,7 +37,7 @@ MonoBehaviour:
     pianoRows: 5
     geometryDash: 0
     gdSpeed: 6
-  - label: 02 DDR bass holds
+  - label: 02 DDR beats
     time: 9.6076
     blackout: 1
     center: {x: 0.0, y: 1.0}
@@ -67,10 +67,10 @@ MonoBehaviour:
     pianoRows: 5
     geometryDash: 1
     gdSpeed: 6
-    gdBeatSeconds: 0.57221
-    gdBeatOffset: 22.4875
+    gdBeatSeconds: 0.57216
+    gdBeatOffset: 22.4879
   - label: 05 Piano bridge
-    time: 36.7946
+    time: 34.5034
     blackout: 1
     center: {x: 0.0, y: 1.0}
     size: {x: 5.04, y: 9.0}
@@ -90,7 +90,7 @@ MonoBehaviour:
     geometryDash: 0
     gdSpeed: 6
   - label: 07 DDR long hold
-    time: 55.0988
+    time: 52.8131
     blackout: 1
     center: {x: 0.0, y: 1.0}
     size: {x: 6.0, y: 9.0}
@@ -162,7 +162,7 @@ MonoBehaviour:
     geometryDash: 0
     gdSpeed: 6
   - label: 14 DDR build
-    time: 109.9819
+    time: 110.5532
     blackout: 1
     center: {x: 0.0, y: 1.0}
     size: {x: 6.0, y: 9.0}
@@ -228,46 +228,12 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 01 Stutter orbs 38
+  - attackName: 01 Stutter orbs 39
     attackType: 1
-    startTime: 4.4552
+    startTime: 4.5982
     duration: 1.0
     movementStartDelay: 0
-    position: {x: 1.483, y: -0.561}
-    size: {x: 2.0, y: 2.0}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0.0
-    color: 4
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 01 Stutter orbs 42
-    attackType: 1
-    startTime: 5.027
-    duration: 1.0
-    movementStartDelay: 0
-    position: {x: 2.856, y: 1.649}
+    position: {x: 2.185, y: 0.368}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -296,12 +262,12 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 01 Stutter orbs 47
+  - attackName: 01 Stutter orbs 45
     attackType: 1
-    startTime: 5.7418
+    startTime: 5.4559
     duration: 1.0
     movementStartDelay: 0
-    position: {x: -0.405, y: 0.686}
+    position: {x: -1.034, y: 1.463}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -318,7 +284,7 @@ MonoBehaviour:
     anyDirection: 0
     circleRadius: 1
     colourSeconds: 0.0
-    color: 4
+    color: 1
     arrowFacing: 0
     ddrLaneNumber: 0
     pianoColumn: 0
@@ -335,7 +301,7 @@ MonoBehaviour:
     startTime: 6.1712
     duration: 1.0
     movementStartDelay: 0
-    position: {x: 0.871, y: -1.616}
+    position: {x: 2.209, y: 0.44}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -364,12 +330,46 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 01 Stutter orbs 54
+  - attackName: 01 Stutter orbs 53
     attackType: 1
-    startTime: 6.7447
+    startTime: 6.6017
     duration: 1.0
     movementStartDelay: 0
-    position: {x: 2.846, y: 0.875}
+    position: {x: 0.001, y: -1.0}
+    size: {x: 2.0, y: 2.0}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0.0
+    color: 1
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: 01 Stutter orbs 57
+    attackType: 1
+    startTime: 7.1738
+    duration: 1.0
+    movementStartDelay: 0
+    position: {x: -2.174, y: 1.042}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -398,111 +398,7 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 01 Stutter orbs 58
-    attackType: 1
-    startTime: 7.317
-    duration: 1.0
-    movementStartDelay: 0
-    position: {x: -0.262, y: 1.522}
-    size: {x: 2.0, y: 2.0}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0.0
-    color: 1
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 01 Stutter orbs 62
-    attackType: 1
-    startTime: 7.8904
-    duration: 1.0
-    movementStartDelay: 0
-    position: {x: -0.019, y: -1.648}
-    size: {x: 2.0, y: 2.0}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0.0
-    color: 1
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 02 DDR bass holds 79 L2
-    attackType: 2
-    startTime: 10.2112
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 02 DDR bass holds 81 L2
+  - attackName: 02 DDR beats 81 L2
     attackType: 2
     startTime: 10.4971
     duration: 1.1133
@@ -538,81 +434,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 02 DDR bass holds 83 L4
+  - attackName: 02 DDR beats 85 L3
     attackType: 2
-    startTime: 10.7834
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 02 DDR bass holds 87 L1
-    attackType: 2
-    startTime: 11.3555
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 02 DDR bass holds 89 L3
-    attackType: 2
-    startTime: 11.6417
+    startTime: 11.0692
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -646,45 +470,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 02 DDR bass holds 91 L4
+  - attackName: 02 DDR beats 89 L2
     attackType: 2
-    startTime: 11.9276
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 02 DDR bass holds 93 L2
-    attackType: 2
-    startTime: 12.215
+    startTime: 11.6417
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -718,9 +506,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 02 DDR bass holds 95 L1
+  - attackName: 02 DDR beats 93 L3
     attackType: 2
-    startTime: 12.5022
+    startTime: 12.215
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -730,8 +518,8 @@ MonoBehaviour:
     movementSpeed: 7.5
     path: []
     straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
+    - {x: 0.725, y: -3.7}
+    - {x: 0.725, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -743,8 +531,8 @@ MonoBehaviour:
     circleRadius: 1
     colourSeconds: 0
     color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
+    arrowFacing: 1
+    ddrLaneNumber: 3
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -754,9 +542,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 02 DDR bass holds 99 L4
+  - attackName: 02 DDR beats 97 L2
     attackType: 2
-    startTime: 13.0741
+    startTime: 12.7882
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -766,8 +554,8 @@ MonoBehaviour:
     movementSpeed: 7.5
     path: []
     straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
+    - {x: -0.725, y: -3.7}
+    - {x: -0.725, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -779,8 +567,8 @@ MonoBehaviour:
     circleRadius: 1
     colourSeconds: 0
     color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
+    arrowFacing: 3
+    ddrLaneNumber: 2
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -790,9 +578,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 02 DDR bass holds 102 L1
+  - attackName: 02 DDR beats 101 L3
     attackType: 2
-    startTime: 13.5029
+    startTime: 13.36
     duration: 1.1133
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -802,8 +590,8 @@ MonoBehaviour:
     movementSpeed: 7.5
     path: []
     straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
+    - {x: 0.725, y: -3.7}
+    - {x: 0.725, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -815,44 +603,8 @@ MonoBehaviour:
     circleRadius: 1
     colourSeconds: 0
     color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 02 DDR bass holds 104 L4
-    attackType: 2
-    startTime: 13.7896
-    duration: 1.1133
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.5
-    path: []
-    straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
+    arrowFacing: 1
+    ddrLaneNumber: 3
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -867,7 +619,7 @@ MonoBehaviour:
     startTime: 15.8652
     duration: 0.9
     movementStartDelay: 0
-    position: {x: 3.269, y: 0.659}
+    position: {x: -3.053, y: -0.157}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -901,7 +653,7 @@ MonoBehaviour:
     startTime: 16.7652
     duration: 1.2445
     movementStartDelay: 0
-    position: {x: 3.269, y: -1.204}
+    position: {x: -1.734, y: 1.162}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -929,13 +681,13 @@ MonoBehaviour:
     sliderShape: 0
     sliderRepeats: 0
     sliderKeys: []
-    blockAngle: 0.0
+    blockAngle: 135.0
   - attackName: 03 Saber groove block 2
     attackType: 0
     startTime: 17.3373
     duration: 1.2444
     movementStartDelay: 0
-    position: {x: 1.383, y: -2.074}
+    position: {x: 0.739, y: 1.777}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -963,81 +715,13 @@ MonoBehaviour:
     sliderShape: 0
     sliderRepeats: 0
     sliderKeys: []
-    blockAngle: -90.0
+    blockAngle: 75.0
   - attackName: 03 Saber groove block 3
     attackType: 0
     startTime: 17.9097
-    duration: 1.817
+    duration: 1.2452
     movementStartDelay: 0
-    position: {x: -1.471, y: -0.928}
-    size: {x: 1.2, y: 1.2}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 2
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: -105.0
-  - attackName: 03 Saber groove block 4
-    attackType: 0
-    startTime: 19.0549
-    duration: 1.244
-    movementStartDelay: 0
-    position: {x: -4.228, y: -0.928}
-    size: {x: 1.2, y: 1.2}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 2
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: -90.0
-  - attackName: 03 Saber groove block 5
-    attackType: 0
-    startTime: 20.1989
-    duration: 1.2446
-    movementStartDelay: 0
-    position: {x: -3.789, y: -2.237}
+    position: {x: 2.949, y: 0.468}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -1066,12 +750,80 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 45.0
-  - attackName: 03 Saber groove orb 21.92
+  - attackName: 03 Saber groove block 4
+    attackType: 0
+    startTime: 18.4817
+    duration: 1.8172
+    movementStartDelay: 0
+    position: {x: 4.713, y: -2.137}
+    size: {x: 1.2, y: 1.2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 2
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 15.0
+  - attackName: 03 Saber groove block 5
+    attackType: 0
+    startTime: 19.6267
+    duration: 1.2446
+    movementStartDelay: 0
+    position: {x: 3.068, y: -1.393}
+    size: {x: 1.2, y: 1.2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 2
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: -135.0
+  - attackName: 03 Saber groove orb 21.34
     attackType: 1
-    startTime: 21.0153
+    startTime: 20.4435
     duration: 0.9
     movementStartDelay: 0
-    position: {x: -3.37, y: 0.441}
+    position: {x: 0.015, y: 1.324}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -1102,10 +854,10 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: 03 Saber groove block 6
     attackType: 0
-    startTime: 21.7724
-    duration: 1.2443
+    startTime: 21.3435
+    duration: 1.244
     movementStartDelay: 0
-    position: {x: -2.426, y: -1.194}
+    position: {x: 1.867, y: 1.324}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -1133,7 +885,7 @@ MonoBehaviour:
     sliderShape: 0
     sliderRepeats: 0
     sliderKeys: []
-    blockAngle: 30.0
+    blockAngle: 90.0
   - attackName: GD Pylon
     attackType: 4
     startTime: 23.7024
@@ -1238,11 +990,11 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Spike
     attackType: 4
-    startTime: 25.096
+    startTime: 25.0404
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
-    size: {x: 1, y: 1}
+    size: {x: 2, y: 1}
     visibleOutsideArena: 0
     movementType: 0
     movementSpeed: 3
@@ -1272,11 +1024,11 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Spike
     attackType: 4
-    startTime: 25.6129
+    startTime: 25.6685
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
-    size: {x: 2, y: 1}
+    size: {x: 1, y: 1}
     visibleOutsideArena: 0
     movementType: 0
     movementSpeed: 3
@@ -1338,9 +1090,43 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
+  - attackName: GD Spike
+    attackType: 4
+    startTime: 26.2404
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 1, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 26.1293
+    startTime: 26.7011
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -1374,7 +1160,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Spike
     attackType: 4
-    startTime: 27.241
+    startTime: 27.9566
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -1401,40 +1187,6 @@ MonoBehaviour:
     pianoExtraRows: 0
     gdKind: 0
     gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: GD MediumSpikes
-    attackType: 4
-    startTime: 27.901
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0.0, y: 0.0}
-    size: {x: 2, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 3
-    gdVariant: 1
     gdCeiling: 0
     sliderShape: 0
     sliderRepeats: 0
@@ -1474,13 +1226,13 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: GD Block
+  - attackName: GD Gap
     attackType: 4
-    startTime: 28.4178
+    startTime: 28.3622
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
-    size: {x: 3, y: 1}
+    size: {x: 4, y: 1}
     visibleOutsideArena: 0
     movementType: 0
     movementSpeed: 3
@@ -1501,20 +1253,20 @@ MonoBehaviour:
     ddrLaneNumber: 0
     pianoColumn: 0
     pianoExtraRows: 0
-    gdKind: 4
+    gdKind: 9
     gdVariant: 0
     gdCeiling: 0
     sliderShape: 0
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: GD Block
+  - attackName: GD MediumSpikes
     attackType: 4
-    startTime: 29.5615
+    startTime: 30.189
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
-    size: {x: 3, y: 2}
+    size: {x: 2, y: 1}
     visibleOutsideArena: 0
     movementType: 0
     movementSpeed: 3
@@ -1535,16 +1287,16 @@ MonoBehaviour:
     ddrLaneNumber: 0
     pianoColumn: 0
     pianoExtraRows: 0
-    gdKind: 4
-    gdVariant: 0
+    gdKind: 3
+    gdVariant: 1
     gdCeiling: 0
     sliderShape: 0
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: GD Spike
+  - attackName: GD JumpPad
     attackType: 4
-    startTime: 30.3877
+    startTime: 30.5673
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -1569,7 +1321,7 @@ MonoBehaviour:
     ddrLaneNumber: 0
     pianoColumn: 0
     pianoExtraRows: 0
-    gdKind: 0
+    gdKind: 6
     gdVariant: 0
     gdCeiling: 0
     sliderShape: 0
@@ -1610,43 +1362,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: GD JumpPad
-    attackType: 4
-    startTime: 30.8539
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0.0, y: 0.0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 6
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
   - attackName: GD LittleSpikes
     attackType: 4
-    startTime: 31.0372
+    startTime: 30.7506
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -1712,179 +1430,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: GD Gap
-    attackType: 4
-    startTime: 32.4781
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0.0, y: 0.0}
-    size: {x: 2, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 9
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: GD Pylon
-    attackType: 4
-    startTime: 32.8562
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0.0, y: 0.0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 8
-    gdVariant: 0
-    gdCeiling: 1
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: GD Spike
-    attackType: 4
-    startTime: 33.1062
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0.0, y: 0.0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: GD Gap
-    attackType: 4
-    startTime: 33.7842
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0.0, y: 0.0}
-    size: {x: 7, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 9
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: GD JumpOrb
-    attackType: 4
-    startTime: 34.0004
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0.0, y: -1.0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 7
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 05 Piano bridge 277
+  - attackName: 05 Piano bridge 261
     attackType: 3
-    startTime: 37.9568
+    startTime: 35.6671
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1908,7 +1456,7 @@ MonoBehaviour:
     arrowFacing: 0
     ddrLaneNumber: 0
     pianoColumn: 2
-    pianoExtraRows: 0
+    pianoExtraRows: 8
     gdKind: 0
     gdVariant: 0
     gdCeiling: 0
@@ -1916,9 +1464,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 05 Piano bridge 280
+  - attackName: 05 Piano bridge 288
     attackType: 3
-    startTime: 38.3861
+    startTime: 39.5314
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -1950,43 +1498,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 05 Piano bridge 283
+  - attackName: 05 Piano bridge 293
     attackType: 3
-    startTime: 38.8152
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 2
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 05 Piano bridge 289
-    attackType: 3
-    startTime: 39.6743
+    startTime: 40.2462
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2010,40 +1524,6 @@ MonoBehaviour:
     arrowFacing: 0
     ddrLaneNumber: 0
     pianoColumn: 1
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 05 Piano bridge 292
-    attackType: 3
-    startTime: 40.1033
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 2
     pianoExtraRows: 0
     gdKind: 0
     gdVariant: 0
@@ -2077,7 +1557,7 @@ MonoBehaviour:
     color: 0
     arrowFacing: 0
     ddrLaneNumber: 0
-    pianoColumn: 4
+    pianoColumn: 3
     pianoExtraRows: 0
     gdKind: 0
     gdVariant: 0
@@ -2111,8 +1591,42 @@ MonoBehaviour:
     color: 0
     arrowFacing: 0
     ddrLaneNumber: 0
-    pianoColumn: 3
-    pianoExtraRows: 2
+    pianoColumn: 2
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: 05 Piano bridge 305
+    attackType: 3
+    startTime: 41.9614
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 1
+    pianoExtraRows: 0
     gdKind: 0
     gdVariant: 0
     gdCeiling: 0
@@ -2145,7 +1659,7 @@ MonoBehaviour:
     color: 0
     arrowFacing: 0
     ddrLaneNumber: 0
-    pianoColumn: 2
+    pianoColumn: 1
     pianoExtraRows: 0
     gdKind: 0
     gdVariant: 0
@@ -2179,7 +1693,7 @@ MonoBehaviour:
     color: 0
     arrowFacing: 0
     ddrLaneNumber: 0
-    pianoColumn: 4
+    pianoColumn: 3
     pianoExtraRows: 0
     gdKind: 0
     gdVariant: 0
@@ -2213,7 +1727,7 @@ MonoBehaviour:
     color: 0
     arrowFacing: 0
     ddrLaneNumber: 0
-    pianoColumn: 2
+    pianoColumn: 1
     pianoExtraRows: 0
     gdKind: 0
     gdVariant: 0
@@ -2222,23 +1736,24 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 06 Slider drone Bezier 332
+  - attackName: 06 Slider drone Linear 333
     attackType: 5
-    startTime: 46.5226
-    duration: 5.7617
+    startTime: 46.6656
+    duration: 6.0749
     movementStartDelay: 1.0
     position: {x: -1.35, y: 1.08}
     size: {x: 1.5, y: 1.5}
     visibleOutsideArena: 0
     movementType: 1
-    movementSpeed: 2.007
+    movementSpeed: 2.198
     path: []
     straightPath:
     - {x: 0.0, y: 0.0}
-    - {x: 2.911, y: -2.46}
-    - {x: 2.911, y: -2.46}
-    - {x: 2.164, y: 1.415}
-    - {x: 5.146, y: -1.169}
+    - {x: -0.611, y: -1.954}
+    - {x: 0.977, y: -0.733}
+    - {x: -0.977, y: -0.733}
+    - {x: 0.611, y: -1.954}
+    - {x: 0.0, y: 0.0}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -2257,36 +1772,32 @@ MonoBehaviour:
     gdKind: 0
     gdVariant: 0
     gdCeiling: 0
-    sliderShape: 2
+    sliderShape: 0
     sliderRepeats: 0
     sliderKeys:
-    - {x: 0.5718, y: 0.1273}
-    - {x: 1.0, y: 0.2328}
-    - {x: 1.2858, y: 0.3139}
-    - {x: 1.8575, y: 0.4412}
-    - {x: 2.1434, y: 0.5224}
-    - {x: 2.4293, y: 0.6035}
-    - {x: 2.8581, y: 0.7091}
-    - {x: 3.573, y: 0.8563}
-    - {x: 4.2617, y: 1.0}
+    - {x: 0.5715, y: 0.1252}
+    - {x: 1.1428, y: 0.2503}
+    - {x: 1.7145, y: 0.3755}
+    - {x: 2.4293, y: 0.5203}
+    - {x: 2.8581, y: 0.6241}
+    - {x: 3.43, y: 0.7494}
+    - {x: 4.0018, y: 0.8746}
+    - {x: 4.5749, y: 1.0}
     blockAngle: 0
-  - attackName: 06 Slider drone Bezier 366
-    attackType: 5
-    startTime: 51.3843
-    duration: 3.2146
-    movementStartDelay: 1.0
-    position: {x: 5.268, y: -0.939}
-    size: {x: 1.5, y: 1.5}
+  - attackName: 07 DDR long hold 384 L2
+    attackType: 2
+    startTime: 53.763
+    duration: 1.1929
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
     visibleOutsideArena: 0
     movementType: 1
-    movementSpeed: 2.286
+    movementSpeed: 7.0
     path: []
     straightPath:
-    - {x: 0.0, y: 0.0}
-    - {x: -1.643, y: -0.592}
-    - {x: -1.643, y: -0.592}
-    - {x: 0.066, y: -1.183}
-    - {x: -1.643, y: -1.775}
+    - {x: -0.725, y: -3.7}
+    - {x: -0.725, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -2295,22 +1806,93 @@ MonoBehaviour:
     rotateDuringMovement: 1
     safeSide: 0
     anyDirection: 0
-    circleRadius: 0.75
+    circleRadius: 1
     colourSeconds: 0
-    color: 4
-    arrowFacing: 0
-    ddrLaneNumber: 0
+    color: 0
+    arrowFacing: 3
+    ddrLaneNumber: 2
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
     gdVariant: 0
     gdCeiling: 0
-    sliderShape: 2
+    sliderShape: 0
     sliderRepeats: 0
-    sliderKeys:
-    - {x: 1.0005, y: 0.5546}
-    - {x: 1.7146, y: 1.0}
+    sliderKeys: []
     blockAngle: 0
+  - attackName: 07 DDR long hold 393 L3
+    attackType: 2
+    startTime: 55.0479
+    duration: 1.1929
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.0
+    path: []
+    straightPath:
+    - {x: 0.725, y: -3.7}
+    - {x: 0.725, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 1
+    ddrLaneNumber: 3
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: 07 DDR long hold hold 397 L2
+    attackType: 2
+    startTime: 55.6191
+    duration: 1.1929
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.0
+    path: []
+    straightPath:
+    - {x: -0.725, y: -3.7}
+    - {x: -0.725, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 3
+    ddrLaneNumber: 2
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+    ddrHoldLength: 33.0184
   - attackName: 07 DDR long hold 401 L1
     attackType: 2
     startTime: 56.1908
@@ -2347,7 +1929,7 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 07 DDR long hold hold 405 L4
+  - attackName: 07 DDR long hold 405 L1
     attackType: 2
     startTime: 56.762
     duration: 1.1929
@@ -2359,8 +1941,8 @@ MonoBehaviour:
     movementSpeed: 7.0
     path: []
     straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
+    - {x: -2.175, y: -3.7}
+    - {x: -2.175, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -2372,8 +1954,8 @@ MonoBehaviour:
     circleRadius: 1
     colourSeconds: 0
     color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
+    arrowFacing: 2
+    ddrLaneNumber: 1
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -2383,10 +1965,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-    ddrHoldLength: 7.0039
-  - attackName: 07 DDR long hold 408 L3
+  - attackName: 07 DDR long hold 409 L1
     attackType: 2
-    startTime: 57.1908
+    startTime: 57.3337
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2396,8 +1977,8 @@ MonoBehaviour:
     movementSpeed: 7.0
     path: []
     straightPath:
-    - {x: 0.725, y: -3.7}
-    - {x: 0.725, y: 4.65}
+    - {x: -2.175, y: -3.7}
+    - {x: -2.175, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -2409,8 +1990,8 @@ MonoBehaviour:
     circleRadius: 1
     colourSeconds: 0
     color: 0
-    arrowFacing: 1
-    ddrLaneNumber: 3
+    arrowFacing: 2
+    ddrLaneNumber: 1
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -2420,7 +2001,7 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 07 DDR long hold hold 413 L1
+  - attackName: 07 DDR long hold 413 L1
     attackType: 2
     startTime: 57.9055
     duration: 1.1929
@@ -2456,10 +2037,117 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-    ddrHoldLength: 16.0089
-  - attackName: 07 DDR long hold 414 L4
+  - attackName: 07 DDR long hold 417 L1
     attackType: 2
-    startTime: 58.0485
+    startTime: 58.478
+    duration: 1.1929
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.0
+    path: []
+    straightPath:
+    - {x: -2.175, y: -3.7}
+    - {x: -2.175, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 2
+    ddrLaneNumber: 1
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: 07 DDR long hold 421 L3
+    attackType: 2
+    startTime: 59.0497
+    duration: 1.1929
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.0
+    path: []
+    straightPath:
+    - {x: 0.725, y: -3.7}
+    - {x: 0.725, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 1
+    ddrLaneNumber: 3
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: 07 DDR long hold 425 L1
+    attackType: 2
+    startTime: 59.6215
+    duration: 1.1929
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 7.0
+    path: []
+    straightPath:
+    - {x: -2.175, y: -3.7}
+    - {x: -2.175, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 2
+    ddrLaneNumber: 1
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: 07 DDR long hold 429 L4
+    attackType: 2
+    startTime: 60.1935
     duration: 1.1929
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2493,223 +2181,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 07 DDR long hold 417 L2
-    attackType: 2
-    startTime: 58.478
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.0
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 07 DDR long hold 420 L2
-    attackType: 2
-    startTime: 58.9068
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.0
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 07 DDR long hold 422 L2
-    attackType: 2
-    startTime: 59.1926
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.0
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 07 DDR long hold 425 L2
-    attackType: 2
-    startTime: 59.6215
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.0
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 07 DDR long hold 431 L2
-    attackType: 2
-    startTime: 60.4794
-    duration: 1.1929
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 7.0
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 08 Piano rolls 451
+  - attackName: 08 Piano rolls 453
     attackType: 3
-    startTime: 62.8291
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 3
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 08 Piano rolls 454
-    attackType: 3
-    startTime: 63.2577
+    startTime: 63.1148
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2775,40 +2249,6 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 08 Piano rolls 459
-    attackType: 3
-    startTime: 63.9722
-    duration: 1.7
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 4
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
   - attackName: 08 Piano rolls 461
     attackType: 3
     startTime: 64.2581
@@ -2835,7 +2275,41 @@ MonoBehaviour:
     arrowFacing: 0
     ddrLaneNumber: 0
     pianoColumn: 3
-    pianoExtraRows: 2
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: 08 Piano rolls 465
+    attackType: 3
+    startTime: 64.8302
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 2
+    pianoExtraRows: 0
     gdKind: 0
     gdVariant: 0
     gdCeiling: 0
@@ -2868,7 +2342,7 @@ MonoBehaviour:
     color: 0
     arrowFacing: 0
     ddrLaneNumber: 0
-    pianoColumn: 2
+    pianoColumn: 3
     pianoExtraRows: 0
     gdKind: 0
     gdVariant: 0
@@ -2877,9 +2351,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 08 Piano rolls 473
+  - attackName: 08 Piano rolls 472
     attackType: 3
-    startTime: 65.9753
+    startTime: 65.8322
     duration: 1.7
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -2902,7 +2376,7 @@ MonoBehaviour:
     color: 0
     arrowFacing: 0
     ddrLaneNumber: 0
-    pianoColumn: 3
+    pianoColumn: 4
     pianoExtraRows: 0
     gdKind: 0
     gdVariant: 0
@@ -2936,7 +2410,41 @@ MonoBehaviour:
     color: 0
     arrowFacing: 0
     ddrLaneNumber: 0
-    pianoColumn: 2
+    pianoColumn: 3
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: 08 Piano rolls 477
+    attackType: 3
+    startTime: 66.5472
+    duration: 1.7
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 4
     pianoExtraRows: 0
     gdKind: 0
     gdVariant: 0
@@ -3115,46 +2623,12 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 09 Orb jumps 515
-    attackType: 1
-    startTime: 72.6797
-    duration: 1.0
-    movementStartDelay: 0
-    position: {x: -1.233, y: 0.699}
-    size: {x: 2.0, y: 2.0}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0.0
-    color: 1
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
   - attackName: 09 Orb jumps 518
     attackType: 1
     startTime: 73.1085
     duration: 1.0
     movementStartDelay: 0
-    position: {x: 1.354, y: 1.371}
+    position: {x: -2.755, y: 1.482}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -3183,12 +2657,12 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 09 Orb jumps 525
+  - attackName: 09 Orb jumps 521
     attackType: 1
-    startTime: 74.1083
+    startTime: 73.5371
     duration: 1.0
     movementStartDelay: 0
-    position: {x: -3.042, y: 1.565}
+    position: {x: -0.09, y: 1.301}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -3217,7 +2691,41 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 10 DDR groove hold 542 L4
+  - attackName: 09 Orb jumps 525
+    attackType: 1
+    startTime: 74.1083
+    duration: 1.0
+    movementStartDelay: 0
+    position: {x: -2.282, y: -1.068}
+    size: {x: 2.0, y: 2.0}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0.0
+    color: 4
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: 10 DDR groove 542 L2
     attackType: 2
     startTime: 76.495
     duration: 1.0438
@@ -3229,43 +2737,6 @@ MonoBehaviour:
     movementSpeed: 8.0
     path: []
     straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-    ddrHoldLength: 9.148
-  - attackName: 10 DDR groove 545 L2
-    attackType: 2
-    startTime: 76.9239
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
     - {x: -0.725, y: -3.7}
     - {x: -0.725, y: 4.65}
     bounceOffWalls: 0
@@ -3290,45 +2761,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 10 DDR groove 547 L2
+  - attackName: 10 DDR groove 544 L3
     attackType: 2
-    startTime: 77.2097
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 10 DDR groove 550 L3
-    attackType: 2
-    startTime: 77.6392
+    startTime: 76.781
     duration: 1.0438
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3362,9 +2797,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 10 DDR groove 553 L1
+  - attackName: 10 DDR groove 550 L1
     attackType: 2
-    startTime: 78.0684
+    startTime: 77.6392
     duration: 1.0438
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3398,9 +2833,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 10 DDR groove 555 L1
+  - attackName: 10 DDR groove 554 L4
     attackType: 2
-    startTime: 78.3546
+    startTime: 78.2116
     duration: 1.0438
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3410,8 +2845,8 @@ MonoBehaviour:
     movementSpeed: 8.0
     path: []
     straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
+    - {x: 2.175, y: -3.7}
+    - {x: 2.175, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -3423,8 +2858,8 @@ MonoBehaviour:
     circleRadius: 1
     colourSeconds: 0
     color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
+    arrowFacing: 4
+    ddrLaneNumber: 4
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -3434,7 +2869,7 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 10 DDR groove hold 558 L1
+  - attackName: 10 DDR groove 558 L1
     attackType: 2
     startTime: 78.7835
     duration: 1.0438
@@ -3470,8 +2905,7 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-    ddrHoldLength: 17.1524
-  - attackName: 10 DDR groove 561 L2
+  - attackName: 10 DDR groove 561 L1
     attackType: 2
     startTime: 79.2125
     duration: 1.0438
@@ -3483,8 +2917,8 @@ MonoBehaviour:
     movementSpeed: 8.0
     path: []
     straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
+    - {x: -2.175, y: -3.7}
+    - {x: -2.175, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -3496,8 +2930,8 @@ MonoBehaviour:
     circleRadius: 1
     colourSeconds: 0
     color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
+    arrowFacing: 2
+    ddrLaneNumber: 1
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -3507,9 +2941,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 10 DDR groove 563 L2
+  - attackName: 10 DDR groove 566 L4
     attackType: 2
-    startTime: 79.4984
+    startTime: 79.9273
     duration: 1.0438
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3519,8 +2953,8 @@ MonoBehaviour:
     movementSpeed: 8.0
     path: []
     straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
+    - {x: 2.175, y: -3.7}
+    - {x: 2.175, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -3532,44 +2966,8 @@ MonoBehaviour:
     circleRadius: 1
     colourSeconds: 0
     color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 10 DDR groove 565 L2
-    attackType: 2
-    startTime: 79.7843
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
+    arrowFacing: 4
+    ddrLaneNumber: 4
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -3615,9 +3013,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 10 DDR groove 571 L2
+  - attackName: 10 DDR groove 573 L3
     attackType: 2
-    startTime: 80.6419
+    startTime: 80.9278
     duration: 1.0438
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -3627,8 +3025,8 @@ MonoBehaviour:
     movementSpeed: 8.0
     path: []
     straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
+    - {x: 0.725, y: -3.7}
+    - {x: 0.725, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -3640,44 +3038,8 @@ MonoBehaviour:
     circleRadius: 1
     colourSeconds: 0
     color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 10 DDR groove 574 L2
-    attackType: 2
-    startTime: 81.0707
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
+    arrowFacing: 1
+    ddrLaneNumber: 3
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -3757,8 +3119,8 @@ MonoBehaviour:
     blockAngle: -45.0
   - attackName: 11 Saber accents block 2
     attackType: 0
-    startTime: 84.6853
-    duration: 1.2436
+    startTime: 84.8282
+    duration: 1.244
     movementStartDelay: 0
     position: {x: -0.7, y: -0.923}
     size: {x: 1.2, y: 1.2}
@@ -3859,8 +3221,8 @@ MonoBehaviour:
     blockAngle: 90.0
   - attackName: 11 Saber accents block 5
     attackType: 0
-    startTime: 87.1162
-    duration: 1.2439
+    startTime: 87.4021
+    duration: 1.2442
     movementStartDelay: 0
     position: {x: 1.413, y: 0.55}
     size: {x: 1.2, y: 1.2}
@@ -3891,9 +3253,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0.0
-  - attackName: 11 Saber accents orb 88.97
+  - attackName: 11 Saber accents orb 89.40
     attackType: 1
-    startTime: 88.0748
+    startTime: 88.5039
     duration: 0.9
     movementStartDelay: 0
     position: {x: -1.195, y: 1.416}
@@ -3927,44 +3289,10 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: 11 Saber accents block 6
     attackType: 0
-    startTime: 88.8318
+    startTime: 89.1177
     duration: 1.244
     movementStartDelay: 0
-    position: {x: 0.675, y: 1.416}
-    size: {x: 1.2, y: 1.2}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 2
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 90.0
-  - attackName: 11 Saber accents block 7
-    attackType: 0
-    startTime: 89.4039
-    duration: 1.2435
-    movementStartDelay: 0
-    position: {x: 1.545, y: -0.483}
+    position: {x: -1.195, y: -0.439}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -3993,12 +3321,12 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0.0
-  - attackName: 11 Saber accents block 8
+  - attackName: 11 Saber accents block 7
     attackType: 0
     startTime: 89.9758
     duration: 1.2433
     movementStartDelay: 0
-    position: {x: -0.308, y: -1.353}
+    position: {x: 0.677, y: -1.309}
     size: {x: 1.2, y: 1.2}
     visibleOutsideArena: 0
     movementType: 0
@@ -4026,7 +3354,7 @@ MonoBehaviour:
     sliderShape: 0
     sliderRepeats: 0
     sliderKeys: []
-    blockAngle: -75.0
+    blockAngle: 90.0
   - attackName: GD Pylon
     attackType: 4
     startTime: 92.3301
@@ -4063,7 +3391,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD PortalShip
     attackType: 4
-    startTime: 92.4467
+    startTime: 92.5896
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4097,7 +3425,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 93.2755
+    startTime: 93.4184
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4131,75 +3459,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 93.5615
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0.0, y: 0.0}
-    size: {x: 2, y: 3}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 4
-    gdVariant: 0
-    gdCeiling: 1
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: GD Block
-    attackType: 4
-    startTime: 93.8474
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0.0, y: 0.0}
-    size: {x: 2, y: 3}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 4
-    gdVariant: 0
-    gdCeiling: 1
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: GD Block
-    attackType: 4
-    startTime: 94.1333
+    startTime: 93.7044
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4233,7 +3493,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 94.1333
+    startTime: 93.7044
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4267,7 +3527,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 94.4191
+    startTime: 93.9903
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4301,7 +3561,143 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 94.4191
+    startTime: 93.9903
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 1
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: GD Block
+    attackType: 4
+    startTime: 94.2762
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: GD Block
+    attackType: 4
+    startTime: 94.2762
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 1
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: GD Block
+    attackType: 4
+    startTime: 94.562
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: GD Block
+    attackType: 4
+    startTime: 94.562
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4369,7 +3765,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 94.705
+    startTime: 94.8479
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4403,7 +3799,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 94.705
+    startTime: 94.8479
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4437,7 +3833,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 94.9903
+    startTime: 95.1332
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4471,7 +3867,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 94.9903
+    startTime: 95.1332
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4505,7 +3901,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 95.2761
+    startTime: 95.4191
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4539,7 +3935,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 95.5623
+    startTime: 95.7052
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4573,7 +3969,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 95.8482
+    startTime: 95.9908
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4607,7 +4003,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 95.8482
+    startTime: 95.9908
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4641,7 +4037,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 96.1337
+    startTime: 96.2766
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4675,7 +4071,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 96.1337
+    startTime: 96.2766
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4709,7 +4105,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 96.4196
+    startTime: 96.5625
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4743,7 +4139,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 96.4196
+    startTime: 96.5625
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4777,7 +4173,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 96.7054
+    startTime: 96.8484
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4811,7 +4207,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 96.7054
+    startTime: 96.8484
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4879,7 +4275,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 96.9914
+    startTime: 97.1343
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4913,7 +4309,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 96.9914
+    startTime: 97.1343
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4947,7 +4343,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 97.2773
+    startTime: 97.4204
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -4981,7 +4377,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 97.2773
+    startTime: 97.4204
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -5015,7 +4411,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 97.5634
+    startTime: 97.7063
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -5049,41 +4445,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 97.8495
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0.0, y: 0.0}
-    size: {x: 2, y: 3}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 4
-    gdVariant: 0
-    gdCeiling: 1
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: GD Block
-    attackType: 4
-    startTime: 98.1354
+    startTime: 97.9924
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -5117,7 +4479,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 98.1354
+    startTime: 97.9924
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -5151,7 +4513,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 98.421
+    startTime: 98.278
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -5185,7 +4547,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 98.421
+    startTime: 98.278
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -5219,41 +4581,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 98.7068
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0.0, y: 0.0}
-    size: {x: 2, y: 2}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 4
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: GD Block
-    attackType: 4
-    startTime: 98.7068
+    startTime: 98.5639
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -5280,6 +4608,40 @@ MonoBehaviour:
     pianoExtraRows: 0
     gdKind: 4
     gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: GD Block
+    attackType: 4
+    startTime: 98.5639
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 4
+    gdVariant: 0
     gdCeiling: 1
     sliderShape: 0
     sliderRepeats: 0
@@ -5287,7 +4649,75 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 98.9927
+    startTime: 98.8498
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: GD Block
+    attackType: 4
+    startTime: 98.8498
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 2}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 4
+    gdVariant: 0
+    gdCeiling: 1
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: GD Block
+    attackType: 4
+    startTime: 99.1349
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -5321,7 +4751,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 98.9927
+    startTime: 99.1349
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -5389,7 +4819,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 99.2778
+    startTime: 99.4207
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -5423,7 +4853,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 99.2778
+    startTime: 99.4207
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -5523,23 +4953,23 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 13 Slider build Linear 734
+  - attackName: 13 Slider build Linear 733
     attackType: 5
-    startTime: 103.981
-    duration: 5.9009
+    startTime: 103.8381
+    duration: 6.3579
     movementStartDelay: 1.0
-    position: {x: 0.0, y: 0.0}
+    position: {x: 2.7, y: 0.0}
     size: {x: 1.5, y: 1.5}
     visibleOutsideArena: 0
     movementType: 1
-    movementSpeed: 2.141
+    movementSpeed: 2.387
     path: []
     straightPath:
     - {x: 0.0, y: 0.0}
-    - {x: 1.411, y: -1.3}
-    - {x: -0.45, y: -1.052}
-    - {x: 1.136, y: -0.137}
-    - {x: 0.42, y: -1.872}
+    - {x: -2.304, y: 0.517}
+    - {x: -0.168, y: 1.398}
+    - {x: -1.295, y: -0.553}
+    - {x: -1.599, y: 1.737}
     - {x: 0.0, y: 0.0}
     bounceOffWalls: 0
     maxBounces: 5
@@ -5562,21 +4992,18 @@ MonoBehaviour:
     sliderShape: 0
     sliderRepeats: 0
     sliderKeys:
-    - {x: 0.428, y: 0.0961}
-    - {x: 0.7134, y: 0.17}
-    - {x: 0.9992, y: 0.2439}
-    - {x: 1.571, y: 0.36}
-    - {x: 1.8569, y: 0.4339}
-    - {x: 2.1427, y: 0.5078}
-    - {x: 2.7144, y: 0.6239}
-    - {x: 3.2857, y: 0.7398}
-    - {x: 3.5715, y: 0.8138}
-    - {x: 3.8574, y: 0.8877}
-    - {x: 4.4009, y: 1.0}
+    - {x: 0.5709, y: 0.1204}
+    - {x: 1.1421, y: 0.2408}
+    - {x: 1.7139, y: 0.3613}
+    - {x: 2.2856, y: 0.4818}
+    - {x: 2.8573, y: 0.6023}
+    - {x: 3.4286, y: 0.7227}
+    - {x: 4.0003, y: 0.8432}
+    - {x: 4.8579, y: 1.0}
     blockAngle: 0
-  - attackName: 14 DDR build 781 L2
+  - attackName: 14 DDR build 785 L2
     attackType: 2
-    startTime: 110.6529
+    startTime: 111.2241
     duration: 1.0438
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -5601,79 +5028,6 @@ MonoBehaviour:
     color: 0
     arrowFacing: 3
     ddrLaneNumber: 2
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 14 DDR build hold 783 L4
-    attackType: 2
-    startTime: 110.9382
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-    ddrHoldLength: 10.2915
-  - attackName: 14 DDR build 785 L3
-    attackType: 2
-    startTime: 111.2241
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: 0.725, y: -3.7}
-    - {x: 0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 1
-    ddrLaneNumber: 3
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -5719,117 +5073,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 14 DDR build 791 L1
-    attackType: 2
-    startTime: 112.0823
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 14 DDR build 793 L1
+  - attackName: 14 DDR build 793 L3
     attackType: 2
     startTime: 112.3681
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 14 DDR build 795 L2
-    attackType: 2
-    startTime: 112.654
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 14 DDR build 798 L3
-    attackType: 2
-    startTime: 113.0824
     duration: 1.0438
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -5863,9 +5109,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 14 DDR build hold 799 L2
+  - attackName: 14 DDR build hold 797 L2
     attackType: 2
-    startTime: 113.2253
+    startTime: 112.9394
     duration: 1.0438
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -5899,7 +5145,7 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-    ddrHoldLength: 35.4484
+    ddrHoldLength: 37.7354
   - attackName: 14 DDR build 801 L1
     attackType: 2
     startTime: 113.5113
@@ -5936,9 +5182,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 14 DDR build 804 L3
+  - attackName: 14 DDR build 805 L3
     attackType: 2
-    startTime: 113.9399
+    startTime: 114.0828
     duration: 1.0438
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -5963,42 +5209,6 @@ MonoBehaviour:
     color: 0
     arrowFacing: 1
     ddrLaneNumber: 3
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 14 DDR build 807 L1
-    attackType: 2
-    startTime: 114.3683
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -6044,43 +5254,7 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 14 DDR build 811 L1
-    attackType: 2
-    startTime: 114.9398
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 14 DDR build 813 L1
+  - attackName: 14 DDR build 813 L3
     attackType: 2
     startTime: 115.2253
     duration: 1.0438
@@ -6092,8 +5266,8 @@ MonoBehaviour:
     movementSpeed: 8.0
     path: []
     straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
+    - {x: 0.725, y: -3.7}
+    - {x: 0.725, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -6105,44 +5279,8 @@ MonoBehaviour:
     circleRadius: 1
     colourSeconds: 0
     color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 14 DDR build 815 L1
-    attackType: 2
-    startTime: 115.511
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
+    arrowFacing: 1
+    ddrLaneNumber: 3
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -6188,43 +5326,7 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 14 DDR build 819 L1
-    attackType: 2
-    startTime: 116.0827
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 14 DDR build 821 L1
+  - attackName: 14 DDR build 821 L3
     attackType: 2
     startTime: 116.3685
     duration: 1.0438
@@ -6236,8 +5338,8 @@ MonoBehaviour:
     movementSpeed: 8.0
     path: []
     straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
+    - {x: 0.725, y: -3.7}
+    - {x: 0.725, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -6249,44 +5351,8 @@ MonoBehaviour:
     circleRadius: 1
     colourSeconds: 0
     color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 14 DDR build 823 L1
-    attackType: 2
-    startTime: 116.6544
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
+    arrowFacing: 1
+    ddrLaneNumber: 3
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -6332,43 +5398,7 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 14 DDR build 827 L1
-    attackType: 2
-    startTime: 117.2249
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 14 DDR build 829 L1
+  - attackName: 14 DDR build 829 L3
     attackType: 2
     startTime: 117.5101
     duration: 1.0438
@@ -6380,8 +5410,8 @@ MonoBehaviour:
     movementSpeed: 8.0
     path: []
     straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
+    - {x: 0.725, y: -3.7}
+    - {x: 0.725, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -6393,8 +5423,8 @@ MonoBehaviour:
     circleRadius: 1
     colourSeconds: 0
     color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
+    arrowFacing: 1
+    ddrLaneNumber: 3
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -6404,9 +5434,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 14 DDR build hold 831 L1
+  - attackName: 14 DDR build 833 L4
     attackType: 2
-    startTime: 117.796
+    startTime: 118.0819
     duration: 1.0438
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -6416,8 +5446,8 @@ MonoBehaviour:
     movementSpeed: 8.0
     path: []
     straightPath:
-    - {x: -2.175, y: -3.7}
-    - {x: -2.175, y: 4.65}
+    - {x: 2.175, y: -3.7}
+    - {x: 2.175, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -6429,81 +5459,8 @@ MonoBehaviour:
     circleRadius: 1
     colourSeconds: 0
     color: 0
-    arrowFacing: 2
-    ddrLaneNumber: 1
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-    ddrHoldLength: 18.2959
-  - attackName: 14 DDR build 832 L2
-    attackType: 2
-    startTime: 117.9389
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 14 DDR build 834 L2
-    attackType: 2
-    startTime: 118.2249
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: -0.725, y: -3.7}
-    - {x: -0.725, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 3
-    ddrLaneNumber: 2
+    arrowFacing: 4
+    ddrLaneNumber: 4
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -6549,45 +5506,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 14 DDR build 840 L4
+  - attackName: 14 DDR build 841 L3
     attackType: 2
-    startTime: 119.0819
-    duration: 1.0438
-    movementStartDelay: 0
-    position: {x: 0, y: 0}
-    size: {x: 1.4, y: 1.4}
-    visibleOutsideArena: 0
-    movementType: 1
-    movementSpeed: 8.0
-    path: []
-    straightPath:
-    - {x: 2.175, y: -3.7}
-    - {x: 2.175, y: 4.65}
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 4
-    ddrLaneNumber: 4
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 14 DDR build 843 L3
-    attackType: 2
-    startTime: 119.5105
+    startTime: 119.2246
     duration: 1.0438
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -6612,6 +5533,42 @@ MonoBehaviour:
     color: 0
     arrowFacing: 1
     ddrLaneNumber: 3
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: 14 DDR build 843 L2
+    attackType: 2
+    startTime: 119.5105
+    duration: 1.0438
+    movementStartDelay: 0
+    position: {x: 0, y: 0}
+    size: {x: 1.4, y: 1.4}
+    visibleOutsideArena: 0
+    movementType: 1
+    movementSpeed: 8.0
+    path: []
+    straightPath:
+    - {x: -0.725, y: -3.7}
+    - {x: -0.725, y: 4.65}
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 3
+    ddrLaneNumber: 2
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -6657,9 +5614,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 14 DDR build 847 L3
+  - attackName: 14 DDR build 848 L1
     attackType: 2
-    startTime: 120.0817
+    startTime: 120.2246
     duration: 1.0438
     movementStartDelay: 0
     position: {x: 0, y: 0}
@@ -6669,8 +5626,8 @@ MonoBehaviour:
     movementSpeed: 8.0
     path: []
     straightPath:
-    - {x: 0.725, y: -3.7}
-    - {x: 0.725, y: 4.65}
+    - {x: -2.175, y: -3.7}
+    - {x: -2.175, y: 4.65}
     bounceOffWalls: 0
     maxBounces: 5
     rotationType: 0
@@ -6682,42 +5639,8 @@ MonoBehaviour:
     circleRadius: 1
     colourSeconds: 0
     color: 0
-    arrowFacing: 1
-    ddrLaneNumber: 3
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: GD Spike
-    attackType: 4
-    startTime: 121.959
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0.0, y: 0.0}
-    size: {x: 2, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
+    arrowFacing: 2
+    ddrLaneNumber: 1
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
@@ -6761,9 +5684,43 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
+  - attackName: GD Spike
+    attackType: 4
+    startTime: 122.2443
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 2, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
   - attackName: GD MediumSpikes
     attackType: 4
-    startTime: 122.4739
+    startTime: 122.7598
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -6797,7 +5754,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Block
     attackType: 4
-    startTime: 123.1883
+    startTime: 123.331
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -6823,40 +5780,6 @@ MonoBehaviour:
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 4
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: GD Spike
-    attackType: 4
-    startTime: 124.299
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0.0, y: 0.0}
-    size: {x: 1, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
     gdVariant: 0
     gdCeiling: 0
     sliderShape: 0
@@ -6897,43 +5820,9 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: GD HalfBlock
-    attackType: 4
-    startTime: 124.902
-    duration: 1
-    movementStartDelay: 0
-    position: {x: 0.0, y: 0.0}
-    size: {x: 3, y: 1}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0
-    color: 0
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 5
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
   - attackName: GD Spike
     attackType: 4
-    startTime: 125.8707
+    startTime: 124.5848
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -6959,6 +5848,40 @@ MonoBehaviour:
     pianoColumn: 0
     pianoExtraRows: 0
     gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
+  - attackName: GD HalfBlock
+    attackType: 4
+    startTime: 125.0449
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 3, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 5
     gdVariant: 0
     gdCeiling: 0
     sliderShape: 0
@@ -7033,6 +5956,40 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
+  - attackName: GD Spike
+    attackType: 4
+    startTime: 126.2994
+    duration: 1
+    movementStartDelay: 0
+    position: {x: 0.0, y: 0.0}
+    size: {x: 1, y: 1}
+    visibleOutsideArena: 0
+    movementType: 0
+    movementSpeed: 3
+    path: []
+    straightPath: []
+    bounceOffWalls: 0
+    maxBounces: 5
+    rotationType: 0
+    rotationSpeed: 180
+    rotateDuringDelay: 1
+    rotateDuringMovement: 1
+    safeSide: 0
+    anyDirection: 0
+    circleRadius: 1
+    colourSeconds: 0
+    color: 0
+    arrowFacing: 0
+    ddrLaneNumber: 0
+    pianoColumn: 0
+    pianoExtraRows: 0
+    gdKind: 0
+    gdVariant: 0
+    gdCeiling: 0
+    sliderShape: 0
+    sliderRepeats: 0
+    sliderKeys: []
+    blockAngle: 0
   - attackName: GD Pylon
     attackType: 4
     startTime: 126.6212
@@ -7069,7 +6026,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD Gap
     attackType: 4
-    startTime: 127.5479
+    startTime: 126.9767
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: 0.0}
@@ -7103,7 +6060,7 @@ MonoBehaviour:
     blockAngle: 0
   - attackName: GD JumpOrb
     attackType: 4
-    startTime: 127.7641
+    startTime: 127.1929
     duration: 1
     movementStartDelay: 0
     position: {x: 0.0, y: -1.0}
@@ -7135,46 +6092,12 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 16 Finale orbs 926
-    attackType: 1
-    startTime: 131.4114
-    duration: 1.0
-    movementStartDelay: 0
-    position: {x: -0.408, y: 0.135}
-    size: {x: 2.0, y: 2.0}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0.0
-    color: 1
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
   - attackName: 16 Finale orbs 929
     attackType: 1
     startTime: 131.8392
     duration: 1.0
     movementStartDelay: 0
-    position: {x: 2.433, y: -0.353}
+    position: {x: -2.244, y: 0.743}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -7203,12 +6126,12 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 16 Finale orbs 931
+  - attackName: 16 Finale orbs 933
     attackType: 1
-    startTime: 132.125
+    startTime: 132.4102
     duration: 1.0
     movementStartDelay: 0
-    position: {x: 2.122, y: 1.883}
+    position: {x: 1.218, y: 0.148}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -7242,7 +6165,7 @@ MonoBehaviour:
     startTime: 132.6958
     duration: 1.0
     movementStartDelay: 0
-    position: {x: 5.052, y: -0.053}
+    position: {x: 0.907, y: 2.383}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -7271,12 +6194,12 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 16 Finale orbs 937
+  - attackName: 16 Finale orbs 945
     attackType: 1
-    startTime: 132.9813
+    startTime: 134.1238
     duration: 1.0
     movementStartDelay: 0
-    position: {x: 4.654, y: 2.168}
+    position: {x: 0.69, y: -1.21}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -7293,7 +6216,7 @@ MonoBehaviour:
     anyDirection: 0
     circleRadius: 1
     colourSeconds: 0.0
-    color: 4
+    color: 1
     arrowFacing: 0
     ddrLaneNumber: 0
     pianoColumn: 0
@@ -7305,46 +6228,12 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 16 Finale orbs 944
+  - attackName: 16 Finale orbs 949
     attackType: 1
-    startTime: 133.9811
+    startTime: 134.6952
     duration: 1.0
     movementStartDelay: 0
-    position: {x: 2.919, y: -0.986}
-    size: {x: 2.0, y: 2.0}
-    visibleOutsideArena: 0
-    movementType: 0
-    movementSpeed: 3
-    path: []
-    straightPath: []
-    bounceOffWalls: 0
-    maxBounces: 5
-    rotationType: 0
-    rotationSpeed: 180
-    rotateDuringDelay: 1
-    rotateDuringMovement: 1
-    safeSide: 0
-    anyDirection: 0
-    circleRadius: 1
-    colourSeconds: 0.0
-    color: 4
-    arrowFacing: 0
-    ddrLaneNumber: 0
-    pianoColumn: 0
-    pianoExtraRows: 0
-    gdKind: 0
-    gdVariant: 0
-    gdCeiling: 0
-    sliderShape: 0
-    sliderRepeats: 0
-    sliderKeys: []
-    blockAngle: 0
-  - attackName: 16 Finale orbs 947
-    attackType: 1
-    startTime: 134.4094
-    duration: 1.0
-    movementStartDelay: 0
-    position: {x: 2.107, y: 1.782}
+    position: {x: 0.09, y: 2.253}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -7378,7 +6267,7 @@ MonoBehaviour:
     startTime: 134.981
     duration: 1.0
     movementStartDelay: 0
-    position: {x: 0.618, y: -1.402}
+    position: {x: -1.017, y: 0.286}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -7412,7 +6301,7 @@ MonoBehaviour:
     startTime: 135.2666
     duration: 1.0
     movementStartDelay: 0
-    position: {x: -0.551, y: 0.528}
+    position: {x: -2.787, y: 1.686}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -7441,12 +6330,12 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 16 Finale orbs 959
+  - attackName: 16 Finale orbs 958
     attackType: 1
-    startTime: 136.1241
+    startTime: 135.9812
     duration: 1.0
     movementStartDelay: 0
-    position: {x: -2.657, y: -2.392}
+    position: {x: -4.871, y: -1.249}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -7480,7 +6369,7 @@ MonoBehaviour:
     startTime: 136.41
     duration: 1.0
     movementStartDelay: 0
-    position: {x: -4.138, y: -0.688}
+    position: {x: -2.223, y: -2.399}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -7509,12 +6398,12 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 16 Finale orbs 963
+  - attackName: 16 Finale orbs 965
     attackType: 1
-    startTime: 136.6958
+    startTime: 136.9817
     duration: 1.0
     movementStartDelay: 0
-    position: {x: -2.221, y: 0.505}
+    position: {x: -2.277, y: 1.116}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -7543,12 +6432,12 @@ MonoBehaviour:
     sliderRepeats: 0
     sliderKeys: []
     blockAngle: 0
-  - attackName: 16 Finale orbs 967
+  - attackName: 16 Finale orbs 969
     attackType: 1
-    startTime: 137.2676
+    startTime: 137.5534
     duration: 1.0
     movementStartDelay: 0
-    position: {x: -4.908, y: 2.429}
+    position: {x: -4.806, y: -1.326}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0
@@ -7582,7 +6471,7 @@ MonoBehaviour:
     startTime: 137.8393
     duration: 1.0
     movementStartDelay: 0
-    position: {x: -4.38, y: -1.047}
+    position: {x: -2.97, y: -2.64}
     size: {x: 2.0, y: 2.0}
     visibleOutsideArena: 0
     movementType: 0

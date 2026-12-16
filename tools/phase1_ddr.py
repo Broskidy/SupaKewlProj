@@ -178,8 +178,8 @@ class LanePicker:
         return lane
 
 
-def build_ddr_song(seg, t_apply, t_end, sp, name, mode='drums', hold_layers=('bass',), max_holds=3, hold_min_n=5,
-                   hold_max_n=34, min_w=0.3, jump_score=1.4, max_lanes=MAX_LANES, verbose=False, hold_gap_s=0.5,
+def build_ddr_song(seg, t_apply, t_end, sp, name, mode='drums', hold_layers=('bass', 'mid', 'lead'), max_holds=3,
+                   hold_min_n=21, hold_max_n=34, min_w=0.6, jump_score=1.4, max_lanes=MAX_LANES, verbose=False, hold_gap_s=0.5,
                    lane_layers=('bass', 'mid', 'lead')):
     """A DDR chart that plays the song: arrows on the song's own hits (phase1_music.use must be switched on), hold
     arrows on the notes that really ring (a hold lasts exactly as long as its note), lanes by instrument or by pitch."""
@@ -190,7 +190,7 @@ def build_ddr_song(seg, t_apply, t_end, sp, name, mode='drums', hold_layers=('ba
     s_lo, s_hi = first_step(lo), last_step(hi)
 
     # ---- the notes that ring: hold arrows (placed first: they are what the chart is about)
-    H = pm.holds(s_lo, s_hi, hold_layers, hold_min_n, hold_max_n, min_w)
+    H = pm.long_notes(s_lo, s_hi, hold_layers, min_n=hold_min_n, max_n=hold_max_n) if max_holds else []
     H = [h for h in H if T(h['s']) + h['n'] * step_s <= t_end - 0.06]
     if len(H) > max_holds:
         keep = sorted(H, key=lambda h: -h['w'] * h['n'] ** 0.5)[:max_holds]

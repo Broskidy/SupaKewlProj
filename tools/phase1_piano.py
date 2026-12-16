@@ -14,6 +14,7 @@ REACT = 0.12
 BOARD_H = ROWS * ROW_H
 MIN_SAME = ROW_H / (BOARD_H / FALL) + 0.02          # two tiles in one column: one tile height apart
 HOLD_PER_ROW = ROW_H / (BOARD_H / FALL)             # seconds a long tile stays per extra row
+MAX_EXTRA_ROWS = 9                                  # a long tile can be 10 rows tall (4.25 s)
 
 
 def need(a, b):
@@ -119,8 +120,8 @@ def check_piano(tiles):
 
 
 # ------------------------------------------------------------------------------------------ song-driven charts
-def build_piano_song(seg, t_apply, t_end, name, mode='melody', hold_layers=('mid', 'lead'), max_holds=4, hold_min_n=5,
-                     hold_max_n=22, min_w=0.3, lane_layers=('bass', 'mid', 'lead'), seed=0, verbose=False):
+def build_piano_song(seg, t_apply, t_end, name, mode='melody', hold_layers=('bass', 'mid', 'lead'), max_holds=4,
+                     hold_min_n=21, hold_max_n=34, min_w=0.6, lane_layers=('bass', 'mid', 'lead'), seed=0, verbose=False):
     """A piano chart that plays the song: a tile on every hit the song makes (phase1_music.use must be switched on),
     the tiles that are notes that ring held for as long as the note rings, columns following the pitch of the
     notes (mode 'melody': low notes left, high notes right) or the instrument (mode 'drums')."""
@@ -132,10 +133,10 @@ def build_piano_song(seg, t_apply, t_end, name, mode='melody', hold_layers=('mid
     steps = events_between(lo, hi, 0, None, 0)
     s_lo, s_hi = steps[0] if steps else 0, steps[-1] if steps else 0
     from phase1_patterns import first_step, last_step
-    H = pm.holds(first_step(lo), last_step(hi), hold_layers, hold_min_n, hold_max_n, min_w)
+    H = pm.long_notes(first_step(lo), last_step(hi), hold_layers, min_n=hold_min_n, max_n=hold_max_n) if max_holds else []
     holds = {}
     for h in H:
-        extra = max(1, min(6, int(round(h['n'] * step_s / HOLD_PER_ROW))))
+        extra = max(1, min(MAX_EXTRA_ROWS, int(round(h['n'] * step_s / HOLD_PER_ROW))))
         if T(h['s']) + extra * HOLD_PER_ROW <= t_end - 0.4:
             holds[h['s']] = extra
     if len(holds) > max_holds:

@@ -307,7 +307,7 @@ def note_keys(h, key_kw=None, min_x=0.3, min_apart=0.27, lean=0.65, accent=0.2, 
     return times, ys, [e for _, e in xs]
 
 
-def build_slider_song(seg, t_apply, t_end, name, layers=('bass', 'mid', 'lead'), min_n=9, max_n=40, min_w=0.3,
+def build_slider_song(seg, t_apply, t_end, name, layers=('bass', 'mid', 'lead'), min_n=21, max_n=40, min_w=0.6,
                       shapes=('arc', 's_curve', 'long_s', 'wander', 'zig', 'corner', 'star', 'line'), cap=3.6,
                       colours=(GREEN, YELLOW), seed=0, max_sliders=4, key_kw=None, min_len=2.4, max_len=14.0,
                       min_track_gap=1.2, verbose=False):
@@ -321,7 +321,7 @@ def build_slider_song(seg, t_apply, t_end, name, layers=('bass', 'mid', 'lead'),
     cx, cy, w, h_ = seg.arena
     first_hit = t_apply + 0.30 + APPROACH          # the player starts in the middle of a new box (it is recentred)
     s_lo, s_hi = first_step(first_hit), last_step(t_end - 0.55)
-    H = pm.holds(s_lo, s_hi + 1, layers, min_n, max_n, min_w)
+    H = pm.long_notes(s_lo, s_hi + 1, layers, min_n=min_n, max_n=max_n)
     H = [x for x in H if T(x['s']) + 1.3 + 0.6 <= t_end]
     if len(H) > max_sliders:      # the strongest notes, kept in time order
         H = sorted(sorted(H, key=lambda x: -x['w'] * x['n'] ** 0.5)[:max_sliders], key=lambda x: x['s'])
@@ -331,7 +331,7 @@ def build_slider_song(seg, t_apply, t_end, name, layers=('bass', 'mid', 'lead'),
         if hit < first_hit:
             continue
         # a slider that is followed closely by the next note stops riding early: the player needs time to get there
-        room = min(T(H[k + 1]['s']) - 0.6 - hit if k + 1 < len(H) else 1e9, t_end - 0.6 - hit)
+        room = min(T(H[k + 1]['s']) - 0.6 - hit if k + 1 < len(H) else 1e9, t_end - 0.5 - hit)
         if room < 1.3:
             continue
         room = None if room >= T(note['s'] + note['n']) - hit else room

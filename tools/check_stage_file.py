@@ -12,7 +12,8 @@
     free "wall" of arrows), orbs that are on screen together never lie on top of each other
   * every hit of the song-locked attacks (orb ring closing, DDR arrow on the grey arrow, piano tile on
     the line, slider head, block running out) lies on the 16th-note grid of the song, and almost all
-    of them on the pulse or a real drum hit
+    of them on the pulse or a big drum hit (never a synth note); every held attack (hold arrow, long piano
+    tile, slider) lies inside one of the song's long notes (3 s or more)
 
 Run:  python3 -I tools/check_stage_file.py ["Stage 02 - Offbeat Theme"]
 """
@@ -157,28 +158,39 @@ def main():
                     if dd < 2.2 - 1e-6:
                         err('pattern %r: orbs %r and %r are on screen together only %.2f apart' % (c['label'], a['attackName'], b['attackName'], dd))
     # on the beat: the moment each hit lands against the song's own 16th grid
-    from phase1_core import T, rh
+    from phase1_core import T
     grid = [T(k) for k in range(0, 1000)]
 
     def nearest(t):
         k = min(range(len(grid)), key=lambda j: abs(grid[j] - t))
         return k, t - grid[k]
-    on_grid = on_beat = total = 0
+    import phase1_music as pm
+    on_grid = total = 0
+    n_pulse = n_big = 0
     worst_off = 0.0
+    holds_seen = []
     for a in d['attacks']:
         ty = a['attackType']
+        held = None
         if ty == 1:
             hit = a['startTime'] + a['duration']
         elif ty == 3:
             hit = a['startTime'] + a['duration']
+            if a.get('pianoExtraRows', 0) > 0:
+                held = ('piano tile', a['pianoExtraRows'] * 0.425)
         elif ty == 5:
             hit = a['startTime'] + a['movementStartDelay']
+            keys = a.get('sliderKeys') or []
+            if keys:
+                held = ('slider', float(keys[-1]['x']))
         elif ty == 0:
             hit = a['startTime'] + a['duration'] - 0.1
         elif ty == 2 and a['straightPath'] and a['movementType'] == 1:
             p0, p1 = a['straightPath'][0], a['straightPath'][-1]
             L = math.hypot(p1['x'] - p0['x'], p1['y'] - p0['y'])
             hit = a['startTime'] + L / a['movementSpeed']
+            if a.get('ddrHoldLength', 0.0) > 0:
+                held = ('DDR hold', a['ddrHoldLength'] / a['movementSpeed'])
         else:
             continue
         k, off = nearest(hit)
@@ -186,15 +198,33 @@ def main():
         worst_off = max(worst_off, abs(off))
         if abs(off) < 0.012:
             on_grid += 1
-            try:
-                if (k - 16) % 4 == 1 or rh.strength(k, rh.DRUMS) >= 0.55 or rh.strength(k, rh.LOW) >= 0.55:
-                    on_beat += 1
-            except IndexError:
-                pass
+            if pm.is_pulse(k):
+                n_pulse += 1
+            elif k in pm.ACCENTS and pm.hit_score(k) >= 0.5:
+                n_big += 1
+            else:
+                err('%r lands on step %d: not a pulse and not a big drum hit (a synth / hat / quiet sixteenth)' % (a['attackName'], k))
         else:
             err('%r lands %.0f ms off the song grid (hit at %.3f s)' % (a['attackName'], off * 1000, hit))
-    print('on the beat: %d of %d hits on the 16th grid (worst %.1f ms off), %d of them on the pulse or a real drum hit' % (
-        on_grid, total, worst_off * 1000, on_beat))
+        if held:
+            holds_seen.append((held[0], a['attackName'], hit, hit + held[1]))
+    print('on the beat: %d of %d hits on the 16th grid (worst %.1f ms off); %d on the pulse, %d on a big drum hit' % (
+        on_grid, total, worst_off * 1000, n_pulse, n_big))
+    # a held attack (hold arrow, long piano tile, slider) only lives inside a LONG note (3 s or more)
+    longs = pm.holds(0, 1000, min_n=pm.LONG_MIN_N, max_n=60, min_w=pm.LONG_MIN_W)
+    kinds_h = {}
+    for kind, nm, t0_, t1_ in holds_seen:
+        ok = False
+        for h in longs:
+            a_, b_ = T(h['s']), T(h['s'] + h['n'])
+            if a_ - 0.35 <= t0_ and t1_ <= b_ + 0.25 and (t1_ - t0_) >= 0.65 * (b_ - a_):
+                ok = True
+        kinds_h[kind] = kinds_h.get(kind, 0) + 1
+        if not ok:
+            err('%s %r (%.2f - %.2f s) is not inside one of the long notes %s' % (
+                kind, nm, t0_, t1_, ['%.1f-%.1f s' % (T(h['s']), T(h['s'] + h['n'])) for h in longs]))
+    print('held attacks: %d %s, every one inside a long note (%d long notes in the song)' % (
+        len(holds_seen), dict(kinds_h), len(longs)))
     # music / stage length
     if d['stageLength'] < max(c['time'] for c in ch) + 1:
         err('stageLength is shorter than the last pattern')

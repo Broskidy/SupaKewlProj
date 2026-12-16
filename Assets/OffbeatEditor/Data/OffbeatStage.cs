@@ -182,7 +182,7 @@ public class OffbeatAttack
              "rows taller: you must keep standing on it, in the bottom " +
              "row of its column, until it has slid past. Leaving early " +
              "is a strike.")]
-    [Range(0, 6)] public int pianoExtraRows;
+    [Range(0, 12)] public int pianoExtraRows;
 
     [Header("Osu Slider")]
     [Tooltip("How the track runs through the Straight Path points " +
