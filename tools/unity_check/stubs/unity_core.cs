@@ -541,10 +541,10 @@ namespace UnityEngine
     public static class Time
     {
         public static float deltaTime { get; set; }
-        public static float unscaledDeltaTime { get; }
+        public static float unscaledDeltaTime { get; set; }
         public static float fixedDeltaTime { get; set; }
         public static float time { get; set; }
-        public static float unscaledTime { get; }
+        public static float unscaledTime { get; set; }
         public static float timeScale { get; set; }
         public static float realtimeSinceStartup { get; }
         public static int frameCount { get; set; }
@@ -596,7 +596,8 @@ namespace UnityEngine
     {
         public static void Log(object o) { }
         public static void Log(object o, Object c) { }
-        public static void LogWarning(object o) { }
+        public static List<string> warnings = new List<string>();
+        public static void LogWarning(object o) { warnings.Add(o != null ? o.ToString() : ""); }
         public static void LogWarning(object o, Object c) { }
         public static void LogError(object o) { }
         public static void LogError(object o, Object c) { }

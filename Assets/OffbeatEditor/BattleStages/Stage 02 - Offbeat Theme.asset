@@ -21,6 +21,7 @@ MonoBehaviour:
   ddrArrowSize: 1.4
   ddrTopInset: 0.85
   playerColours: 1
+  recentrePlayerOnArenaChange: 1
   arenaChanges:
   - label: 01 Kick stream
     time: 2.4495

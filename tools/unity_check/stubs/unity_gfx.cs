@@ -316,13 +316,17 @@ namespace UnityEngine
     }
 
     // ---------------------------------------------------------------- audio
+    public enum AudioDataLoadState { Unloaded, Loading, Loaded, Failed }
+
     public class AudioClip : Object
     {
-        public float length { get; }
-        public int samples { get; }
-        public int frequency { get; }
-        public int channels { get; }
-        public bool LoadAudioData() => true;
+        public float length { get; set; }
+        public int samples { get; set; }
+        public int frequency { get; set; }
+        public int channels { get; set; }
+        public AudioDataLoadState loadState { get; set; }
+        // Like Unity: asking for the data starts a load (the tests decide when it finishes).
+        public bool LoadAudioData() { if (loadState == AudioDataLoadState.Unloaded) loadState = AudioDataLoadState.Loading; return true; }
     }
 
     public class AudioSource : Behaviour
@@ -333,28 +337,33 @@ namespace UnityEngine
         public bool loop { get; set; }
         public bool mute { get; set; }
         public bool playOnAwake { get; set; }
-        public bool isPlaying { get; }
+        public bool isPlaying { get; set; }
         public float time { get; set; }
         public int timeSamples { get; set; }
         public float spatialBlend { get; set; }
-        public void Play() { }
-        public void Play(ulong delay) { }
-        public void PlayDelayed(float d) { }
-        public void PlayScheduled(double t) { }
+        // What the tests look at (not part of Unity).
+        public double scheduledStart = -1;
+        public AudioDataLoadState loadStateWhenScheduled = AudioDataLoadState.Failed;
+        public int stopCount;
+        public static List<double> oneShotLog = new List<double>();
+        public void Play() { isPlaying = true; }
+        public void Play(ulong delay) { isPlaying = true; }
+        public void PlayDelayed(float d) { isPlaying = true; }
+        public void PlayScheduled(double t) { scheduledStart = t; loadStateWhenScheduled = clip != null ? clip.loadState : AudioDataLoadState.Failed; isPlaying = true; }
         public void SetScheduledStartTime(double t) { }
         public void SetScheduledEndTime(double t) { }
         public void Pause() { }
         public void UnPause() { }
-        public void Stop() { }
-        public void PlayOneShot(AudioClip c) { }
-        public void PlayOneShot(AudioClip c, float v) { }
+        public void Stop() { isPlaying = false; stopCount++; scheduledStart = -1; timeSamples = 0; }
+        public void PlayOneShot(AudioClip c) { oneShotLog.Add(AudioSettings.dspTime); }
+        public void PlayOneShot(AudioClip c, float v) { oneShotLog.Add(AudioSettings.dspTime); }
         public static void PlayClipAtPoint(AudioClip c, Vector3 p) { }
         public static void PlayClipAtPoint(AudioClip c, Vector3 p, float v) { }
     }
 
     public static class AudioSettings
     {
-        public static double dspTime { get; }
+        public static double dspTime { get; set; }
         public static int outputSampleRate { get; }
     }
 
@@ -423,13 +432,26 @@ namespace UnityEngine
         public static void Save() { }
     }
     public enum ScaleMode { StretchToFill, ScaleAndCrop, ScaleToFit }
+    public class GUIStyleState { public Color textColor; }
+    public class GUIStyle
+    {
+        public int fontSize;
+        public GUIStyleState normal = new GUIStyleState();
+        public GUIStyle() { }
+        public GUIStyle(GUIStyle other) { }
+    }
+    public class GUISkin { public GUIStyle label = new GUIStyle(); }
+    public static class Cursor { public static bool visible { get; set; } }
     public static class GUI
     {
         public static Color color { get; set; }
         public static int depth { get; set; }
+        public static GUISkin skin { get; }
         public static void DrawTexture(Rect r, Texture t) { }
         public static void DrawTexture(Rect r, Texture t, ScaleMode m) { }
         public static void DrawTexture(Rect r, Texture t, ScaleMode m, bool alpha) { }
+        public static void Label(Rect r, string text) { }
+        public static void Label(Rect r, string text, GUIStyle style) { }
     }
     public struct SortingLayer { public static int NameToID(string n) => 0; }
 }

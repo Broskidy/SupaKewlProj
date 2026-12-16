@@ -324,6 +324,14 @@ public class OffbeatStage : ScriptableObject
              "(for changes with Blackout ticked).")]
     [Min(0f)] public float arenaBlackoutSeconds = 0.25f;
 
+    [Tooltip("Every time the arena snaps to a new shape behind a blackout, " +
+             "the player is put back in the middle of it, like the boxes " +
+             "in Undertale. Otherwise the player stays where they were " +
+             "(pushed inside if the old spot is gone), which can leave " +
+             "them in a corner right where the first attack arrives. " +
+             "Geometry Dash arenas place the player themselves.")]
+    public bool recentrePlayerOnArenaChange = false;
+
     [Tooltip("Snaps the arena to a new size/position at the given time. " +
              "Before the first change the arena is its normal size.")]
     public List<OffbeatArenaChange> arenaChanges =

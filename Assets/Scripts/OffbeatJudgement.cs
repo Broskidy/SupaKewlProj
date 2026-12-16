@@ -114,9 +114,17 @@ public class OffbeatJudgement : MonoBehaviour
         Destroy(s);
     }
 
+    // The arena the words have to stay above (set by Place).
+    private Vector2 arenaLow, arenaHigh;
+    private bool haveArena;
+
     // Puts SCORE below the combo, in the space to the right of the arena.
     public void Place(Vector2 arenaMin, Vector2 arenaMax)
     {
+        arenaLow = arenaMin;
+        arenaHigh = arenaMax;
+        haveArena = true;
+
         float rightEdge = arenaMax.x + 4f;
         float centreY = (arenaMin.y + arenaMax.y) * 0.5f;
 
@@ -190,6 +198,17 @@ public class OffbeatJudgement : MonoBehaviour
         popups.Clear();
     }
 
+    // Removes the grade words that are still on screen (the score, combo and
+    // streak are kept). Used when the arena changes behind a blackout, so a
+    // word from the old pattern does not appear again in the new box.
+    public void ClearPopups()
+    {
+        foreach (Popup p in popups)
+            if (p.go != null) Destroy(p.go);
+
+        popups.Clear();
+    }
+
     private void OnJudge(OffbeatGrade grade, Vector2 where, int points)
     {
         Popup p = new Popup();
@@ -209,6 +228,20 @@ public class OffbeatJudgement : MonoBehaviour
             float cx = cam.transform.position.x;
             pos.x = Mathf.Clamp(pos.x, cx - camHalfW + halfW, cx + camHalfW - halfW);
             pos.y = Mathf.Min(pos.y, cam.transform.position.y + cam.orthographicSize - 0.6f);
+        }
+
+        // Sideways, keep the word inside the arena's width: a hit near the
+        // right wall must not print EXCELLENT over the score and the MULT
+        // number, and one near the left wall must not run over the strikes.
+        // A box narrower than the word gets it centred.
+        if (haveArena)
+        {
+            float halfWord = p.sr.sprite.bounds.size.x * 0.5f + 0.1f;
+            float lo = arenaLow.x + halfWord;
+            float hi = arenaHigh.x - halfWord;
+
+            pos.x = lo > hi ? (arenaLow.x + arenaHigh.x) * 0.5f
+                            : Mathf.Clamp(pos.x, lo, hi);
         }
 
         p.start = pos;

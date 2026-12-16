@@ -53,6 +53,23 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     private AudioSource musicSource;
 
+    [Tooltip("How long after the game plays a sound it comes out of the " +
+             "speakers, in seconds (the audio system buffers it first). " +
+             "The game clock waits this long so what you SEE lands with " +
+             "what you HEAR. Measured from a screen recording: about 0.11. " +
+             "While playing, [ and ] change it by 10 ms and \\ puts it back; " +
+             "the value you set is remembered.")]
+    public float audioLatency = 0.11f;
+
+    private const string LatencyKey = "Offbeat.AudioLatency";
+    private float defaultAudioLatency;
+    private float latencyShownUntil;
+    private GUIStyle latencyStyle;
+
+    // The song is scheduled this far ahead of the moment the clock starts
+    // from, so it is sure to be ready when its time comes.
+    private const double MusicLeadSeconds = 0.3;
+
     [Header("Arena Changes")]
     [Tooltip("Gap between the arena walls and where the player is stopped.")]
     public Vector2 playerWallInset = new Vector2(0.2f, 0.19f);
@@ -80,6 +97,7 @@ public class OffbeatStagePlayer : MonoBehaviour
     {
         public float time;
         public bool beginBlackout;
+        public bool soundStarted;
         public OffbeatArenaChange change;
     }
 
@@ -114,6 +132,58 @@ public class OffbeatStagePlayer : MonoBehaviour
         baseArenaMin = arenaMin;
         baseArenaMax = arenaMax;
         CreateArenaMask();
+
+        // A delay the player set themselves wins over the default.
+        defaultAudioLatency = audioLatency;
+
+        if (PlayerPrefs.HasKey(LatencyKey))
+            audioLatency = Mathf.Clamp(
+                PlayerPrefs.GetFloat(LatencyKey, audioLatency), -0.3f, 0.6f);
+    }
+
+    // [ and ] nudge the audio delay by 10 ms, the backslash key puts it back
+    // to the default.
+    // If the attacks seem to land a hair BEFORE the beat you hear, press ].
+    // If they land AFTER it, press [.
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.RightBracket))
+            NudgeLatency(0.01f);
+        else if (Input.GetKeyDown(KeyCode.LeftBracket))
+            NudgeLatency(-0.01f);
+        else if (Input.GetKeyDown(KeyCode.Backslash))
+        {
+            PlayerPrefs.DeleteKey(LatencyKey);
+            audioLatency = defaultAudioLatency;
+            latencyShownUntil = Time.unscaledTime + 2f;
+        }
+    }
+
+    private void NudgeLatency(float delta)
+    {
+        audioLatency = Mathf.Clamp(
+            Mathf.Round((audioLatency + delta) * 100f) / 100f, -0.3f, 0.6f);
+
+        PlayerPrefs.SetFloat(LatencyKey, audioLatency);
+        latencyShownUntil = Time.unscaledTime + 2f;
+    }
+
+    private void OnGUI()
+    {
+        if (Time.unscaledTime >= latencyShownUntil)
+            return;
+
+        if (latencyStyle == null)
+        {
+            latencyStyle = new GUIStyle(GUI.skin.label);
+            latencyStyle.fontSize = 18;
+            latencyStyle.normal.textColor = Color.white;
+        }
+
+        GUI.depth = -20000;
+        GUI.Label(new Rect(16f, 12f, 900f, 30f),
+                  "Audio delay " + Mathf.RoundToInt(audioLatency * 1000f) +
+                  " ms     ( [  ]  change it,  \\  reset )", latencyStyle);
     }
 
     private void Start()
@@ -154,6 +224,8 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     private void OnDestroy()
     {
+        Cursor.visible = true;
+
         if (receptorRow != null)
             Destroy(receptorRow.gameObject);
 
@@ -253,14 +325,20 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     // Cuts the screen to black and plays the arena sound. The player can't
     // be hurt while they can't see (plus a moment after, to get their bearings).
-    private void BeginBlackout(float seconds)
+    //
+    // The screen stays black until the arena has really changed (the stage
+    // clock decides when; see the apply step in PlayStageRoutine), so the old
+    // arena can never flash back for a frame or two. The extra second here is
+    // only a safety net.
+    private void BeginBlackout(float seconds, bool playSound)
     {
         if (blackout == null)
             blackout = gameObject.AddComponent<OffbeatScreenBlackout>();
 
-        blackout.Show(seconds);
+        blackout.Hold(seconds + 1f);
 
-        PlayArenaSound();
+        if (playSound)
+            PlayArenaSound();
 
         PlayerHealth health = GetPlayerHealth();
 
@@ -392,6 +470,7 @@ public class OffbeatStagePlayer : MonoBehaviour
 
         glideRoutine = null;
         Time.timeScale = 1f;
+        Cursor.visible = true;
 
         if (dialogue != null)
         {
@@ -479,11 +558,32 @@ public class OffbeatStagePlayer : MonoBehaviour
                 musicSource.spatialBlend = 0f;
             }
 
+            // The song has to be fully loaded BEFORE it is scheduled. Its
+            // import setting "Preload Audio Data" is off, so Unity would
+            // otherwise decode the four-minute file at the moment it is
+            // played: the song then starts late (about half a second in a
+            // recording) while the stage clock starts on time, and every
+            // attack lands early against the music.
+            if (clip.loadState != AudioDataLoadState.Loaded)
+            {
+                clip.LoadAudioData();
+
+                float waited = 0f;
+
+                while (clip.loadState == AudioDataLoadState.Loading &&
+                       waited < 20f)
+                {
+                    waited += Time.unscaledDeltaTime;
+                    yield return null;
+                }
+            }
+
+            musicSource.Stop();
             musicSource.clip = clip;
             musicSource.volume = musicVolume;
 
             // Start a moment from now so the song and the clock begin together.
-            startDsp = AudioSettings.dspTime + 0.2;
+            startDsp = AudioSettings.dspTime + MusicLeadSeconds;
             musicSource.PlayScheduled(startDsp);
         }
 
@@ -534,6 +634,12 @@ public class OffbeatStagePlayer : MonoBehaviour
         int nextArena = 0;
         int nextBreak = 0;
 
+        // Set once we have checked that the song really started when planned.
+        bool startChecked = clip == null;
+
+        // Nobody wants the mouse pointer sitting on top of the arena.
+        Cursor.visible = false;
+
         while (elapsed < stage.stageLength)
         {
             // A pause: freeze the music and everything else, show the
@@ -549,6 +655,25 @@ public class OffbeatStagePlayer : MonoBehaviour
                 nextBreak++;
             }
 
+            // Sounds leave the speakers a moment after the game plays them,
+            // so the arena sound is started a little early to arrive together
+            // with the black screen.
+            float soundLead = clip != null ? audioLatency : 0f;
+
+            for (int i = nextArena; i < arenaSteps.Count; i++)
+            {
+                ArenaStep early = arenaSteps[i];
+
+                if (early.time > elapsed + soundLead)
+                    break;
+
+                if (early.beginBlackout && !early.soundStarted)
+                {
+                    early.soundStarted = true;
+                    PlayArenaSound();
+                }
+            }
+
             // The arena timeline: blackouts begin, arenas snap to their shape.
             while (nextArena < arenaSteps.Count &&
                    arenaSteps[nextArena].time <= elapsed)
@@ -557,7 +682,9 @@ public class OffbeatStagePlayer : MonoBehaviour
 
                 if (step.beginBlackout)
                 {
-                    BeginBlackout(stage.arenaBlackoutSeconds);
+                    BeginBlackout(stage.arenaBlackoutSeconds,
+                                  !step.soundStarted);
+                    step.soundStarted = true;
                 }
                 else if (step.change.glideSeconds > 0f)
                 {
@@ -578,13 +705,46 @@ public class OffbeatStagePlayer : MonoBehaviour
                         step.change.center - half,
                         step.change.center + half);
 
+                    bool blackedOut = step.change.blackout &&
+                                      stage.arenaBlackoutSeconds > 0f;
+
+                    // The grey DDR arrows belong to the pattern that is over.
+                    // They must not follow the player into the next box (nor
+                    // keep an invisible ceiling over their head).
+                    if (blackedOut && receptorRow != null)
+                        receptorRow.HideNow();
+
+                    // Same for grade words that were still fading out.
+                    if (blackedOut && judgement != null)
+                        judgement.ClearPopups();
+
                     UpdatePianoBoard(step.change);
                     UpdateGeometryDash(step.change);
 
-                    // A change with no blackout still gets the sound.
-                    if (!(step.change.blackout &&
-                          stage.arenaBlackoutSeconds > 0f))
+                    // Like the boxes in Undertale: every new box starts with
+                    // the player in its middle (done behind the black screen).
+                    // Geometry Dash puts the cube where it wants it itself.
+                    if (stage.recentrePlayerOnArenaChange &&
+                        !step.change.geometryDash)
+                        CentrePlayer();
+
+                    // A DDR pattern shows its grey arrows from the moment its
+                    // box appears, not only when the first arrow spawns.
+                    ShowReceptorsForNextPattern(
+                        ordered, nextAttack, step.time);
+
+                    if (!blackedOut)
+                    {
+                        // A change with no blackout still gets the sound.
                         PlayArenaSound();
+                    }
+                    else if (blackout != null)
+                    {
+                        // The new arena is in place: the screen can come back
+                        // (a couple of frames from now, so the walls, board
+                        // and HUD have all caught up).
+                        blackout.ReleaseAfterFrames(2);
+                    }
                 }
 
                 nextArena++;
@@ -600,8 +760,52 @@ public class OffbeatStagePlayer : MonoBehaviour
 
             if (clip != null)
             {
+                // Once the song is really playing, check it started when it
+                // was asked to. If the audio system was late for any reason,
+                // the clock follows the song (not the plan): the attacks must
+                // match what is heard.
+                if (!startChecked &&
+                    AudioSettings.dspTime >= startDsp + 0.3)
+                {
+                    if (musicSource.timeSamples > 0 && clip.frequency > 0)
+                    {
+                        startChecked = true;
+
+                        double actualStart = AudioSettings.dspTime -
+                            (double)musicSource.timeSamples / clip.frequency;
+
+                        double error = actualStart - startDsp;
+
+                        if (Mathf.Abs((float)error) > 2f)
+                        {
+                            // Not believable (the song can't be seconds out
+                            // after being scheduled): keep the plan.
+                            Debug.LogWarning(
+                                "Offbeat: the song position looks wrong (" +
+                                (error * 1000.0).ToString("0") +
+                                " ms from plan), so the planned start is kept.");
+                        }
+                        else if (Mathf.Abs((float)error) > 0.04f)
+                        {
+                            Debug.LogWarning(
+                                "Offbeat: the song started " +
+                                (error * 1000.0).ToString("0") +
+                                " ms later than planned. The stage clock " +
+                                "now follows the song.");
+
+                            startDsp = actualStart;
+                        }
+                    }
+                    else if (AudioSettings.dspTime >= startDsp + 5.0)
+                    {
+                        startChecked = true;
+                        Debug.LogWarning(
+                            "Offbeat: the song has not started playing.");
+                    }
+                }
+
                 elapsed = (float)(AudioSettings.dspTime - startDsp) -
-                          stage.musicOffset;
+                          stage.musicOffset - audioLatency;
             }
             else
             {
@@ -614,8 +818,71 @@ public class OffbeatStagePlayer : MonoBehaviour
             yield return null;
         }
 
-        stageRoutine = null;
         OffbeatScore.SaveHigh();
+
+        // The song is longer than the stage. Let it fade out instead of
+        // playing on over an empty box.
+        if (musicSource != null && musicSource.isPlaying)
+        {
+            float startVolume = musicSource.volume;
+            float faded = 0f;
+
+            while (faded < StageEndFadeSeconds && musicSource.isPlaying)
+            {
+                faded += Time.unscaledDeltaTime;
+
+                musicSource.volume = Mathf.Lerp(
+                    startVolume, 0f, Mathf.Clamp01(faded / StageEndFadeSeconds));
+
+                yield return null;
+            }
+
+            musicSource.Stop();
+            musicSource.volume = musicVolume;
+        }
+
+        Cursor.visible = true;
+        stageRoutine = null;
+    }
+
+    // How long the song takes to fade out when the stage is over.
+    private const float StageEndFadeSeconds = 2.5f;
+
+    // Puts the player in the middle of the arena. Done while the screen is
+    // black, so nobody sees the jump.
+    private void CentrePlayer()
+    {
+        if (player == null)
+            return;
+
+        Vector2 centre = (arenaMin + arenaMax) * 0.5f;
+
+        Rigidbody2D body = player.GetComponent<Rigidbody2D>();
+
+        if (body != null)
+            body.position = centre;
+
+        player.position = new Vector3(centre.x, centre.y, player.position.z);
+    }
+
+    // If the next pattern is a DDR one (a lane arrow is about to spawn), show
+    // the grey arrow row right away.
+    private void ShowReceptorsForNextPattern(
+        List<OffbeatAttack> ordered, int firstIndex, float now)
+    {
+        for (int i = firstIndex; i < ordered.Count; i++)
+        {
+            OffbeatAttack a = ordered[i];
+
+            if (a.startTime > now + 1.5f)
+                break;
+
+            if (a.attackType == OffbeatAttackType.Arrow && a.ddrLaneNumber > 0)
+            {
+                PrepareReceptors(a);
+                return;
+            }
+        }
     }
 
     // ------------------------------------------------- pauses and arena glide

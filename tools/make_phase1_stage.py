@@ -269,6 +269,7 @@ def write_stage(segs):
     d['musicResource'] = 'Music/OffbeatTheme'
     d['musicOffset'] = 0
     d['playerColours'] = 1
+    d['recentrePlayerOnArenaChange'] = 1      # every new box starts with the player in its middle
     d['arenaChanges'] = changes
     d['attacks'] = attacks
     head = '%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!114 &11400000\n'

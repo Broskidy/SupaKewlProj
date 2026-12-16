@@ -38,6 +38,17 @@ only for development; Unity ignores this folder (it is outside `Assets`).
   side, a clipped corner, an off-centre cut, backing out and the any-direction rule behave exactly
   as they do on an upright block.  It ends with `FAILURES: 0`.
 
+* `stage_sim.sh` runs the real stage clock (`OffbeatStagePlayer.PlayStageRoutine`) frame by frame
+  against a pretend audio system (`stage_test.cs`) at 30 / 60 / 144 fps, with uneven frame times and
+  different audio buffer sizes, and checks what went wrong in a recording: the song is loaded before it
+  is scheduled (a song that starts late made every attack early), a song that starts late anyway is
+  followed by the clock, the audio delay (picture goes black that long after the song position, the
+  arena sound starts that long earlier), the old arena never flashes back after a blackout, the grey DDR
+  arrows leave with the old pattern and are there from the first frame of a DDR box, the player starts
+  every new box in the middle, grade words from the old pattern don't survive the blackout and never
+  stick out of the box (over the score), the audio delay keys work, and the song fades out at the end.
+  It ends with `FAILURES: 0`.
+
 * `check_receptor.py` checks that the grey arrow of the DDR row lies exactly under the lane
   arrows (nothing of it may show past the edge of an arrow sitting on it):
   `python3 -I check_receptor.py`
