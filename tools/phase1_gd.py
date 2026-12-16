@@ -8,8 +8,23 @@ from phase1_patterns import first_step
 GD_ARENA = (0.0, 0.0, 12.0, 4.5)
 
 
-def gd_changes_kw():
-    return dict(geometryDash=1, gdSpeed=6, gdBeatSeconds=round(g.BEAT, 5), gdBeatOffset=round(g.BEAT_OFFSET, 4))
+def local_beat(t0, t1):
+    """The song's beat (a snare on every step 1, 5, 9 ...) as a straight line fitted through the real beat times
+    between t0 and t1: (seconds per beat, time of a beat).  The song drifts up to 50 ms from one steady metronome over
+    its whole length, so every section gets its own fit."""
+    import numpy as np
+    beats = [T(1 + 4 * k) for k in range(0, 260) if t0 - 1.0 <= T(1 + 4 * k) <= t1 + 1.0]
+    idx = np.arange(len(beats))
+    slope, icpt = np.polyfit(idx, beats, 1)
+    return float(slope), float(icpt)
+
+
+def gd_changes_kw(t0=None, t1=None):
+    # the floor / background pulse is on the track's own beat: the snare of every bar line and beat, steps 1, 5, 9...
+    if t0 is None:
+        return dict(geometryDash=1, gdSpeed=6, gdBeatSeconds=round(g.BEAT, 5), gdBeatOffset=round(T(1), 4))
+    beat, off = local_beat(t0, t1)
+    return dict(geometryDash=1, gdSpeed=6, gdBeatSeconds=round(beat, 5), gdBeatOffset=round(off, 4))
 
 
 def first_pulse_step(t):
@@ -27,7 +42,7 @@ def finish(seg, begin, t_end, last, ok_info):
     seg.vis = [min(o.spawn for o in g.OBS), last + 0.8]
     seg.hits = [o.arrival for o in sorted(g.OBS, key=lambda o: o.arrival)]
     seg.extra['gd'] = ok_info
-    seg.changes_kw = gd_changes_kw()
+    seg.changes_kw = gd_changes_kw(begin, t_end)
 
 
 def try_chunks(begin, limit, s_first, plan, verbose=False):

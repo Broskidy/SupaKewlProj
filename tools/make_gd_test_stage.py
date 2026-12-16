@@ -246,6 +246,8 @@ def run_substeps(state, t, held, keydown, near):
                         grounded = False
                         if ship:
                             vy = min(SHIP_RISE, max(-SHIP_FALL, vy))
+                            bucket = ship_bucket(vy)           # (the rest of this substep treats the cube as a ship)
+                            cy = bottom + PS / 2
                     # (a portal that changes nothing leaves the state alone)
             elif ship:
                 pass                                       # pads and orbs don't work in the ship
@@ -261,6 +263,8 @@ def run_substeps(state, t, held, keydown, near):
 
 
 LAST_ROUTE = []
+PRESS_OK = None     # None: any press is allowed. Else a function t -> bool: a new press (or a held key at
+                    # that moment) is only allowed where it says True (used to prove a level is clearable on the beat)
 
 
 def survivable(t_start, t_end, beam=700):
@@ -283,8 +287,11 @@ def survivable(t_start, t_end, beam=700):
         tt = t_start + step / 30.0
         near = near_for(tt)
         nxt = {}
+        press_ok = PRESS_OK is None or PRESS_OK(tt)
         for key, (st, prevheld, _) in layer.items():
             for held in (False, True):
+                if held and not press_ok and not st[5]:
+                    continue                      # (the ship is flown with the key held: never restricted)
                 res = run_substeps(st, tt, held, held and not prevheld, near)
                 if res is None:
                     continue

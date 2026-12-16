@@ -36,12 +36,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from phase1_core import *
 from phase1_patterns import *
 from phase1_orbs import *
-from phase1_ddr import build_ddr, DDR_ARENA as DDRA
-from phase1_piano import build_piano, BOARD as PIANO_BOARD, check_piano
-from phase1_sliders import build_slider_flow
+from phase1_ddr import build_ddr, build_ddr_song, DDR_ARENA as DDRA
+from phase1_piano import build_piano, build_piano_song, BOARD as PIANO_BOARD, check_piano
+from phase1_sliders import build_slider_flow, build_slider_song
 from phase1_gd import build_cube, build_ship, GD_ARENA
+from phase1_gd2 import build_gd_song
 from phase1_blocks import build_blocks
 from phase1_osu import build_osu
+import phase1_music as pm
 
 WIDE = (0.0, 0.0, 12.0, 7.0)
 MID = (0.0, 0.0, 8.0, 5.0)
@@ -51,22 +53,31 @@ NARROW = (0.0, 1.0, 4.0, 8.0)
 SHORT = (0.0, 0.0, 12.0, 4.0)
 SQUARE = (0.0, 0.0, 6.0, 6.0)
 NORMAL_W = (0.0, 0.0, 8.0, 7.0)
-FIRST_CUT = 17            # the first blackout: step 17 (the pulse step just after the song's first phrase starts)
+SONG_END = 984            # the last step of the first 2:20 (T(984) = 140.7 s)
 
 
 # ------------------------------------------------------------------------------------------ the builders
+# Every pattern is built from the song itself (phase1_music.py): `song(...)` switches on the song's own hits for the
+# builder inside it (all instruments, the strongest first), `per_beat` says how busy the chart is.
+def song(fn, **hit):
+    def f(seg, a, e):
+        pm.use(**hit)
+        try:
+            fn(seg, a, e)
+        finally:
+            pm.use()
+    return f
+
+
 def osu(shape, level=4, min_gap=3, seed=0, lead=1.0, who=None, slack=1.0, **kw):
     def f(seg, a, e):
         build_osu(seg, a, e, shape, seg.name, level=level, min_gap=min_gap, seed=seed, lead=lead, who=who, slack=slack, **kw)
     return f
 
 
-SLIDERS = ['arc', 'line', 's_curve', 'zig', 'loop', 'corner', 'wander', 'ping', 'star', 'long_s']
-
-
-def sliders(order, speed=3.9, scale=2.2, seed=1):
+def sliders_song(**kw):
     def f(seg, a, e):
-        build_slider_flow(seg, a, e, order, seg.name, speed=speed, scale=scale, seed=seed)
+        build_slider_song(seg, a, e, seg.name, **kw)
     return f
 
 
@@ -80,65 +91,73 @@ def saber(n=5, seed=11, size=1.2, secs=7.5, first=RED):
     return f
 
 
-def ddr(sp, style, level=3, hold_every=0, min_gap=2):
+def ddr_song(sp, mode='drums', **kw):
     def f(seg, a, e):
-        build_ddr(seg, a, e, sp, level, style, seg.name, hold_every=hold_every, min_gap=min_gap)
+        build_ddr_song(seg, a, e, sp, seg.name, mode=mode, **kw)
     return f
 
 
-def piano(level, style, seed=5, hold_every=0):
+def piano_song(mode='melody', **kw):
     def f(seg, a, e):
-        build_piano(seg, a, e, level, style, seg.name, seed=seed, hold_every=hold_every)
+        build_piano_song(seg, a, e, seg.name, mode=mode, **kw)
     return f
 
 
-GD_ORDER = ['sp3|sp2|sp1', 'gap_sp|gap2', 'blk|sp1', 'carpet|sp1', 'orb|sp1', 'stair|sp2|sp1', 'sp3|sp2',
-            'pad|sp1', 'half|sp1', 'gap3|gap2', 'tiny|sp1', 'medium|sp1', 'sp3|sp2', 'blk3|sp1', 'sp2|sp1',
-            'pillars|blk', 'sp3|sp1', 'stair|sp1']
-
-
-def gd(shift=0, width_scale=0.8):
+def gd(script, pylons=(), hits=None):
     def f(seg, a, e):
-        order = GD_ORDER[shift:] + GD_ORDER[:shift]
-        build_cube(seg, a, e, order * 2, width_scale=width_scale)
+        build_gd_song(seg, a, e, script, seg.name, verbose=True, pylons=pylons, hits=hits)
     return f
 
 
-# (key, name, steps, arena, builder, proof speed).  The proof speed is the speed of the slowest player
+# Geometry Dash I: the groove (bars 11-15).  Every jump is pressed on a snare / kick of the track.
+GD_GROOVE = [('tiny3|spike', 177), ('spike', 181), ('spike', 185), ('double|spike', 189),
+             ('block_spike|block3|spike', 193), ('medium2|double|spike', 205),
+             ('stairs|block3|spike', 209), ('spike', 222),
+             ('pad_carpet|carpet4|spike', 227), ('spike_gap_spike|spike', 233),
+             ('orb_gap|gap4|spike', 245)]
+# Geometry Dash II: the build.  The ship flies a cave that rises and falls with the bass line, a gate on every
+# second step (the snare roll).
+GD_SHIP = [('ship', 664, 706, dict(layers=('bass', 'mid'), spacing=2, gap=3, width=2, wave=16, follow=0.3)),
+           ('portal_cube', 709), ('spike', 713)]
+
+
+# Geometry Dash III: the drop (bars 53-56).  Faster: a jump on nearly every kick.
+GD_DROP = [('double|spike', 863), ('medium3|spike', 867), ('block_spike|block3|spike', 872),
+           ('half_spike|spike', 884), ('pad_carpet|carpet4|spike', 893), ('orb_gap|gap4|spike', 901)]
+
+
+# (key, name, cut step, arena, builder, proof speed).  The proof speed is the speed of the slowest player
 # the pattern is still possible for (the real player moves at 5.0): a lower number is a harder pattern.
 PLAN = [
-    ('osu1', 'Kick stream', 48, WIDE, osu('flow', seed=1), 3.6),
-    ('ddr1', 'DDR stairs', 40, DDRA, ddr(7.5, 'stairs', level=3), 3.5),
-    ('saber1', 'Saber stream', 56, MID, saber(5, 11), 4.0),
-    ('piano1', 'Piano stairs', 56, PIANO_BOARD, piano(4, 'stairs', 7, 6), 3.8),
-    ('osu2', 'Zig-zag', 32, MID, osu('zigzag', seed=2), 3.7),
-    ('sl1', 'Slider chain', 72, WIDE, sliders(SLIDERS[:7], 3.9, 2.2, 1), 3.9),
-    ('gd1', 'GD cube', 56, GD_ARENA, gd(0), 4.4),
-    ('ddr2', 'DDR trill', 40, DDRA, ddr(8.0, 'trill', level=4), 3.5),
-    ('osu3', 'Big jumps', 40, MID, osu('jumps', level=4, min_gap=4, seed=3, smax=4.2), 3.9),
-    ('saber2', 'Saber stream II', 64, WIDE, saber(5, 21, 1.2, 7.5, BLUE), 4.2),
-    ('osu4', 'Burst', 24, SMALL, osu('bounce', level=3, min_gap=3, seed=4, lead=0.8), 4.0),
-    ('piano2', 'Piano trill', 48, PIANO_BOARD, piano(4, 'trill', 9, 0), 4.0),
-    ('ddr3', 'DDR jumps', 40, DDRA, ddr(8.0, 'jumpy2', level=4, hold_every=0), 3.5),
-    ('sl2', 'Slider chain II', 48, MID, sliders(SLIDERS[2:9], 3.9, 1.5, 2), 4.1),
-    ('osu5', 'Star', 40, SQUARE, osu('star', seed=5), 4.2),
-    ('gd2', 'GD cube II', 72, GD_ARENA, gd(6, 0.8), 4.4),
-    ('saber3', 'Saber stream III', 56, NORMAL_W, saber(5, 31, 1.2), 4.2),
-    ('ddr4', 'DDR fast stairs', 48, DDRA, ddr(8.5, 'stairs', level=4, hold_every=6), 3.5),
-    ('osu6', 'Spiral', 40, WIDE, osu('spiral', seed=6), 4.3),
-    ('osu7', 'Finale', 40, WIDE, osu('flow', level=4, min_gap=3, seed=7), 4.4),
+    ('osu1', 'Stutter orbs', 24, MID, song(osu('flow', seed=1, min_gap=2, smin=1.6, smax=3.4), per_beat=1.6, floor=0.45, gap=2), 3.8),
+    ('ddr1', 'DDR bass holds', 67, DDRA, song(ddr_song(7.5, 'drums', hold_layers=('bass',), max_holds=2), per_beat=1.3, floor=0.5, gap=2), 3.5),
+    ('saber1', 'Saber groove', 105, WIDE, song(saber(5, 11), per_beat=1.2, floor=0.5, gap=3), 4.0),
+    ('gd1', 'GD groove', 161, GD_ARENA, gd(GD_GROOVE, pylons=range(177, 257, 16)), 4.4),
+    ('piano1', 'Piano bridge', 257, PIANO_BOARD, song(piano_song('melody', hold_layers=('bass', 'mid'), max_holds=3), per_beat=0.9, floor=0.5, gap=3), 3.8),
+    ('sl1', 'Slider drone', 321, WIDE, sliders_song(max_sliders=2), 3.9),
+    ('ddr2', 'DDR long hold', 385, DDRA, song(ddr_song(7.0, 'melody', hold_layers=('bass', 'mid'), max_holds=2, hold_max_n=34), per_beat=1.0, floor=0.5, gap=2), 3.5),
+    ('piano2', 'Piano rolls', 433, PIANO_BOARD, song(piano_song('drums', hold_layers=('bass', 'mid'), max_holds=1), per_beat=1.4, floor=0.45, gap=2), 3.8),
+    ('osu2', 'Orb jumps', 481, MID, song(osu('jumps', level=4, min_gap=3, seed=3, smin=1.8, smax=4.4), per_beat=1.6, floor=0.5, gap=3), 3.9),
+    ('ddr3', 'DDR groove', 529, DDRA, song(ddr_song(8.0, 'drums', hold_layers=('bass',), max_holds=2), per_beat=1.7, floor=0.5, gap=2), 3.5),
+    ('saber2', 'Saber accents', 577, NORMAL_W, song(saber(5, 31, 1.2, 7.5, BLUE), per_beat=1.4, floor=0.5, gap=3), 4.2),
+    ('gd2', 'GD ship', 641, GD_ARENA, gd(GD_SHIP, pylons=range(657, 721, 16)), 4.4),
+    ('sl2', 'Slider build', 721, MID, sliders_song(max_sliders=2), 4.1),
+    ('ddr4', 'DDR build', 769, DDRA, song(ddr_song(8.0, 'drums', hold_layers=('bass',), max_holds=3, hold_max_n=34), per_beat=1.8, floor=0.5, gap=2), 3.5),
+    ('gd3', 'GD drop', 849, GD_ARENA, gd(GD_DROP, pylons=range(849, 913, 16)), 4.4),
+    ('osu3', 'Finale orbs', 913, WIDE, song(osu('flow', level=4, min_gap=2, seed=7, smin=1.6, smax=3.6), per_beat=1.8, floor=0.5, gap=2), 4.4),
 ]
-assert sum(p[2] for p in PLAN) == 960, sum(p[2] for p in PLAN)
+FIRST_CUT = PLAN[0][2]
 
 
 # ------------------------------------------------------------------------------------------ build
 def build_all(only=None, verbose=True):
     segs = []
-    cut = FIRST_CUT
-    for k, (key, name, steps, arena, fn, vproof) in enumerate(PLAN):
+    for k, (key, name, cut, arena, fn, vproof) in enumerate(PLAN):
+        nxt = PLAN[k + 1][2] if k + 1 < len(PLAN) else SONG_END
+        steps = nxt - cut
         t_cut = T(cut)
         t_apply = t_cut + BLACKOUT
-        t_end = T(cut + steps)
+        t_end = T(nxt)
         seg = Seg('%02d %s' % (k + 1, name), key, arena=arena)
         seg.cut, seg.steps, seg.t_cut, seg.t_apply, seg.t_end = cut, steps, t_cut, t_apply, t_end
         seg.changes_kw = {}
@@ -152,7 +171,6 @@ def build_all(only=None, verbose=True):
             if verbose:
                 print(seg.report)
         segs.append(seg)
-        cut += steps
     return segs
 
 
@@ -265,11 +283,17 @@ def write_stage(segs):
     d = {k: base[k] for k in base if k not in ('attacks', 'arenaChanges')}
     d['m_Name'] = 'Stage 02 - Offbeat Theme'
     d['stageName'] = 'Offbeat Theme'
-    d['stageLength'] = round(T(FIRST_CUT + 960) + 1.2, 1)
+    d['stageLength'] = round(T(SONG_END) + 1.2, 1)
     d['musicResource'] = 'Music/OffbeatTheme'
     d['musicOffset'] = 0
     d['playerColours'] = 1
     d['recentrePlayerOnArenaChange'] = 1      # every new box starts with the player in its middle
+    # the border of the box swells on the song's real beats (steps 1, 5, 9...: the snare) and on its biggest hits
+    d['pulseSeconds'] = 0
+    d['pulseOffset'] = 0
+    d['pulseBeats'] = [round(T(s), 4) for s in range(1, SONG_END + 1, 4)]
+    d['pulseAccents'] = [round(T(s), 4) for s in range(SONG_END + 1)
+                         if pm.IMP[s] >= 3.8 and pm.IMP[s] == max(pm.IMP[max(0, s - 2):s + 3])]
     d['arenaChanges'] = changes
     d['attacks'] = attacks
     head = '%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!114 &11400000\n'

@@ -457,7 +457,7 @@ namespace UnityEngine
             foreach (var ch in g.transform.children) if (!ch.gameObject.destroyed) Collect(ch.gameObject, l);
         }
         public bool CompareTag(string t) => true;
-        public static GameObject Find(string n) => null;
+        public static GameObject Find(string n) => all.Find(g => g != null && !g.destroyed && g.name == n);
         public static GameObject FindWithTag(string t) => null;
         public static GameObject FindGameObjectWithTag(string t) => all.Find(g => g != null && !g.destroyed && g.tag == t);
         public static GameObject[] FindGameObjectsWithTag(string t) => null;

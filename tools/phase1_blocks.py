@@ -678,7 +678,7 @@ def build_blocks(seg, t_apply, t_end, phases, name, level=2, who=rh.LOW, min_gap
     from phase1_patterns import events_between
     cx, cy, w, h = seg.arena
     far = math.hypot(w / 2, h / 2)
-    lo = t_apply + max(0.30 + 0.9, (far - ORB_R) / ck.cur_v() + 0.15)
+    lo = t_apply + 0.30 + 0.9 + 0.1          # the player starts in the middle of every new box (the route is planned from there)
     hi = t_end - 0.12
     steps = events_between(lo, hi, level, who, min_gap)
     best = None

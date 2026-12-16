@@ -196,6 +196,14 @@ public class OffbeatAttack
     [Tooltip("How many extra times the ball goes back and forth.")]
     [Range(0, 6)] public int sliderRepeats;
 
+    [Tooltip("Make the ball move to the rhythm of the song. Each entry is a beat the ball lands on: " +
+             "X = seconds after the ball starts to slide, Y = how far along the track it is then " +
+             "(0 = the start, 1 = the end). The ball arrives at each point exactly on its beat, " +
+             "pulses and pops a tick there, and eases from one point to the next, so it moves in " +
+             "time with the music. Y must never go down. Leave empty for a ball at a steady " +
+             "Movement Speed. (Use it on a slider with no repeats.)")]
+    public List<Vector2> sliderKeys = new List<Vector2>();
+
     [Header("Geometry Dash Obstacle")]
     [Tooltip("What it is. StartTime is when it appears at the right edge; " +
              "Duration is not used (it scrolls until it's off the left edge). " +
@@ -331,6 +339,25 @@ public class OffbeatStage : ScriptableObject
              "them in a corner right where the first attack arrives. " +
              "Geometry Dash arenas place the player themselves.")]
     public bool recentrePlayerOnArenaChange = false;
+
+    [Header("Beat pulse")]
+    [Tooltip("The arena's white border swells on every beat of the song, so " +
+             "you can see the rhythm (and whether the sound and the picture " +
+             "agree). Seconds between beats; 0 = no pulse.")]
+    [Min(0f)] public float pulseSeconds = 0f;
+
+    [Tooltip("Stage time (seconds) of one beat; the others follow every " +
+             "Pulse Seconds.")]
+    public float pulseOffset = 0f;
+
+    [Tooltip("Or the exact stage times of every beat (for a song that is " +
+             "not perfectly steady). Used instead of Pulse Seconds and " +
+             "Pulse Offset when it has entries. Must be in time order.")]
+    public List<float> pulseBeats = new List<float>();
+
+    [Tooltip("Stage times of the song's biggest hits. The border swells " +
+             "more on these. Must be in time order.")]
+    public List<float> pulseAccents = new List<float>();
 
     [Tooltip("Snaps the arena to a new size/position at the given time. " +
              "Before the first change the arena is its normal size.")]

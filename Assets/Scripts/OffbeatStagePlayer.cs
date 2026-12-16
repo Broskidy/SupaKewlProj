@@ -378,6 +378,62 @@ public class OffbeatStagePlayer : MonoBehaviour
         }
     }
 
+    private class PulseState
+    {
+        public float nextBeat;      // regular beats: the next one's stage time
+        public int beatIndex;       // listed beats: the next one
+        public int accentIndex;     // the next big hit
+    }
+
+    // The border of the box swells a little on every beat of the song and more on its big hits, so the rhythm
+    // can be seen (and so can any disagreement between the sound and the picture).
+    private void UpdatePulse(float elapsed, PulseState ps)
+    {
+        List<float> beats = stage.pulseBeats;
+        List<float> accents = stage.pulseAccents;
+        bool listed = beats != null && beats.Count > 0;
+        bool regular = !listed && stage.pulseSeconds > 0.05f;
+        bool hasAccents = accents != null && accents.Count > 0;
+
+        if (!listed && !regular && !hasAccents)
+            return;
+
+        if (arenaFrame == null)
+            ApplyArena(arenaMin, arenaMax);
+
+        if (listed)
+        {
+            while (ps.beatIndex < beats.Count && beats[ps.beatIndex] <= elapsed)
+            {
+                // A beat that was missed by a long hitch is not played late.
+                if (elapsed - beats[ps.beatIndex] < 0.15f)
+                    arenaFrame.Beat(1f);
+
+                ps.beatIndex++;
+            }
+        }
+        else if (regular)
+        {
+            while (ps.nextBeat <= elapsed)
+            {
+                if (elapsed - ps.nextBeat < stage.pulseSeconds * 0.5f)
+                    arenaFrame.Beat(1f);
+
+                ps.nextBeat += stage.pulseSeconds;
+            }
+        }
+
+        while (hasAccents && ps.accentIndex < accents.Count && accents[ps.accentIndex] <= elapsed)
+        {
+            if (elapsed - accents[ps.accentIndex] < 0.15f)
+                arenaFrame.Beat(2.2f);
+
+            ps.accentIndex++;
+        }
+
+        arenaFrame.Tick(Time.deltaTime);
+    }
+
     // Snaps the arena to a new rectangle: borders, attack mask, player limits
     // and the strike column all follow. A player standing in a part that
     // disappears is pushed to the nearest spot inside (no damage).
@@ -641,6 +697,9 @@ public class OffbeatStagePlayer : MonoBehaviour
         int nextArena = 0;
         int nextBreak = 0;
 
+        // The border of the box swells on the song's beats and more on its big hits.
+        PulseState pulseState = new PulseState { nextBeat = stage.pulseOffset };
+
         // Set once we have checked that the song really started when planned.
         bool startChecked = clip == null;
 
@@ -825,6 +884,8 @@ public class OffbeatStagePlayer : MonoBehaviour
 
             if (gd != null && gd.IsActive)
                 gd.StageTime = elapsed;
+
+            UpdatePulse(elapsed, pulseState);
 
             yield return null;
         }

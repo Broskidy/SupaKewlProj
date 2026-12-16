@@ -252,6 +252,190 @@ public static class OsuBsMain
             Destroy(sl);
             j.Done();
         }
+
+        KeyedSliders();
+    }
+
+    // A slider that keeps time with the song: the ball is on the right spot on every beat.
+    static OffbeatAttack KeyedSettings(params Vector2[] keys)
+    {
+        var a = SliderSettings(0);
+        a.sliderKeys = new List<Vector2>(keys);
+        return a;
+    }
+
+    static void KeyedSliders()
+    {
+        Console.WriteLine("-- osu sliders that move to the rhythm --");
+        var keys = new Vector2[] { new Vector2(0f, 0f), new Vector2(0.5f, 0.15f), new Vector2(0.9f, 0.4f), new Vector2(1.6f, 0.62f), new Vector2(2.0f, 0.8f), new Vector2(2.6f, 1f) };
+
+        // 1) the ball is on the right spot at every beat, never goes back, ticks pop on the beats, the ball swells there
+        {
+            Time.time = 0f;
+            var j = new Judged(new Vector2(-2, 0));
+            int heads = 0;
+            var sl = OffbeatSlider.Create(KeyedSettings(keys), 0f, j.player.transform, j.health, true, () => heads++);
+            var ball = (SpriteRenderer)GetF(sl, "ballSr");
+            var ticks = (System.Collections.IList)GetF(sl, "ticks");
+            Check(ticks.Count == keys.Length - 2, "a keyed slider has one tick on each beat in the middle, expected " + (keys.Length - 2) + " got " + ticks.Count);
+
+            float approach = 1.0f;
+            var xs = new List<float>(); var scales = new List<float>(); var us = new List<float>();
+            float lastX = -99f; bool backwards = false;
+            int tickPopFrame = -1; var popFrames = new List<int>();
+            int alive = ticks.Count;
+            float endU = -1f;
+            for (int f = 0; f < (int)(6f / Dt) && !sl.destroyed; f++)
+            {
+                if (ball.enabled) j.player.transform.position = ball.transform.position;
+                j.Frame(sl);
+                float u = (f + 1) * Dt - approach;
+                if (endU < 0f && j.grades.Count >= 2) endU = u;
+                if (ball.enabled && u > 0f)
+                {
+                    float x = ball.transform.position.x;
+                    if (x < lastX - 0.001f) backwards = true;
+                    lastX = x;
+                    xs.Add(x); us.Add(u); scales.Add(ball.transform.localScale.x);
+                    int now = 0;
+                    foreach (var tk in ticks) { var sr = (SpriteRenderer)GetF(tk, "sr"); if (sr != null && sr.enabled) now++; }
+                    if (now < alive) { for (int q = 0; q < alive - now; q++) popFrames.Add(f); alive = now; }
+                }
+            }
+            Check(!backwards, "the ball must never go backwards along the track");
+            Check(heads == 1, "landing the first circle should be reported once, got " + heads);
+            Check(j.grades.Count == 2 && j.grades[0] != OffbeatGrade.Miss && j.grades[1] != OffbeatGrade.Miss, "a perfect keyed ride: two grades, got " + string.Join(",", j.grades));
+            Check(j.strikes == 0, "a perfect keyed ride should not strike, strikes " + j.strikes);
+            Check(sl.destroyed, "a finished keyed slider should be removed");
+
+            // where the ball is at each beat
+            float worstPos = 0f;
+            for (int k = 1; k < keys.Length - 1; k++)
+            {
+                int best = 0;
+                for (int i = 0; i < us.Count; i++) if (Math.Abs(us[i] - keys[k].x) < Math.Abs(us[best] - keys[k].x)) best = i;
+                float want = -2f + 4f * keys[k].y;
+                worstPos = Math.Max(worstPos, Math.Abs(xs[best] - want));
+            }
+            Check(worstPos < 0.07f, "the ball should be on the beat's spot when the beat comes, worst miss " + worstPos);
+
+            // the ball keeps time: it reaches the end when the last beat comes (not before, not later)
+            Check(endU > 0f && Math.Abs(endU - keys[keys.Length - 1].x) < 2.5f * Dt, "the slide should end on the last beat (" + keys[keys.Length - 1].x + " s), its end grade came at " + endU);
+
+            // the ticks pop when the ball gets there
+            Check(popFrames.Count == keys.Length - 2, "every beat's tick should pop, popped " + popFrames.Count);
+            float worstPop = 0f;
+            for (int q = 0; q < popFrames.Count && q < keys.Length - 2; q++)
+            {
+                float popU = (popFrames[q] + 1) * Dt - approach;
+                worstPop = Math.Max(worstPop, Math.Abs(popU - keys[q + 1].x));
+            }
+            Check(worstPop < 2.5f * Dt, "a tick should pop on its beat, worst difference " + worstPop + " s");
+
+            // the ball swells on each beat and settles
+            float baseScale = scales[0] > 0 ? scales[scales.Count - 1] : 1f;
+            float minScale = float.MaxValue; foreach (var v in scales) minScale = Math.Min(minScale, v);
+            int swellsAtBeats = 0;
+            for (int k = 1; k < keys.Length - 1; k++)
+            {
+                int best = 0;
+                for (int i = 0; i < us.Count; i++) if (Math.Abs(us[i] - (keys[k].x + 0.02f)) < Math.Abs(us[best] - (keys[k].x + 0.02f))) best = i;
+                if (scales[best] > minScale * 1.1f) swellsAtBeats++;
+            }
+            Check(swellsAtBeats == keys.Length - 2, "the ball should swell on every beat, did on " + swellsAtBeats + " of " + (keys.Length - 2));
+            Console.WriteLine("   {0} beats: ball within {1:0.000} u of each beat's spot, ticks popped within {2:0.000} s, ball swelled on {3}/{4}, ended {5:0.000} s after it started, grades {6}", keys.Length - 2, worstPos, worstPop, swellsAtBeats, keys.Length - 2, endU, string.Join(",", j.grades));
+            j.Done();
+        }
+
+        // 2) the ride is graded over the keyed time; leaving the ball still breaks it
+        {
+            Time.time = 0f;
+            var j = new Judged(new Vector2(-2, 0));
+            var sl = OffbeatSlider.Create(KeyedSettings(keys), 0f, j.player.transform, j.health, true, null);
+            var ball = (SpriteRenderer)GetF(sl, "ballSr");
+            for (int f = 0; f < (int)(6f / Dt) && !sl.destroyed; f++)
+            {
+                float sliding = Time.time - 1.0f;
+                if (ball.enabled) j.player.transform.position = sliding > 0.9f ? new Vector3(0, 3, 0) : ball.transform.position;
+                j.Frame(sl);
+            }
+            Check(j.grades.Count == 2 && j.grades[1] == OffbeatGrade.Miss, "leaving a keyed ball ends in a MISS after the first circle's grade, got " + string.Join(",", j.grades));
+            Check(j.strikes == 1, "a broken keyed slider is exactly one strike, got " + j.strikes);
+            Console.WriteLine("   left the ball: grades {0}, strikes {1}", string.Join(",", j.grades), j.strikes);
+            j.Done();
+        }
+
+        // 3) bad keys (out of order, going back, too close together, one key) never break anything
+        {
+            Time.time = 0f;
+            var j = new Judged(new Vector2(-2, 0));
+            var sl = OffbeatSlider.Create(KeyedSettings(new Vector2(1f, 0.5f), new Vector2(0.4f, 0.7f), new Vector2(0.405f, 0.9f), new Vector2(1.5f, 0.3f), new Vector2(2f, 1f)), 0f, j.player.transform, j.health, true, null);
+            var ball = (SpriteRenderer)GetF(sl, "ballSr");
+            float lastX = -99f; bool backwards = false; bool nan = false;
+            for (int f = 0; f < (int)(6f / Dt) && !sl.destroyed; f++)
+            {
+                if (ball.enabled) j.player.transform.position = ball.transform.position;
+                j.Frame(sl);
+                if (ball.enabled)
+                {
+                    float x = ball.transform.position.x;
+                    if (float.IsNaN(x) || float.IsInfinity(x)) nan = true;
+                    if (x < lastX - 0.001f) backwards = true;
+                    lastX = x;
+                }
+            }
+            Check(!nan && !backwards, "messy keys still give a ball that moves forward");
+            Check(sl.destroyed && j.strikes == 0, "messy keys still give a ride that can be finished");
+            j.Done();
+
+            Time.time = 0f;
+            var j2 = new Judged(new Vector2(-2, 0));
+            var one = OffbeatSlider.Create(KeyedSettings(new Vector2(1f, 0.5f)), 0f, j2.player.transform, j2.health, true, null);
+            var ball2 = (SpriteRenderer)GetF(one, "ballSr");
+            for (int f = 0; f < (int)(6f / Dt) && !one.destroyed; f++)
+            {
+                if (ball2.enabled) j2.player.transform.position = ball2.transform.position;
+                j2.Frame(one);
+            }
+            Check(one.destroyed && j2.strikes == 0, "one key alone is ignored: the slider is the normal steady one");
+            j2.Done();
+        }
+
+        // 4) a keyed slider with repeats does not crash (the keys then run over the whole trip)
+        {
+            Time.time = 0f;
+            var a = KeyedSettings(keys); a.sliderRepeats = 1;
+            var j = new Judged(new Vector2(-2, 0));
+            var sl = OffbeatSlider.Create(a, 0f, j.player.transform, j.health, true, null);
+            var ball = (SpriteRenderer)GetF(sl, "ballSr");
+            for (int f = 0; f < (int)(6f / Dt) && !sl.destroyed; f++)
+            {
+                if (ball.enabled) j.player.transform.position = ball.transform.position;
+                j.Frame(sl);
+            }
+            Check(sl.destroyed, "a keyed slider with a repeat should finish");
+            j.Done();
+        }
+
+        // 5) the same maths as the generator (tools/phase1_sliders.py keyed_progress)
+        {
+            Time.time = 0f;
+            var j = new Judged(new Vector2(-2, 0));
+            var sl = OffbeatSlider.Create(KeyedSettings(keys), 0f, j.player.transform, j.health, true, null);
+            var m = sl.GetType().GetMethod("KeyedProgress", BindingFlags.NonPublic | BindingFlags.Instance);
+            var us = new float[] { 0f, 0.1f, 0.25f, 0.5f, 0.7f, 0.9f, 1.2f, 1.6f, 1.8f, 2.0f, 2.3f, 2.6f };
+            var want = new float[] { 0.00000f, 0.01941f, 0.07302f, 0.15000f, 0.27481f, 0.40000f, 0.49072f, 0.62000f, 0.70981f, 0.80000f, 0.90112f, 1.00000f };
+            float worst = 0f;
+            for (int i = 0; i < us.Length; i++)
+            {
+                float got = (float)m.Invoke(sl, new object[] { us[i] });
+                worst = Math.Max(worst, Math.Abs(got - want[i]));
+            }
+            Check(worst < 0.0005f, "the ball's progress should match the generator's maths, worst difference " + worst);
+            Console.WriteLine("   ball progress agrees with the generator (worst difference {0:0.000000})", worst);
+            Destroy(sl);
+            j.Done();
+        }
     }
 
     static void Destroy(UnityEngine.Object o) { UnityEngine.Object.Destroy(o); UnityEngine.Object.FlushDestroyed(); }

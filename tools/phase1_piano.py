@@ -116,3 +116,77 @@ def check_piano(tiles):
         if slack < 0:
             return False, worst
     return True, worst
+
+
+# ------------------------------------------------------------------------------------------ song-driven charts
+def build_piano_song(seg, t_apply, t_end, name, mode='melody', hold_layers=('mid', 'lead'), max_holds=4, hold_min_n=5,
+                     hold_max_n=22, min_w=0.3, lane_layers=('bass', 'mid', 'lead'), seed=0, verbose=False):
+    """A piano chart that plays the song: a tile on every hit the song makes (phase1_music.use must be switched on),
+    the tiles that are notes that ring held for as long as the note rings, columns following the pitch of the
+    notes (mode 'melody': low notes left, high notes right) or the instrument (mode 'drums')."""
+    import phase1_music as pm
+    from phase1_ddr import _dominant
+    rng = random.Random(seed)
+    step_s = pm.STEP_S
+    lo, hi = piano_window(t_apply, t_end - 0.0)
+    steps = events_between(lo, hi, 0, None, 0)
+    s_lo, s_hi = steps[0] if steps else 0, steps[-1] if steps else 0
+    from phase1_patterns import first_step, last_step
+    H = pm.holds(first_step(lo), last_step(hi), hold_layers, hold_min_n, hold_max_n, min_w)
+    holds = {}
+    for h in H:
+        extra = max(1, min(6, int(round(h['n'] * step_s / HOLD_PER_ROW))))
+        if T(h['s']) + extra * HOLD_PER_ROW <= t_end - 0.4:
+            holds[h['s']] = extra
+    if len(holds) > max_holds:
+        keep = sorted((h for h in H if h['s'] in holds), key=lambda h: -h['w'] * h['n'] ** 0.5)[:max_holds]
+        holds = {h['s']: holds[h['s']] for h in keep}
+    events = sorted(set(steps) | set(holds))
+    ranks = pm.pitch_rank(events, lane_layers)
+    tiles, prev, run = [], None, 0
+    low_flip = 0
+    for i, s in enumerate(events):
+        tb = T(s)
+        r = ranks[i]
+        if mode == 'melody' and r is not None:
+            want = min(COLS - 1, int(r * COLS))
+        else:
+            who = _dominant(s)
+            if who in ('kick', 'bass'):
+                want = (0, 3)[low_flip % 2]
+                low_flip += 1
+            elif who in ('snare', 'clap'):
+                want = (1, 2)[rng.randrange(2)]
+            else:
+                want = rng.randrange(COLS)
+        extra = holds.get(s, 0)
+        if prev is None:
+            col = want if 1 <= want <= 2 else (1 if want == 0 else 2)
+        else:
+            pc, free = prev
+            dt = tb - free
+            ok = [c for c in range(COLS) if reachable(pc, c, dt)]
+            if not ok:
+                if s in holds and verbose:
+                    print('    hold at step', s, 'cannot be reached')
+                holds.pop(s, None)
+                continue
+            col = min(ok, key=lambda c: (abs(c - want), rng.random()))
+            if run >= 2 and len(ok) > 1 and col == pc:
+                col = min((c for c in ok if c != pc), key=lambda c: abs(c - want))
+        run = run + 1 if prev and col == prev[0] else 0
+        tiles.append((s, tb, col, extra))
+        prev = (col, tb + extra * HOLD_PER_ROW)
+    for (s, tb, col, extra) in tiles:
+        a = attack('%s %d' % (name, s), 3, tb - FALL, FALL, 0, 0, 1, 1, pianoColumn=col + 1)
+        if extra:
+            a['pianoExtraRows'] = extra
+        seg.attacks.append(a)
+    seg.extra['tiles'] = tiles
+    seg.extra['kept'] = [(s, 0) for s, _, _, _ in tiles]
+    seg.extra['wanted'] = len(events)
+    seg.hits = [tb for _, tb, _, _ in tiles]
+    if tiles:
+        seg.vis = [tiles[0][1] - FALL, tiles[-1][1] + tiles[-1][3] * HOLD_PER_ROW + 0.3]
+    seg.changes_kw = dict(pianoBoard=1, pianoColumns=COLS, pianoRows=ROWS)
+    return tiles

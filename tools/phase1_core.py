@@ -65,7 +65,7 @@ def attack(name, kind, start, dur, x=0.0, y=0.0, w=1.0, h=1.0, **kw):
              rotateDuringDelay=1, rotateDuringMovement=1, safeSide=0, anyDirection=0,
              circleRadius=1, colourSeconds=0, color=0, arrowFacing=0, ddrLaneNumber=0,
              pianoColumn=0, pianoExtraRows=0, gdKind=0, gdVariant=0, gdCeiling=0, sliderShape=0,
-             sliderRepeats=0, blockAngle=0)
+             sliderRepeats=0, sliderKeys=[], blockAngle=0)
     a.update(kw)
     return a
 

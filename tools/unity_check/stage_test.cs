@@ -71,6 +71,7 @@ public static class StageSimMain
         public int fps = 60;
         public float latency = 0.12f;
         public bool jitter = false;
+        public bool beatList = false;                // the beats are given as a list of times, not as a steady pulse
     }
 
     class Frame
@@ -84,6 +85,7 @@ public static class StageSimMain
         public bool cursor;
         public int words;
         public float wordRight = -999f;      // right edge of the right-most grade word
+        public float border;                 // how thick the top border of the box is
     }
 
     class Result
@@ -134,9 +136,31 @@ public static class StageSimMain
         var r = new Result();
         AudioSettings.dspTime = r.dsp0;
 
+        // the four white border lines of the box, as the real scene has them under "BattleArena"
+        foreach (var old in GameObject.all.ToArray()) if (old != null && old.name == "BattleArena") UnityEngine.Object.Destroy(old);
+        UnityEngine.Object.FlushDestroyed();
+        var arenaGo = new GameObject("BattleArena");
+        var borders = new List<Transform>();
+        foreach (var pos in new[] { new Vector3(0, 3.5f, 0), new Vector3(0, -3.5f, 0), new Vector3(-6, 0, 0), new Vector3(6, 0, 0) })
+        {
+            var b = new GameObject("border");
+            b.transform.SetParent(arenaGo.transform);
+            b.transform.localPosition = pos;
+            borders.Add(b.transform);
+        }
+
         var stage = new OffbeatStage();
         stage.stageName = "clock test";
         stage.stageLength = 14f;
+        stage.pulseSeconds = 0.5f;           // the border swells on every beat (every half second from 0.3 s) ...
+        stage.pulseOffset = 0.3f;
+        stage.pulseAccents = new List<float> { 5.05f, 8.3f };     // ... and more on the big hits
+        if (sc.beatList)
+        {
+            stage.pulseSeconds = 0f;
+            stage.pulseBeats = new List<float>();
+            for (int k = 0; k < 40; k++) stage.pulseBeats.Add(0.3f + 0.5f * k);
+        }
         stage.musicResource = "Music/Test";
         stage.arenaBlackoutSeconds = 0.25f;
         stage.recentrePlayerOnArenaChange = true;
@@ -255,6 +279,7 @@ public static class StageSimMain
                 if (sr != null && sr.sprite != null)
                     f.wordRight = Mathf.Max(f.wordRight, sr.transform.position.x + sr.sprite.bounds.size.x * 0.5f);
             }
+            f.border = borders[0].localScale.y;
             r.frames.Add(f);
         }
 
@@ -358,6 +383,42 @@ public static class StageSimMain
 
         Check(r.sfxLog.Count == changes.Count, "the arena sound played " + r.sfxLog.Count + " times, wanted " + changes.Count);
 
+        // the border of the box swells on the song's beats (every 0.5 s from 0.3 s) and more on the big hits (5.05 s, 8.3 s)
+        {
+            int beats = 0, missed = 0, accents = 0, accentsBig = 0;
+            float basic = 0.08f, normalPeak = 0f, accentPeak = 0f;
+            for (int k = 0; k < 40; k++)
+            {
+                double tb = 0.3 + 0.5 * k;
+                if (tb < 1.0 || tb > r.stage.stageLength - 1.0) continue;
+                int i = fr.FindIndex(f => (f.dspSeen - r.actualStart) - sc.latency >= tb);
+                if (i <= 0) continue;
+                bool isAccent = Math.Abs(tb - 5.05) < 0.26 || Math.Abs(tb - 8.3) < 0.26;
+                if (isAccent) continue;
+                beats++;
+                float here = Math.Max(fr[i].border, i + 1 < fr.Count ? fr[i + 1].border : 0f);      // (a beat exactly between two frames may show on the next one)
+                if (!(here > basic + 0.04f)) missed++;
+                normalPeak = Math.Max(normalPeak, here);
+            }
+            foreach (double ta in new[] { 5.05, 8.3 })
+            {
+                int i = fr.FindIndex(f => (f.dspSeen - r.actualStart) - sc.latency >= ta);
+                if (i <= 0) continue;
+                accents++;
+                float peak = 0f;
+                for (int q = i; q < Math.Min(fr.Count, i + 2); q++) peak = Math.Max(peak, fr[q].border);
+                if (peak > 0.2f) accentsBig++;
+                accentPeak = Math.Max(accentPeak, peak);
+            }
+            Check(beats > 15 && missed == 0, "the border should swell on every beat: " + missed + " of " + beats + " beats had no swell");
+            Check(accents == 2 && accentsBig == 2, "the border should swell more on the big hits: " + accentsBig + " of " + accents);
+            // and settle back between beats
+            float settled = 9f;
+            foreach (var f in fr) { double st = (f.dspSeen - r.actualStart) - sc.latency; if (st > 2.0 && st < 2.0 + 0.3 && st - 0.3 - Math.Floor((st - 0.3) / 0.5) * 0.5 > 0.4) settled = Math.Min(settled, f.border); }
+            Check(settled < basic + 0.01f, "the border should settle back between beats, thinnest seen " + settled);
+            Console.WriteLine("   border: swells on {0}/{1} beats (up to {2:0.000}) and {3}/{4} big hits (up to {5:0.000}); thinnest between beats {6:0.000}", beats - missed, beats, normalPeak, accentsBig, accents, accentPeak, settled);
+        }
+
         // the grey arrows are gone from the third box on (checked above) and the player could not be
         // pushed above a ghost row: with the row hidden, IsActive is false (the ceiling lifts with it)
 
@@ -396,6 +457,7 @@ public static class StageSimMain
         Analyse(new Scenario { name = "30 fps with jitter", fps = 30, jitter = true });
         Analyse(new Scenario { name = "another delay (60 ms)", latency = 0.06f });
         Analyse(new Scenario { name = "tight audio buffer (256 samples)", chunk = 256.0 / 48000.0 });
+        Analyse(new Scenario { name = "beats given as a list of times", beatList = true });
 
         // the audio delay keys: ] adds 10 ms, [ takes 10 ms off, backslash puts the default back
         {

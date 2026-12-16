@@ -206,3 +206,199 @@ def build_slider_flow(seg, t_apply, t_end, order, name, speed=3.9, scale=2.2, co
 
 def dist_(a, b):
     return math.hypot(a[0] - b[0], a[1] - b[1])
+
+
+# ------------------------------------------------------------------- sliders that keep time with the song
+# The ball's progress through the track follows a smooth curve (a monotone cubic, eased to a near stop on every
+# beat) through (seconds, fraction of the track) keys.  This is the same maths as KeyedProgress /
+# BuildKeys in Assets/Scripts/OffbeatSlider.cs; unity_check/osu_bs_test.cs checks they agree.
+KEY_FLOW = 0.3
+
+
+def clean_keys(keys):
+    """Time order, first key at (0, 0), later keys >10 ms after the last and never back along the track."""
+    out = [(0.0, 0.0)]
+    for (x, y) in sorted(keys, key=lambda k: k[0]):
+        if x <= out[-1][0] + 0.01:
+            continue
+        out.append((x, max(out[-1][1], min(1.0, max(0.0, y)))))
+    return out if len(out) >= 2 else None
+
+
+def key_slopes(keys, flow=KEY_FLOW):
+    n = len(keys)
+    d = [(keys[i + 1][1] - keys[i][1]) / (keys[i + 1][0] - keys[i][0]) for i in range(n - 1)]
+    m = [0.0] * n
+    m[0], m[-1] = d[0], d[-1]
+    for i in range(1, n - 1):
+        m[i] = 0.0 if d[i - 1] * d[i] <= 0 else 2 * d[i - 1] * d[i] / (d[i - 1] + d[i])
+    return [v * flow for v in m]
+
+
+def keyed_progress(keys, u, slopes=None):
+    """Fraction of the track the ball has covered u seconds after it starts (keys from clean_keys)."""
+    if slopes is None:
+        slopes = key_slopes(keys)
+    n = len(keys)
+    if u <= keys[0][0]:
+        return keys[0][1]
+    if u >= keys[-1][0]:
+        return keys[-1][1]
+    i = 0
+    while i < n - 2 and u > keys[i + 1][0]:
+        i += 1
+    h = keys[i + 1][0] - keys[i][0]
+    t = (u - keys[i][0]) / h
+    t2, t3 = t * t, t * t * t
+    return ((2 * t3 - 3 * t2 + 1) * keys[i][1] + (t3 - 2 * t2 + t) * h * slopes[i] +
+            (-2 * t3 + 3 * t2) * keys[i + 1][1] + (t3 - t2) * h * slopes[i + 1])
+
+
+def key_peak_speed(keys, length, step=0.005):
+    """The fastest the ball goes (world units per second) on a track `length` long."""
+    sl = key_slopes(keys)
+    peak, u, last = 0.0, 0.0, keys[0][1]
+    end = keys[-1][0]
+    while u < end:
+        u = min(end, u + step)
+        p = keyed_progress(keys, u, sl)
+        peak = max(peak, (p - last) * length / step)
+        last = p
+    return peak
+
+
+def note_keys(h, key_kw=None, min_x=0.3, min_apart=0.27, lean=0.65, accent=0.2, max_dur=None):
+    """The beats a slider on the sustained note `h` lands on: (list of seconds after the head, list of
+    fractions of the track) - the song's own hits while the note rings, the ball arriving at each exactly
+    on it.  The share of the track between two beats grows with the time between them (to the power
+    `lean`, so busy passages are quicker than calm ones) and a little more for an accent."""
+    import phase1_music as pm
+    s0, n = h['s'], h['n']
+    dur = T(s0 + n) - T(s0)
+    if max_dur is not None:
+        dur = min(dur, max_dur)
+    kw = dict(per_beat=1.3, floor=0.5, gap=2)
+    kw.update(key_kw or {})
+    hits = [e for e in pm.select(s0 + 1, s0 + n, **kw) if T(e) - T(s0) <= dur]
+    xs = []
+    for e in hits:
+        x = T(e) - T(s0)
+        if x < min_x or x > dur - min_x:
+            continue
+        if xs and x - xs[-1][0] < min_apart:
+            if pm.hit_score(e) > pm.hit_score(xs[-1][1]):
+                xs[-1] = (x, e)
+            continue
+        xs.append((x, e))
+    times = [0.0] + [x for x, _ in xs] + [dur]
+    shares = []
+    for i in range(1, len(times)):
+        dt = times[i] - times[i - 1]
+        w = dt ** lean
+        if i < len(times) - 1 and pm.IMP[xs[i - 1][1]] >= 3.4:
+            w *= 1.0 + accent
+        shares.append(w)
+    tot = sum(shares)
+    ys, acc = [0.0], 0.0
+    for w in shares:
+        acc += w / tot
+        ys.append(min(1.0, acc))
+    ys[-1] = 1.0
+    return times, ys, [e for _, e in xs]
+
+
+def build_slider_song(seg, t_apply, t_end, name, layers=('bass', 'mid', 'lead'), min_n=9, max_n=40, min_w=0.3,
+                      shapes=('arc', 's_curve', 'long_s', 'wander', 'zig', 'corner', 'star', 'line'), cap=3.6,
+                      colours=(GREEN, YELLOW), seed=0, max_sliders=4, key_kw=None, min_len=2.4, max_len=14.0,
+                      min_track_gap=1.2, verbose=False):
+    """Sliders that ride the song's own long notes: the head lands where the note starts, the ball keeps going
+    for as long as the note rings, and moves with the song's beats (see note_keys).  Every head is reachable
+    in time from where the last slider ended and the ball never goes faster than the player can follow."""
+    import random
+    import phase1_music as pm
+    from phase1_patterns import first_step, last_step
+    rng = random.Random(seed)
+    cx, cy, w, h_ = seg.arena
+    first_hit = t_apply + 0.30 + APPROACH          # the player starts in the middle of a new box (it is recentred)
+    s_lo, s_hi = first_step(first_hit), last_step(t_end - 0.55)
+    H = pm.holds(s_lo, s_hi + 1, layers, min_n, max_n, min_w)
+    H = [x for x in H if T(x['s']) + 1.3 + 0.6 <= t_end]
+    if len(H) > max_sliders:      # the strongest notes, kept in time order
+        H = sorted(sorted(H, key=lambda x: -x['w'] * x['n'] ** 0.5)[:max_sliders], key=lambda x: x['s'])
+    made, prev_end, prev_time, prev_dense = [], None, t_apply + 0.28, []
+    for k, note in enumerate(H):
+        hit = T(note['s'])
+        if hit < first_hit:
+            continue
+        # a slider that is followed closely by the next note stops riding early: the player needs time to get there
+        room = min(T(H[k + 1]['s']) - 0.6 - hit if k + 1 < len(H) else 1e9, t_end - 0.6 - hit)
+        if room < 1.3:
+            continue
+        room = None if room >= T(note['s'] + note['n']) - hit else room
+        times, ys, hit_steps = note_keys(note, key_kw, max_dur=room)
+        keys = clean_keys(list(zip(times, ys)))
+        D = keys[-1][0]
+        pk1 = key_peak_speed(keys, 1.0)
+        Lmax = min(max_len, cap / pk1)
+        cands = []
+        for Lt in (0.92 * Lmax, 0.78 * Lmax, 0.64 * Lmax, 0.5 * Lmax, 0.4 * Lmax):
+            if Lt < min_len:
+                break
+            for nm in shapes:
+                shape0, pts0, reps0 = SHAPES[nm]
+                if reps0:
+                    continue
+                dense1, L1 = sl.track(sl.SHAPES[shape0], [(a * 1.0, b * 1.0) for a, b in pts0])
+                scale = Lt / L1
+                if prev_end is None:
+                    heads = [(cx + dx * 0.9, cy + dy * 0.9) for dx in (-3.0, -1.5, 0.0, 1.5, 3.0) for dy in (-1.2, 0.0, 1.2)]
+                    reach_from = (cx, cy)
+                else:
+                    reach_from = prev_end
+                    heads = [(prev_end[0] + rho * math.cos(math.radians(psi)), prev_end[1] + rho * math.sin(math.radians(psi)))
+                             for rho in (1.2, 1.7, 2.3) for psi in range(0, 360, 30)]
+                for head in heads:
+                    for rot in range(0, 360, 30):
+                        for flip in (False, True):
+                            shape, pts, reps = placed(nm, head, rot, flip, scale)
+                            dense, L = sl.track(sl.SHAPES[shape], pts)
+                            if not inside(dense, seg.arena):
+                                continue
+                            if prev_dense:
+                                dmin = min(math.hypot(a[0] - b[0], a[1] - b[1]) for a in dense[::3] for b in prev_dense[::3])
+                                if dmin < min_track_gap:
+                                    continue
+                            gap = max(0.0, dist_(reach_from, dense[0]) - PROOF_R - HEAD_R * 0.5) / ck.cur_v() + REACT
+                            if prev_time + gap > hit:
+                                continue
+                            cands.append((rng.random() + Lt / Lmax * 0.6, shape, pts, reps, dense, L))
+            if len(cands) >= 12:
+                break
+        if not cands:
+            if verbose:
+                print('    slider on note at step %d: no placement' % note['s'])
+            continue
+        cands.sort(key=lambda c: -c[0])
+        _, shape, pts, reps, dense, L = cands[0]
+        peak = key_peak_speed(keys, L)
+        assert peak <= cap + 0.02, (peak, cap)
+        p0 = pts[0]
+        rel = [{'x': round(p[0] - p0[0], 4), 'y': round(p[1] - p0[1], 4)} for p in pts]
+        col = colours[k % len(colours)]
+        seg.attacks.append(attack('%s %s %d' % (name, shape, note['s']), 5, hit - APPROACH, APPROACH + D + 0.5,
+                                  p0[0], p0[1], HEAD, HEAD, movementStartDelay=APPROACH, movementType=1,
+                                  movementSpeed=round(L / D, 3), straightPath=rel, circleRadius=HEAD_R, color=col,
+                                  sliderShape=sl.SHAPES[shape], sliderRepeats=0,
+                                  sliderKeys=[{'x': round(x, 4), 'y': round(y, 4)} for x, y in keys[1:]]))
+        end_pos = dense[-1]
+        made.append(dict(name=shape, step=note['s'], hit=hit, end=hit + D, length=L, reps=0, head=dense[0], tail=end_pos,
+                         keys=keys, peak=peak, avg=L / D, midi=note['midi'], layer=note['layer'], beats=hit_steps))
+        seg.hits.append(hit)
+        seg.hits.extend(hit + x for x, _ in keys[1:-1])
+        prev_end, prev_time, prev_dense = end_pos, hit + D, dense
+    if made:
+        seg.vis = [made[0]['hit'] - APPROACH, made[-1]['end'] + 0.5]
+    seg.extra['sliders'] = made
+    seg.extra['kept'] = [(m_['step'], 0) for m_ in made]
+    seg.extra['wanted'] = len(H)
+    return made

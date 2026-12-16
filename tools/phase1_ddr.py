@@ -137,3 +137,137 @@ def build_ddr(seg, t_apply, t_end, sp, level, style, name, hold_every=0, hold_le
     seg.extra['wanted'] = len(steps)
     seg.hits = [T(s) for s, _, _ in kept]
     return kept
+
+
+# ------------------------------------------------------------------------------------------ song-driven charts
+def _dominant(s):
+    """The instrument that hits hardest on step s (for choosing the lane an arrow goes in)."""
+    import phase1_music as pm
+    return max(pm.WEIGHTS, key=lambda k: pm.WEIGHTS[k] * rh.S[k][s])
+
+
+class LanePicker:
+    """Which lane an arrow goes in: always the same lane family for the same instrument, so the chart reads like
+    the drum kit - the kick and the bass on the outer lanes (left / right, alternating), the snare and the clap
+    on the inner lanes (down / up, alternating), the busy hats and the synths walking through all four - and the
+    melody (mode 'melody') moves the arrow up and down the lanes with the pitch of the note."""
+
+    def __init__(self, mode='drums', layers=('bass', 'mid', 'lead')):
+        self.mode, self.layers = mode, layers
+        self.outer, self.inner, self.walk, self.dir = 0, 0, 0, 1
+        self.last = None
+
+    def reset(self):
+        self.outer, self.inner, self.walk, self.dir, self.last = 0, 0, 0, 1, None
+
+    def prefer(self, s, rank=None):
+        who = _dominant(s)
+        if self.mode == 'melody' and rank is not None:
+            lane = min(3, int(rank * 4 - 1e-9)) if rank < 1.0 else 3
+        elif who in ('kick', 'bass'):
+            lane = (0, 3)[self.outer % 2]
+            self.outer += 1
+        elif who in ('snare', 'clap'):
+            lane = (1, 2)[self.inner % 2]
+            self.inner += 1
+        else:
+            seq = (0, 1, 2, 3, 2, 1)
+            lane = seq[self.walk % len(seq)]
+            self.walk += 1
+        self.last = lane
+        return lane
+
+
+def build_ddr_song(seg, t_apply, t_end, sp, name, mode='drums', hold_layers=('bass',), max_holds=3, hold_min_n=5,
+                   hold_max_n=34, min_w=0.3, jump_score=1.4, max_lanes=MAX_LANES, verbose=False, hold_gap_s=0.5,
+                   lane_layers=('bass', 'mid', 'lead')):
+    """A DDR chart that plays the song: arrows on the song's own hits (phase1_music.use must be switched on), hold
+    arrows on the notes that really ring (a hold lasts exactly as long as its note), lanes by instrument or by pitch."""
+    import phase1_music as pm
+    seg.ceiling = DDR_CEILING
+    step_s = pm.STEP_S
+    lo, hi = ddr_window(sp, t_apply, t_end, 0.0)
+    s_lo, s_hi = first_step(lo), last_step(hi)
+
+    # ---- the notes that ring: hold arrows (placed first: they are what the chart is about)
+    H = pm.holds(s_lo, s_hi, hold_layers, hold_min_n, hold_max_n, min_w)
+    H = [h for h in H if T(h['s']) + h['n'] * step_s <= t_end - 0.06]
+    if len(H) > max_holds:
+        keep = sorted(H, key=lambda h: -h['w'] * h['n'] ** 0.5)[:max_holds]
+        H = sorted(keep, key=lambda h: h['s'])
+    ranks = pm.pitch_rank([h['s'] for h in H], hold_layers)
+    kept_full = []          # (step, lanes, {lane: end time})
+    picker = LanePicker(mode, lane_layers)
+    placed_holds = []
+    for h, r in zip(H, ranks):
+        tb = T(h['s'])
+        L = h['n'] * step_s * sp
+        base = min(3, int((r if r is not None else 0.5) * 3.999))
+        for lane in sorted(range(4), key=lambda l: (abs(l - base), l)):
+            n0 = len(seg.arrows)
+            add_ddr(seg, '%s hold %d L%d' % (name, h['s'], lane + 1), tb, lane, sp, L)
+            ok = check_arrows(seg, t_apply, tb + h['n'] * step_s + 1.0, verbose=False)['ok']
+            if ok:
+                kept_full.append((h['s'], (lane,), {lane: tb + h['n'] * step_s}))
+                placed_holds.append((h, lane))
+                break
+            del seg.arrows[n0:]
+            del seg.attacks[n0:]
+        else:
+            if verbose:
+                print('    hold at step', h['s'], 'does not fit')
+
+    # ---- the taps: the song's hits, in time order
+    steps = events_between(lo, hi, 0, None, 0)
+    hold_steps = {h['s'] for h, _ in placed_holds}
+    steps = [s for s in steps if s not in hold_steps]
+    ranks = pm.pitch_rank(steps, lane_layers)
+    kept = [(h['s'], (ln,), True) for h, ln in placed_holds]
+    held_until = {0: -1e9, 1: -1e9, 2: -1e9, 3: -1e9}
+    spans = [(T(h['s']), T(h['s']) + h['n'] * step_s, ln) for h, ln in placed_holds]
+    for i, s in enumerate(steps):
+        tb = T(s)
+        sc = pm.hit_score(s)
+        pref = picker.prefer(s, ranks[i])
+        cands = [(pref,)]
+        if sc >= jump_score:                      # a big accent: two arrows at once, on the outside / the inside pair
+            pair = tuple(sorted({pref, 3 - pref}))
+            if len(pair) == 2:
+                cands.insert(0, pair)
+        for ln in sorted(range(4), key=lambda l: (abs(l - pref), l)):
+            if (ln,) not in cands:
+                cands.append((ln,))
+        done = False
+        for lanes in cands:
+            # a lane that a hold is running through is not used
+            if any(ln == hl and a - 0.25 <= tb <= b + 0.25 for ln in lanes for (a, b, hl) in spans):
+                continue
+            blocked = set(lanes)
+            for (s_o, lanes_o, ends_o) in kept_full:
+                t_o = T(s_o)
+                for ln in lanes_o:
+                    end_o = ends_o.get(ln, t_o)
+                    if abs(t_o - tb) <= OCC or (t_o <= tb <= end_o + OCC):
+                        blocked.add(ln)
+                if any(t_o <= tb <= e_ + OCC for e_ in ends_o.values()):
+                    blocked |= set(lanes_o)
+            if len(blocked) > max_lanes:
+                continue
+            n0 = len(seg.arrows)
+            lane_adder(seg, tb, lanes, sp, '%s %d' % (name, s), {})()
+            r = check_arrows(seg, t_apply, tb + 1.6, verbose=False)
+            if r['ok']:
+                kept.append((s, lanes, False))
+                kept_full.append((s, lanes, {}))
+                done = True
+                break
+            del seg.arrows[n0:]
+            del seg.attacks[n0:]
+        if not done and verbose:
+            print('    dropped hit at step', s)
+    kept.sort()
+    seg.extra['kept'] = kept
+    seg.extra['wanted'] = len(steps) + len(H)
+    seg.extra['holds'] = [(h['s'], h['n'], ln) for h, ln in placed_holds]
+    seg.hits = [T(s) for s, _, _ in kept]
+    return kept

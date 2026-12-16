@@ -159,8 +159,8 @@ def osu_chain(seg, name, events, rule, t0, lead=1.0, v=None, slack=0.22, smin=2.
             break
         if spot is None:
             if verbose:
-                print('    orb %d (step %d) cannot be placed - the pattern ends here' % (i, s))
-            break
+                print('    orb %d (step %d) cannot be placed - skipped' % (i, s))
+            continue                  # a hit the player could not reach in time stays a rest; the next one is tried
         x, y, a = spot
         add_orb(seg, '%s %d' % (name, s), tb, x, y, lead, colour)
         placed.append((tb, x, y))

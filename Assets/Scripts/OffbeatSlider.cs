@@ -39,6 +39,22 @@ public class OffbeatSlider : MonoBehaviour
     private int spans;                 // repeats + 1
     private Color colour;
 
+    // A slider that keeps time with the song (sliderKeys): the beats the ball lands on, as
+    // (seconds after the slide starts, fraction of the whole track), and the smooth curve
+    // through them. Null = a ball at a steady speed.
+    private Vector2[] keys;
+    private float[] keySlope;
+    private float keyedSeconds;        // how long the slide lasts when it is keyed
+    private int nextKey = 1;
+    private float pulseAge = 10f;      // seconds since the ball last landed on a beat
+    private float ballBaseScale = 1f;
+
+    // How strongly the ball eases to a near stop on every beat (0 = it stops dead on each beat,
+    // 1 = it flows through at an even speed). The song's beat shows in the way the ball moves.
+    private const float KeyFlow = 0.3f;
+    private const float PulseSeconds = 0.2f;
+    private const float PulseSwell = 0.3f;
+
     private State state = State.Approach;
     private float t;                   // seconds since the slider appeared
     private float offTime, offTotal;
@@ -109,10 +125,93 @@ public class OffbeatSlider : MonoBehaviour
         appearTime = Mathf.Min(0.3f, approach * 0.35f);
 
         BuildTrack();
+        BuildKeys();
         BuildSprites();
         BuildVisuals();
         UpdateVisuals(0f);
         ApplyAppear();
+    }
+
+    // The beats the ball lands on. Entries are tidied up: in time order, the first at 0 seconds and
+    // 0, each later one at least 10 ms after the last and never further back along the track.
+    private void BuildKeys()
+    {
+        keys = null;
+        keySlope = null;
+
+        if (s.sliderKeys == null || s.sliderKeys.Count < 2)
+            return;
+
+        List<Vector2> sorted = new List<Vector2>(s.sliderKeys);
+        sorted.Sort((a, b) => a.x.CompareTo(b.x));
+
+        List<Vector2> clean = new List<Vector2> { Vector2.zero };
+
+        foreach (Vector2 v in sorted)
+        {
+            Vector2 last = clean[clean.Count - 1];
+
+            if (v.x <= last.x + 0.01f)
+                continue;
+
+            clean.Add(new Vector2(v.x, Mathf.Max(last.y, Mathf.Clamp01(v.y))));
+        }
+
+        if (clean.Count < 2)
+            return;
+
+        int n = clean.Count;
+        float[] slope = new float[n];
+        float[] d = new float[n - 1];
+
+        for (int i = 0; i < n - 1; i++)
+            d[i] = (clean[i + 1].y - clean[i].y) / (clean[i + 1].x - clean[i].x);
+
+        // Slopes that never overshoot (the ball never goes backwards), then eased towards zero so the
+        // ball slows on every beat.
+        slope[0] = d[0];
+        slope[n - 1] = d[n - 2];
+
+        for (int i = 1; i < n - 1; i++)
+            slope[i] = d[i - 1] * d[i] <= 0f
+                ? 0f
+                : 2f * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+
+        for (int i = 0; i < n; i++)
+            slope[i] *= KeyFlow;
+
+        keys = clean.ToArray();
+        keySlope = slope;
+        keyedSeconds = keys[n - 1].x;
+    }
+
+    // How far along the whole track (0..1) the ball is, u seconds after it started to slide.
+    private float KeyedProgress(float u)
+    {
+        int n = keys.Length;
+
+        if (u <= keys[0].x)
+            return keys[0].y;
+
+        if (u >= keys[n - 1].x)
+            return keys[n - 1].y;
+
+        int i = 0;
+
+        while (i < n - 2 && u > keys[i + 1].x)
+            i++;
+
+        float h = keys[i + 1].x - keys[i].x;
+        float t = (u - keys[i].x) / h;
+        float t2 = t * t, t3 = t2 * t;
+
+        float h00 = 2f * t3 - 3f * t2 + 1f;
+        float h10 = t3 - 2f * t2 + t;
+        float h01 = -2f * t3 + 3f * t2;
+        float h11 = t3 - t2;
+
+        return h00 * keys[i].y + h10 * h * keySlope[i] +
+               h01 * keys[i + 1].y + h11 * h * keySlope[i + 1];
     }
 
     // Everything fades in as it appears, like an osu slider: the track, the
@@ -566,17 +665,41 @@ public class OffbeatSlider : MonoBehaviour
         Vector2 start = track[0];
         Vector2 end = track[track.Count - 1];
 
-        // Ticks along the track.
-        int tickCount = Mathf.FloorToInt((length - 0.35f) / TickSpacing);
-
-        for (int i = 1; i <= tickCount; i++)
+        // Ticks along the track: one every TickSpacing, or, for a slider that keeps time with the
+        // song, one on every beat the ball lands on.
+        if (keys != null)
         {
-            Tick tk = new Tick();
-            tk.dist = i * TickSpacing;
-            Vector2 d;
-            Vector2 tp = PointAt(tk.dist, out d);
-            tk.sr = AddRenderer("Tick", dotSprite, -6, tp, 1f, Color.white, true);
-            ticks.Add(tk);
+            if (spans == 1)
+            {
+                for (int i = 1; i < keys.Length - 1; i++)
+                {
+                    float dist = keys[i].y * length;
+
+                    if (dist < 0.25f || dist > length - 0.25f)
+                        continue;
+
+                    Tick tk = new Tick();
+                    tk.dist = dist;
+                    Vector2 d;
+                    Vector2 tp = PointAt(tk.dist, out d);
+                    tk.sr = AddRenderer("Tick", dotSprite, -6, tp, 1f, Color.white, true);
+                    ticks.Add(tk);
+                }
+            }
+        }
+        else
+        {
+            int tickCount = Mathf.FloorToInt((length - 0.35f) / TickSpacing);
+
+            for (int i = 1; i <= tickCount; i++)
+            {
+                Tick tk = new Tick();
+                tk.dist = i * TickSpacing;
+                Vector2 d;
+                Vector2 tp = PointAt(tk.dist, out d);
+                tk.sr = AddRenderer("Tick", dotSprite, -6, tp, 1f, Color.white, true);
+                ticks.Add(tk);
+            }
         }
 
         // The far end of the track, and arrows where the ball turns round.
@@ -613,6 +736,7 @@ public class OffbeatSlider : MonoBehaviour
         ballSr = AddRenderer("Ball", orb, -2, start, orbScale * 0.9f,
                              new Color(1f, 1f, 1f, 1f), true);
         ballSr.enabled = false;
+        ballBaseScale = orbScale * 0.9f;
 
         followSr = AddRenderer("Follow Circle", ringSprite, -1, start,
                                followRadius * 2f / ringNatural, new Color(1f, 1f, 1f, 0.6f), true);
@@ -747,10 +871,23 @@ public class OffbeatSlider : MonoBehaviour
 
     private void UpdateSliding(float dt)
     {
-        float travelled = speed * (t - approach);
+        float u = t - approach;
         float total = length * spans;
+        float travelled = keys != null ? total * KeyedProgress(u) : speed * u;
 
-        if (travelled >= total)
+        // The ball lands on a beat: a little swell (the tick pops as the ball passes it).
+        if (keys != null)
+        {
+            pulseAge += dt;
+
+            while (nextKey < keys.Length && u >= keys[nextKey].x)
+            {
+                pulseAge = Mathf.Max(0f, u - keys[nextKey].x);
+                nextKey++;
+            }
+        }
+
+        if (keys != null ? u >= keyedSeconds : travelled >= total)
         {
             Vector2 d; int sp; float lc;
             Vector2 endPos = BallAt(total, out d, out sp, out lc);
@@ -760,7 +897,7 @@ public class OffbeatSlider : MonoBehaviour
                 finishedWell = true;
 
                 // Graded by how much of the ride you stayed on the ball.
-                float rideTime = total / speed;
+                float rideTime = keys != null ? keyedSeconds : total / speed;
                 float average = distSum / Mathf.Max(0.01f, rideTime);
                 OffbeatScore.Judge(OffbeatScore.GradeFromDistance(average), endPos);
                 Burst(endPos, 24, 5f);
@@ -838,6 +975,14 @@ public class OffbeatSlider : MonoBehaviour
 
         ballSr.transform.position = Snap(ball);
         followSr.transform.position = Snap(ball);
+
+        // On every beat the ball swells a little and settles back.
+        if (keys != null && state == State.Sliding)
+        {
+            float swell = Mathf.Max(0f, 1f - pulseAge / PulseSeconds);
+            float k = ballBaseScale * (1f + PulseSwell * swell * swell);
+            ballSr.transform.localScale = new Vector3(k, k, 1f);
+        }
 
         // On the last run along the track, the part behind the ball
         // disappears as it goes. Earlier runs keep the whole track.

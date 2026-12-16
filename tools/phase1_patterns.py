@@ -34,7 +34,12 @@ def wall_window(arena, axis, speed, t_apply, t_end, spread=0.0):
 
 
 def events_between(t_lo, t_hi, level, who=rh.LOW, min_gap=2):
+    """The steps a pattern puts attacks on.  With a music spec switched on (phase1_music.use) these are the song's
+    own hits from all instruments; without one, the old drum-only rhythm."""
     s0, s1 = first_step(t_lo), last_step(t_hi)
+    import phase1_music as pm
+    if pm.ACTIVE is not None:
+        return pm.select(s0, s1 + 1, **pm.ACTIVE)
     return rh.rhythm(s0, s1 + 1, level, who, min_gap)
 
 

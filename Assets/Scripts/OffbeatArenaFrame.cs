@@ -53,25 +53,69 @@ public class OffbeatArenaFrame
         }
     }
 
+    private Vector2 placedMin, placedMax;
+    private bool placed;
+
+    // The beat pulse: right after a beat of the song the border is thicker, and settles back.
+    private const float PulseSeconds = 0.2f;
+    private const float PulseSwell = 1.2f;
+    private float pulse;                 // 1 right after a beat, 0 when it has settled
+    private float pulseStrength = 1f;    // 1 for an ordinary beat, more for a big hit
+
     // min / max are the corners of the arena's inside, in world units.
     public void Apply(Vector2 min, Vector2 max)
     {
-        if (!Found)
+        placedMin = min;
+        placedMax = max;
+        placed = true;
+        Draw();
+    }
+
+    // A beat of the song: the border swells at once and settles back in a moment.
+    // `strength` is 1 for an ordinary beat, and more for one of the song's big hits.
+    public void Beat(float strength)
+    {
+        // (a hit that comes while the last one is still swollen keeps the bigger swell)
+        pulseStrength = pulse > 0.5f ? Mathf.Max(pulseStrength, strength) : strength;
+        pulse = 1f;
+        Draw();
+    }
+
+    // Call every frame.
+    public void Tick(float deltaTime)
+    {
+        if (pulse <= 0f)
             return;
 
-        Vector2 centre = (min + max) * 0.5f;
-        Vector2 size = max - min;
+        pulse = Mathf.Max(0f, pulse - deltaTime / PulseSeconds);
+        Draw();
+    }
 
-        top.localPosition = new Vector3(centre.x, max.y, 0f);
-        top.localScale = new Vector3(size.x + Thickness, Thickness, 1f);
+    // How thick the border is right now (for tests).
+    public float CurrentThickness
+    {
+        get { return Thickness * (1f + PulseSwell * pulseStrength * pulse * pulse); }
+    }
 
-        bottom.localPosition = new Vector3(centre.x, min.y, 0f);
-        bottom.localScale = new Vector3(size.x + Thickness, Thickness, 1f);
+    private void Draw()
+    {
+        if (!Found || !placed)
+            return;
 
-        left.localPosition = new Vector3(min.x, centre.y, 0f);
-        left.localScale = new Vector3(Thickness, size.y + Thickness, 1f);
+        float t = CurrentThickness;
+        Vector2 centre = (placedMin + placedMax) * 0.5f;
+        Vector2 size = placedMax - placedMin;
 
-        right.localPosition = new Vector3(max.x, centre.y, 0f);
-        right.localScale = new Vector3(Thickness, size.y + Thickness, 1f);
+        top.localPosition = new Vector3(centre.x, placedMax.y, 0f);
+        top.localScale = new Vector3(size.x + t, t, 1f);
+
+        bottom.localPosition = new Vector3(centre.x, placedMin.y, 0f);
+        bottom.localScale = new Vector3(size.x + t, t, 1f);
+
+        left.localPosition = new Vector3(placedMin.x, centre.y, 0f);
+        left.localScale = new Vector3(t, size.y + t, 1f);
+
+        right.localPosition = new Vector3(placedMax.x, centre.y, 0f);
+        right.localScale = new Vector3(t, size.y + t, 1f);
     }
 }
