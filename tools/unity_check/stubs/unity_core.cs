@@ -313,7 +313,7 @@ namespace UnityEngine
         public static T FindObjectOfType<T>() where T : Object => null;
         public static T FindFirstObjectByType<T>() where T : Object => null;
         public static T FindAnyObjectByType<T>() where T : Object => null;
-        public static T[] FindObjectsOfType<T>() where T : Object => null;
+        public static T[] FindObjectsOfType<T>() where T : Object => new T[0];
         public static T[] FindObjectsByType<T>(FindObjectsSortMode m) where T : Object => null;
         public static T[] FindObjectsByType<T>(FindObjectsInactive i, FindObjectsSortMode m) where T : Object => null;
         public static Object[] FindObjectsOfType(Type t) => null;

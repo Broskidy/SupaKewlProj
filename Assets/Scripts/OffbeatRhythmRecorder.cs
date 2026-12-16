@@ -30,6 +30,8 @@ public class OffbeatRhythmRecorder : MonoBehaviour
     private AudioClip clip;
     private double startDsp;
     private bool started;
+    private float sinceOpen;
+    private int spaceSeen;
     private double lastDsp, lastReal;
     private readonly List<Tap> taps = new List<Tap>();
     private bool down;
@@ -64,12 +66,11 @@ public class OffbeatRhythmRecorder : MonoBehaviour
 
         double now = RealNow();
         float pos = SongPosition(now);
+        started = pos >= 0f;
+        sinceOpen += Time.unscaledDeltaTime;
 
-        if (!started)
-        {
-            if (AudioSettings.dspTime >= startDsp)
-                started = true;
-        }
+        if (Input.GetKeyDown(KeyCode.Space))
+            spaceSeen++;
 
         if (started)
         {
@@ -89,7 +90,7 @@ public class OffbeatRhythmRecorder : MonoBehaviour
                 taps.Add(new Tap { t = downAt, d = len >= HoldMinSeconds ? len : 0f });
             }
 
-            if (pos >= StopAtSeconds || (clip != null && pos >= clip.length - 0.2f))
+            if (pos >= StopAtSeconds || pos >= clip.length - 0.2f)
                 Close(true);
         }
 
@@ -106,19 +107,25 @@ public class OffbeatRhythmRecorder : MonoBehaviour
         return Time.realtimeSinceStartup;
     }
 
-    // The audio clock only moves in buffer-sized steps, so between steps it is carried on by the real clock.
+    // Where the song is. The audio system reports it in buffer-sized steps, so between steps it is carried
+    // on by the real clock.
+    private int lastSamples = -1;
+
     private float SongPosition(double real)
     {
-        double dsp = AudioSettings.dspTime;
+        if (source == null || clip == null || !source.isPlaying)
+            return -1f;
 
-        if (dsp != lastDsp)
+        int smp = source.timeSamples;
+
+        if (smp != lastSamples)
         {
-            lastDsp = dsp;
+            lastSamples = smp;
             lastReal = real;
         }
 
         double extra = System.Math.Min(real - lastReal, 0.05);
-        return (float)(dsp + extra - startDsp);
+        return (float)(smp / (double)clip.frequency + extra);
     }
 
     private void Open()
@@ -134,7 +141,11 @@ public class OffbeatRhythmRecorder : MonoBehaviour
         oldScale = Time.timeScale;
         oldPause = AudioListener.pause;
         Time.timeScale = 0f;
-        AudioListener.pause = true;          // everything else goes quiet; the recorder's own source ignores it
+
+        // everything else goes quiet (the scene is reloaded when the recorder closes)
+        foreach (AudioSource other in FindObjectsOfType<AudioSource>())
+            if (other != source)
+                other.mute = true;
         Cursor.visible = true;
 
         latency = PlayerPrefs.HasKey(LatencyKey) ? PlayerPrefs.GetFloat(LatencyKey, 0.175f) : 0.175f;
@@ -145,7 +156,6 @@ public class OffbeatRhythmRecorder : MonoBehaviour
             source.playOnAwake = false;
             source.loop = false;
             source.spatialBlend = 0f;
-            source.ignoreListenerPause = true;
         }
 
         open = true;
@@ -161,12 +171,13 @@ public class OffbeatRhythmRecorder : MonoBehaviour
         taps.Clear();
         down = false;
         started = false;
-        lastDsp = 0;
+        lastSamples = -1;
+        sinceOpen = 0f;
         source.Stop();
         source.clip = clip;
         source.volume = 1f;
-        startDsp = AudioSettings.dspTime + 1.5;     // a short count-in
-        source.PlayScheduled(startDsp);
+        source.timeSamples = 0;
+        source.Play();
         status = "";
     }
 
@@ -243,12 +254,15 @@ public class OffbeatRhythmRecorder : MonoBehaviour
         GUI.color = Color.white;
 
         float pos = started ? SongPosition(RealNow()) : 0f;
+        if (pos < 0f) pos = 0f;
         float x = w * 0.5f - 450f;
 
         GUI.Label(new Rect(x, h * 0.04f, 900f, 56f), "RHYTHM MAKER   " + FormatTime(pos) + "   taps " + taps.Count, big);
         GUI.Label(new Rect(x, h * 0.04f + 62f, 900f, 30f),
-                  started ? "SPACE on every beat that needs an attack (hold it for a held note)" : "get ready...", small);
+                  started ? "SPACE on every beat that needs an attack (hold it for a held note)" : (sinceOpen > 4f ? "the song has not started - is the game window clicked on?" : "starting..."), small);
         GUI.Label(new Rect(x, h * 0.04f + 94f, 900f, 30f), "R = start again     Esc = save and leave", small);
+
+        GUI.Label(new Rect(x, h * 0.04f + 126f, 900f, 30f), "space presses seen: " + spaceSeen + (down ? "   (held)" : ""), small);
 
         if (!string.IsNullOrEmpty(savedPath))
             GUI.Label(new Rect(x, h - 40f, 900f, 30f), savedPath, small);
