@@ -342,11 +342,12 @@ public static class StageSimMain
                 Check(!fr[fn].recActive, "change " + k + ": grey arrows still showing in a box with no DDR");
             }
 
-            // the sound starts `latency` earlier than the picture goes black: at song position c.time
+            // the sound starts SoundLeadSeconds earlier than the picture goes black
             if (k < r.sfxLog.Count)
             {
                 soundAt = r.sfxLog[k] - r.actualStart;
-                Check(Math.Abs(soundAt - c.time) < tol, string.Format("change {0}: the sound starts at song position {1:F3}, wanted {2:F3}", k, soundAt, c.time));
+                double wantSound = c.time + latency - OffbeatStagePlayer.SoundLeadSeconds;
+                Check(Math.Abs(soundAt - wantSound) < tol, string.Format("change {0}: the sound starts at song position {1:F3}, wanted {2:F3}", k, soundAt, wantSound));
             }
         }
 

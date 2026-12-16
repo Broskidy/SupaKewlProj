@@ -53,13 +53,20 @@ public class OffbeatStagePlayer : MonoBehaviour
 
     private AudioSource musicSource;
 
-    [Tooltip("How long after the game plays a sound it comes out of the " +
-             "speakers, in seconds (the audio system buffers it first). " +
-             "The game clock waits this long so what you SEE lands with " +
-             "what you HEAR. Measured from a screen recording: about 0.11. " +
+    [Tooltip("How long after the game clock reaches a moment of the song that " +
+             "moment is HEARD, in seconds. The game clock waits this long so " +
+             "what you SEE lands with what you HEAR. It covers Unity's audio " +
+             "buffering and the silence an MP3 file starts with (Unity keeps " +
+             "it, so the song plays about 25 ms late). Measured from a screen " +
+             "recording of the song against the black screens: about 0.175. " +
              "While playing, [ and ] change it by 10 ms and \\ puts it back; " +
              "the value you set is remembered.")]
-    public float audioLatency = 0.11f;
+    public float audioLatency = 0.175f;
+
+    // A sound the game starts comes out of the speakers about this long
+    // later (measured from a recording). The arena sound is started this much
+    // before the screen goes black, so the two arrive together.
+    public const float SoundLeadSeconds = 0.11f;
 
     private const string LatencyKey = "Offbeat.AudioLatency";
     private float defaultAudioLatency;
@@ -640,6 +647,10 @@ public class OffbeatStagePlayer : MonoBehaviour
         // Nobody wants the mouse pointer sitting on top of the arena.
         Cursor.visible = false;
 
+        // Until the player has set their own audio delay, say how to.
+        if (clip != null && !PlayerPrefs.HasKey(LatencyKey))
+            latencyShownUntil = Time.unscaledTime + 6f;
+
         while (elapsed < stage.stageLength)
         {
             // A pause: freeze the music and everything else, show the
@@ -658,7 +669,7 @@ public class OffbeatStagePlayer : MonoBehaviour
             // Sounds leave the speakers a moment after the game plays them,
             // so the arena sound is started a little early to arrive together
             // with the black screen.
-            float soundLead = clip != null ? audioLatency : 0f;
+            float soundLead = clip != null ? SoundLeadSeconds : 0f;
 
             for (int i = nextArena; i < arenaSteps.Count; i++)
             {
